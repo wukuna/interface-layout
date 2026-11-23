@@ -42,12 +42,18 @@ import net.runelite.client.config.ConfigManager;
 @Singleton
 public class OrbPositionStore
 {
-    @Inject private OrbController manager;
-    @Inject private WidgetManager widgetManager;
-    @Inject private EditManager editManager;
-    @Inject private BindingManager bindingManager;
-    @Inject private ConfigManager configManager;
-public boolean useSavedPosition(Widget widget, int index)
+	@Inject
+	private OrbController manager;
+	@Inject
+	private WidgetManager widgetManager;
+	@Inject
+	private EditManager editManager;
+	@Inject
+	private BindingManager bindingManager;
+	@Inject
+	private ConfigManager configManager;
+
+	public boolean useSavedPosition(Widget widget, int index)
 	{
 		if (manager.isCompactLayout() || manager.enableOrbSwapping)
 		{
@@ -64,16 +70,14 @@ public boolean useSavedPosition(Widget widget, int index)
 			boolean classic = targets.length > 1 && manager.isClassicResizable() && targets[1] != null;
 			boolean fixed = targets.length > 2 && manager.isFixedMode() && targets[2] != null;
 
-			final TargetWidget target =
-				fixed ? targets[2] : classic ? targets[1] : targets[0];
+			final TargetWidget target = fixed ? targets[2] : classic ? targets[1] : targets[0];
 
 			if (editManager.blockEditing(target))
 			{
 				continue;
 			}
 
-			if (widget.getId() == target.getComponentId()
-				&& index == target.getArrayId())
+			if (widget.getId() == target.getComponentId() && index == target.getArrayId())
 			{
 				return true;
 			}
@@ -126,9 +130,12 @@ public boolean useSavedPosition(Widget widget, int index)
 					if (binding.getRelated() != null)
 					{
 						Widget related = widgetManager.getTargetWidget(binding.getRelated());
-						if (related != null) related.setOriginalX(x);
-						if (related != null) related.setOriginalY(y);
-						if (related != null) related.revalidate();
+						if (related != null)
+							related.setOriginalX(x);
+						if (related != null)
+							related.setOriginalY(y);
+						if (related != null)
+							related.revalidate();
 					}
 				}
 			}
@@ -165,12 +172,8 @@ public boolean useSavedPosition(Widget widget, int index)
 
 	public void resetSavedPositionConfigs()
 	{
-		String[] prefixes =
-			{
-				ConfigKeys.CUSTOM_LAYOUT_PREFIX,
-				ConfigKeys.VANILLA_LAYOUT_PREFIX,
-				ConfigKeys.FIXED_LAYOUT_PREFIX
-			};
+		String[] prefixes = { ConfigKeys.CUSTOM_LAYOUT_PREFIX, ConfigKeys.VANILLA_LAYOUT_PREFIX,
+				ConfigKeys.FIXED_LAYOUT_PREFIX };
 
 		for (TargetWidget[] targets : EditManager.EDIT_TARGETS)
 		{
@@ -184,10 +187,10 @@ public boolean useSavedPosition(Widget widget, int index)
 				for (String prefix : prefixes)
 				{
 					configManager.unsetConfiguration(ConfigGroup.GROUP_NAME,
-						buildSavedKey(prefix, target.getComponentId(), target.getArrayId(), ValueKey.X));
+							buildSavedKey(prefix, target.getComponentId(), target.getArrayId(), ValueKey.X));
 
 					configManager.unsetConfiguration(ConfigGroup.GROUP_NAME,
-						buildSavedKey(prefix, target.getComponentId(), target.getArrayId(), ValueKey.Y));
+							buildSavedKey(prefix, target.getComponentId(), target.getArrayId(), ValueKey.Y));
 				}
 			}
 		}
@@ -206,8 +209,8 @@ public boolean useSavedPosition(Widget widget, int index)
 				return -1;
 			}
 		}
-		else if (widget.getId() == Orbs.LOGOUT_X_ICON.getComponentId() ||
-			widget.getId() == Orbs.LOGOUT_X_STONE.getComponentId())
+		else if (widget.getId() == Orbs.LOGOUT_X_ICON.getComponentId()
+				|| widget.getId() == Orbs.LOGOUT_X_STONE.getComponentId())
 		{
 			if (manager.hideLogoutX)
 			{
@@ -270,8 +273,8 @@ public boolean useSavedPosition(Widget widget, int index)
 
 	public String getCurrentPrefix()
 	{
-		return manager.isCompactLayout() ? ConfigKeys.CUSTOM_LAYOUT_PREFIX :
-			!manager.isFixedMode() ? ConfigKeys.VANILLA_LAYOUT_PREFIX : ConfigKeys.FIXED_LAYOUT_PREFIX;
+		return manager.isCompactLayout() ? ConfigKeys.CUSTOM_LAYOUT_PREFIX
+				: !manager.isFixedMode() ? ConfigKeys.VANILLA_LAYOUT_PREFIX : ConfigKeys.FIXED_LAYOUT_PREFIX;
 	}
 
 }

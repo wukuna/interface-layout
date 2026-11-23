@@ -87,7 +87,8 @@ public class MinimapOverlay extends Overlay
 		}
 
 		final Rectangle bounds = getBounds();
-		if (getPreferredLocation() != null || getPreferredPosition() != null || (getPosition() != OverlayPosition.DYNAMIC && manager.snapCornerRepositioned))
+		if (getPreferredLocation() != null || getPreferredPosition() != null
+				|| (getPosition() != OverlayPosition.DYNAMIC && manager.snapCornerRepositioned))
 		{
 
 			widget.setForcedPosition(bounds.x - parent.x, bounds.y - parent.y);

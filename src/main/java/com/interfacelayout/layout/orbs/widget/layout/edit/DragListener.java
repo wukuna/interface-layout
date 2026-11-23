@@ -201,11 +201,7 @@ public class DragListener implements MouseListener
 		final int y = dragState.lastDraggedHandler.getOriginalY();
 
 		setPosition(dragState.lastDraggedHandler,
-			new Point(
-				dragState.lastDraggedOn.getOriginalX(),
-				dragState.lastDraggedOn.getOriginalY()
-			)
-		);
+				new Point(dragState.lastDraggedOn.getOriginalX(), dragState.lastDraggedOn.getOriginalY()));
 
 		setPosition(dragState.lastDraggedOn, new Point(x, y));
 
@@ -234,12 +230,8 @@ public class DragListener implements MouseListener
 		{
 			dragState.boundIndicator.setXPositionMode(widget.getXPositionMode());
 
-			widgetManager.showIndicator(
-				dragState.boundIndicator,
-				pos.x, pos.y,
-				widget.getWidth(), widget.getHeight(),
-				0xff00ff
-			);
+			widgetManager.showIndicator(dragState.boundIndicator, pos.x, pos.y, widget.getWidth(), widget.getHeight(),
+					0xff00ff);
 		}
 	}
 
@@ -252,12 +244,10 @@ public class DragListener implements MouseListener
 
 		dragState.handlerIndicator = null;
 
-		if (widget != null &&
-			bindingManager.getByHandler(widget) != null)
+		if (widget != null && bindingManager.getByHandler(widget) != null)
 		{
 
-			int col = widget == client.getDraggedOnWidget()
-				? 0xffff00 : 0x00ff00;
+			int col = widget == client.getDraggedOnWidget() ? 0xffff00 : 0x00ff00;
 
 			widget.setOpacity(0);
 			widget.setTextColor(col);
@@ -368,10 +358,7 @@ public class DragListener implements MouseListener
 
 	private Point clamp(Point pos, int maxX, int maxY)
 	{
-		return new Point(
-			Math.max(0, Math.min(pos.x, maxX)),
-			Math.max(0, Math.min(pos.y, maxY))
-		);
+		return new Point(Math.max(0, Math.min(pos.x, maxX)), Math.max(0, Math.min(pos.y, maxY)));
 	}
 
 	public Point toBoundPosition(Widget handler, Widget bound, Point bounds)
@@ -386,7 +373,8 @@ public class DragListener implements MouseListener
 
 			if (bound.getXPositionMode() == WidgetPositionMode.ABSOLUTE_RIGHT)
 			{
-				bounds = new Point(bounds.x + (handler.getParent().getWidth() - bound.getParent().getWidth()), bounds.y);
+				bounds = new Point(bounds.x + (handler.getParent().getWidth() - bound.getParent().getWidth()),
+						bounds.y);
 			}
 		}
 

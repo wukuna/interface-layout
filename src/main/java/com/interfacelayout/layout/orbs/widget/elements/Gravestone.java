@@ -8,12 +8,25 @@ import net.runelite.api.gameval.InterfaceID;
 
 public enum Gravestone implements TargetWidget
 {
-    FIXED(InterfaceID.Toplevel.GRAVESTONE),
-    CLASSIC(InterfaceID.ToplevelOsrsStretch.GRAVESTONE),
-    MODERN(InterfaceID.ToplevelPreEoc.GRAVESTONE);
+	FIXED(InterfaceID.Toplevel.GRAVESTONE), CLASSIC(InterfaceID.ToplevelOsrsStretch.GRAVESTONE),
+	MODERN(InterfaceID.ToplevelPreEoc.GRAVESTONE);
 
-    private final int component;
-    Gravestone(int component) { this.component=component; }
-    @Override public int getComponentId() { return component; }
-    @Override public Map<ValueKey, SetValue> getValueMap() { return Map.of(); }
+	private final int component;
+
+	Gravestone(int component)
+	{
+		this.component = component;
+	}
+
+	@Override
+	public int getComponentId()
+	{
+		return component;
+	}
+
+	@Override
+	public Map<ValueKey, SetValue> getValueMap()
+	{
+		return Map.of();
+	}
 }

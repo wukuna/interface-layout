@@ -51,8 +51,8 @@ public class MinimapButtonOffset implements OffsetTarget
 
 			if (manager.allowReordering() && !manager.isEditingLayout)
 			{
-				if (manager.getTogglePlacement() == TogglePlacement.BELOW_MAP
-					&& manager.isStoreHidden() && !manager.isStoreOrbDisabled())
+				if (manager.getTogglePlacement() == TogglePlacement.BELOW_MAP && manager.isStoreHidden()
+						&& !manager.isStoreOrbDisabled())
 				{
 					x -= 33;
 				}
@@ -96,9 +96,8 @@ public class MinimapButtonOffset implements OffsetTarget
 			if (!manager.isEditingLayout)
 			{
 
-				if (manager.allowReordering() &&
-					manager.getTogglePlacement() == TogglePlacement.BELOW_MAP
-					&& manager.isStoreHidden() && !manager.isStoreOrbDisabled())
+				if (manager.allowReordering() && manager.getTogglePlacement() == TogglePlacement.BELOW_MAP
+						&& manager.isStoreHidden() && !manager.isStoreOrbDisabled())
 				{
 					y -= 5;
 				}
@@ -118,7 +117,7 @@ public class MinimapButtonOffset implements OffsetTarget
 		if (manager.getCurrentLayout().isVertical())
 		{
 			y = slotManager.applyHiddenYOffset(Orbs.WIKI_ICON_CONTAINER,
-				Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE);
+					Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE);
 
 			if (manager.allowReordering() && !manager.isEditingLayout)
 			{
@@ -130,7 +129,8 @@ public class MinimapButtonOffset implements OffsetTarget
 					}
 
 					if (manager.isWikiHidden() && !manager.isClassicResizable() && !manager.hideLogoutX
-						&& slotManager.getHiddenCountAbove() >= manager.getCurrentLayout().getGroup(Slot.WIKI_SLOT).indexOf(Slot.WIKI_SLOT))
+							&& slotManager.getHiddenCountAbove() >= manager.getCurrentLayout().getGroup(Slot.WIKI_SLOT)
+									.indexOf(Slot.WIKI_SLOT))
 					{
 						y -= 14;
 					}

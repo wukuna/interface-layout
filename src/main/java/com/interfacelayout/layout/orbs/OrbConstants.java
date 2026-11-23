@@ -361,9 +361,9 @@ public class OrbConstants
 		{
 			public static final int CONTAINER_WIDTH = 182;
 			public static final int CONTAINER_HEIGHT = 166;
-			public static final int[] NO_CLICK_Y = {4, 44, 100, 125, 140, 155};
-			public static final int[] NO_CLICK_WIDTH = {178, 166, 161, 151, 141, 121};
-			public static final int[] NO_CLICK_HEIGHT = {40, 56, 25, 15, 15, 11};
+			public static final int[] NO_CLICK_Y = { 4, 44, 100, 125, 140, 155 };
+			public static final int[] NO_CLICK_WIDTH = { 178, 166, 161, 151, 141, 121 };
+			public static final int[] NO_CLICK_HEIGHT = { 40, 56, 25, 15, 15, 11 };
 
 			public static final int MINIMAP_CONTENT = 1338;
 			public static final int COMPASS_CONTENT = 1339;

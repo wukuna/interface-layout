@@ -69,4 +69,3 @@ public class MigrateConfig<T, R>
 		configManager.unsetConfiguration(GROUP_NAME, oldKey);
 	}
 }
-

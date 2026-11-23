@@ -24,6 +24,7 @@
  */
 
 package com.interfacelayout.layout.orbs;
+
 import com.interfacelayout.InterfaceLayoutConfig;
 
 import com.interfacelayout.InterfaceLayoutConfig.TogglePlacement;
@@ -83,10 +84,14 @@ import net.runelite.client.util.ColorUtil;
 @Singleton
 public class OrbController
 {
-    @Inject private OrbPositionStore positions;
-    @Inject private OrbConfigMigration migration;
-    @Inject private com.interfacelayout.util.NativeOrbStateStore nativeStates;
-    @Inject private com.interfacelayout.layout.GameframeCoordinator gameframe;
+	@Inject
+	private OrbPositionStore positions;
+	@Inject
+	private OrbConfigMigration migration;
+	@Inject
+	private com.interfacelayout.util.NativeOrbStateStore nativeStates;
+	@Inject
+	private com.interfacelayout.layout.GameframeCoordinator gameframe;
 	@Inject
 	private ChatMessageManager chatMessageManager;
 
@@ -145,8 +150,8 @@ public class OrbController
 	private Widget overlayLogoutXIcon;
 	public volatile boolean active;
 	private boolean sidePanelVisibilityPending;
-    private final java.util.List<Widget> overlayNoClickChildren = new java.util.ArrayList<>();
-    private final Map<TargetWidget, Widget> noClickThroughChildren = new HashMap<>();
+	private final java.util.List<Widget> overlayNoClickChildren = new java.util.ArrayList<>();
+	private final Map<TargetWidget, Widget> noClickThroughChildren = new HashMap<>();
 
 	public void update(int scriptId)
 	{
@@ -233,7 +238,7 @@ public class OrbController
 		resetNoClickThrough();
 
 		slotManager.clear();
-        nativeStates.restore();
+		nativeStates.restore();
 	}
 
 	public void rebuild(boolean reset)
@@ -301,7 +306,8 @@ public class OrbController
 
 	public void setupMinimapContainer(boolean toDefault)
 	{
-		if (!toDefault && getCurrentLayout() == OrbLayout.FREE_POSITION) return;
+		if (!toDefault && getCurrentLayout() == OrbLayout.FREE_POSITION)
+			return;
 		widgetManager.setTargetsHidden(!toDefault && isCompactLayout(), Minimap.COMPONENTS);
 		widgetManager.remapTargets(toDefault, Script.FORCE_UPDATE, Minimap.CONTAINERS);
 		widgetManager.revalidate(Minimap.COMPONENTS);
@@ -309,7 +315,9 @@ public class OrbController
 		if (!isFixedMode() && !isMinimapMinimized())
 		{
 			Widget orbsContainer = client.getWidget(Minimap.ORBS_UNIVERSE.getComponentId());
-			Widget parent = client.getWidget((isClassicResizable() ? Minimap.CLASSIC_ORBS_CONTAINER : Minimap.MODERN_ORBS_CONTAINER).getComponentId());
+			Widget parent = client
+					.getWidget((isClassicResizable() ? Minimap.CLASSIC_ORBS_CONTAINER : Minimap.MODERN_ORBS_CONTAINER)
+							.getComponentId());
 			if (orbsContainer != null && parent != null)
 			{
 				widgetManager.updateValue(orbsContainer::getWidth, orbsContainer::setWidth, parent.getWidth());
@@ -322,12 +330,14 @@ public class OrbController
 	{
 
 		sidePanelVisibilityPending = hide;
-		if (!hide) applySidePanelVisibility(false);
+		if (!hide)
+			applySidePanelVisibility(false);
 	}
 
 	public void flushSidePanelVisibility()
 	{
-		if (!sidePanelVisibilityPending) return;
+		if (!sidePanelVisibilityPending)
+			return;
 		sidePanelVisibilityPending = false;
 		applySidePanelVisibility(config.hideMinimapWithSidePanel());
 	}
@@ -378,7 +388,8 @@ public class OrbController
 
 	public void updateNoClickThrough()
 	{
-		if (overlayMinimap != null) overlayMinimap.setNoClickThrough(true);
+		if (overlayMinimap != null)
+			overlayMinimap.setNoClickThrough(true);
 
 		for (TargetWidget orb : Orbs.SWAPPABLE_ORBS)
 		{
@@ -415,12 +426,12 @@ public class OrbController
 		}
 
 		Widget noClick = noClickThroughChildren.get(target);
-        if (noClick != null && noClick.getParent() != layer)
-        {
-            widgetManager.clearChild(noClick);
-            noClickThroughChildren.remove(target);
-            noClick = null;
-        }
+		if (noClick != null && noClick.getParent() != layer)
+		{
+			widgetManager.clearChild(noClick);
+			noClickThroughChildren.remove(target);
+			noClick = null;
+		}
 		if (noClick == null)
 		{
 			noClick = widgetManager.createNoClick(layer, button);
@@ -475,45 +486,39 @@ public class OrbController
 			return;
 		}
 
-		if (minimapButton != null && (minimapButton.getParent() != parent || !widgetManager.isAttachedChild(minimapButton)))
+		if (minimapButton != null
+				&& (minimapButton.getParent() != parent || !widgetManager.isAttachedChild(minimapButton)))
 		{
 			widgetManager.clearChild(minimapButton);
-            minimapButton = null;
+			minimapButton = null;
 		}
 
 		if (minimapButton == null)
 		{
 			minimapButton = widgetManager.createMinimapButton(parent);
 			minimapButton.setAction(MenuOp.OP_INDEX_0, buildToggleOp(isMinimapHidden(), MenuOp.MINIMAP_OP));
-			minimapButton.setOnOpListener(
-				(JavaScriptCallback) e ->
+			minimapButton.setOnOpListener((JavaScriptCallback) e ->
+			{
+				switch (e.getOp() - 1)
 				{
-					switch (e.getOp() - 1)
-					{
-						case MenuOp.OP_INDEX_0:
-							if (!isFixedMode())
-							{
-								onMinimapToggle();
-								minimapButton.setSpriteId(widgetManager.getSpriteId(!isMinimapHidden()));
-							}
-							break;
+					case MenuOp.OP_INDEX_0:
+						if (!isFixedMode())
+						{
+							onMinimapToggle();
+							minimapButton.setSpriteId(widgetManager.getSpriteId(!isMinimapHidden()));
+						}
+						break;
 
-						case MenuOp.EDIT_MODE_OP_INDEX:
-							editManager.toggleEditMode(!isEditingLayout);
-							break;
-					}
+					case MenuOp.EDIT_MODE_OP_INDEX:
+						editManager.toggleEditMode(!isEditingLayout);
+						break;
 				}
-			);
-			minimapButton.setOnMouseOverListener(
-				(JavaScriptCallback) e ->
-				{
-					minimapButton.setOpacity(Layout.OPACITY_HOVER);
-				}
-			);
-			minimapButton.setOnMouseLeaveListener(
-				(JavaScriptCallback) e ->
-					minimapButton.setOpacity(Layout.OPACITY)
-			);
+			});
+			minimapButton.setOnMouseOverListener((JavaScriptCallback) e ->
+			{
+				minimapButton.setOpacity(Layout.OPACITY_HOVER);
+			});
+			minimapButton.setOnMouseLeaveListener((JavaScriptCallback) e -> minimapButton.setOpacity(Layout.OPACITY));
 		}
 
 		updateMinimapToggleButton();
@@ -524,15 +529,16 @@ public class OrbController
 			if (compassFrame != null)
 			{
 				widgetManager.clearChild(compassFrame);
-            compassFrame = null;
+				compassFrame = null;
 			}
 			return;
 		}
 
-		if (compassFrame != null && (compassFrame.getParent() != parent || !widgetManager.isAttachedChild(compassFrame)) || isFixedMode())
+		if (compassFrame != null && (compassFrame.getParent() != parent || !widgetManager.isAttachedChild(compassFrame))
+				|| isFixedMode())
 		{
 			widgetManager.clearChild(compassFrame);
-            compassFrame = null;
+			compassFrame = null;
 		}
 
 		if (compassFrame == null && !isFixedMode())
@@ -576,47 +582,39 @@ public class OrbController
 			{
 				index = MenuOp.EDIT_MODE_OP_INDEX;
 			}
-			minimapButton.setAction(
-				index == MenuOp.OP_INDEX_0
-					? MenuOp.EDIT_MODE_OP_INDEX
-					: MenuOp.OP_INDEX_0, "");
+			minimapButton.setAction(index == MenuOp.OP_INDEX_0 ? MenuOp.EDIT_MODE_OP_INDEX : MenuOp.OP_INDEX_0, "");
 
 			minimapButton.setAction(index,
-				isFixedMode()
-					? buildEditOp(isEditingLayout)
-					: buildToggleOp(isMinimapHidden(), MenuOp.MINIMAP_OP));
+					isFixedMode() ? buildEditOp(isEditingLayout) : buildToggleOp(isMinimapHidden(), MenuOp.MINIMAP_OP));
 		}
 
 		minimapButton.setNoClickThrough(!config.rightClickToggleButtons());
-		widgetManager.remapTargets(
-			Button.MINIMAP_BUTTON_MODERN,
-			Button.MINIMAP_BUTTON_CLASSIC,
-			Button.MINIMAP_BUTTON_FIXED
-		);
+		widgetManager.remapTargets(Button.MINIMAP_BUTTON_MODERN, Button.MINIMAP_BUTTON_CLASSIC,
+				Button.MINIMAP_BUTTON_FIXED);
 	}
 
 	public void clearCustomChildren()
 	{
-        noClickThroughChildren.values().forEach(widgetManager::clearChild);
-        noClickThroughChildren.clear();
+		noClickThroughChildren.values().forEach(widgetManager::clearChild);
+		noClickThroughChildren.clear();
 		widgetManager.clearChild(minimapButton);
 		widgetManager.clearChild(compassFrame);
 		widgetManager.clearChild(overlayLogoutXIcon);
 		widgetManager.clearChild(overlayLogoutXStone);
 
 		configureMinimapOverlayContainer(false);
-        overlayNoClickChildren.forEach(widgetManager::clearChild);
-        overlayNoClickChildren.clear();
+		overlayNoClickChildren.forEach(widgetManager::clearChild);
+		overlayNoClickChildren.clear();
 		final Widget parent = client.getWidget(MinimapOverlay.UNIVERSE);
 		if (parent != null)
 		{
 
-            widgetManager.clearChild(overlayCompass);
-            widgetManager.clearChild(overlayCompassLayer);
-            widgetManager.clearChild(overlayCompassNoClick);
-            widgetManager.clearChild(overlayCompassMenuOp);
-            widgetManager.clearChild(overlayMinimap);
-            widgetManager.clearChild(overlayMinimapFrame);
+			widgetManager.clearChild(overlayCompass);
+			widgetManager.clearChild(overlayCompassLayer);
+			widgetManager.clearChild(overlayCompassNoClick);
+			widgetManager.clearChild(overlayCompassMenuOp);
+			widgetManager.clearChild(overlayMinimap);
+			widgetManager.clearChild(overlayMinimapFrame);
 		}
 
 		overlayCompass = null;
@@ -629,9 +627,9 @@ public class OrbController
 		overlayLogoutXIcon = null;
 
 		widgetManager.clearChild(minimapButton);
-            minimapButton = null;
+		minimapButton = null;
 		widgetManager.clearChild(compassFrame);
-            compassFrame = null;
+		compassFrame = null;
 	}
 
 	private void configureMinimapOverlayContainer(boolean enabled)
@@ -643,7 +641,7 @@ public class OrbController
 		}
 
 		nativeStates.capture(parent);
-        if (enabled && overlayMinimap != null)
+		if (enabled && overlayMinimap != null)
 		{
 			return;
 		}
@@ -676,11 +674,9 @@ public class OrbController
 		for (int index = 0; index < Layout.MinimapOverlay.NO_CLICK_Y.length; index++)
 		{
 			final Widget mapNoClick = widgetManager.createOverlayNoClick(parent,
-				Layout.MinimapOverlay.NO_CLICK_Y[index],
-				Layout.MinimapOverlay.NO_CLICK_WIDTH[index],
-				Layout.MinimapOverlay.NO_CLICK_HEIGHT[index]
-			);
-            overlayNoClickChildren.add(mapNoClick);
+					Layout.MinimapOverlay.NO_CLICK_Y[index], Layout.MinimapOverlay.NO_CLICK_WIDTH[index],
+					Layout.MinimapOverlay.NO_CLICK_HEIGHT[index]);
+			overlayNoClickChildren.add(mapNoClick);
 		}
 
 		overlayCompass = widgetManager.createOverlayCompass(parent);
@@ -698,7 +694,8 @@ public class OrbController
 		configureMinimapOverlayContainer(true);
 		clientThread.invokeLater(() ->
 		{
-            if (!active) return true;
+			if (!active)
+				return true;
 			if (detachedMinimapParentIsReady)
 			{
 				createMinimapOverlayChildren();
@@ -738,8 +735,7 @@ public class OrbController
 
 	public String buildEditOp(boolean hidden)
 	{
-		return (hidden ? MenuOp.SAVE : MenuOp.ENABLE) + " "
-			+ (hidden ? MenuOp.CHANGES : MenuOp.EDIT_MODE);
+		return (hidden ? MenuOp.SAVE : MenuOp.ENABLE) + " " + (hidden ? MenuOp.CHANGES : MenuOp.EDIT_MODE);
 	}
 
 	public String buildToggleOp(boolean hidden, String target)
@@ -768,18 +764,15 @@ public class OrbController
 
 		if (widget == overlayLogoutXStone)
 		{
-			menu.createMenuEntry(1)
-				.setOption(MenuOp.WORLD_SWITCHER_OP)
-				.setDeprioritized(false)
-				.setType(MenuAction.RUNELITE)
-				.onClick(e ->
-				{
-					Widget w = client.getWidget(InterfaceID.Worldswitcher.BUTTONS);
-					if (w == null)
+			menu.createMenuEntry(1).setOption(MenuOp.WORLD_SWITCHER_OP).setDeprioritized(false)
+					.setType(MenuAction.RUNELITE).onClick(e ->
 					{
-						client.openWorldHopper();
-					}
-				});
+						Widget w = client.getWidget(InterfaceID.Worldswitcher.BUTTONS);
+						if (w == null)
+						{
+							client.openWorldHopper();
+						}
+					});
 		}
 		else if (widget == minimapButton)
 		{
@@ -789,33 +782,25 @@ public class OrbController
 				{
 					if (config.rightClickToggleButtons())
 					{
-						entry
-							.setOption(buildToggleOp(isMinimapHidden(), MenuOp.MINIMAP_OP))
-							.setType(MenuAction.CC_OP_LOW_PRIORITY)
-							.setDeprioritized(true);
+						entry.setOption(buildToggleOp(isMinimapHidden(), MenuOp.MINIMAP_OP))
+								.setType(MenuAction.CC_OP_LOW_PRIORITY).setDeprioritized(true);
 					}
 
 					if (isMinimapHidden() && config.showToggleOnMinimapButton())
 					{
 						menu.createMenuEntry(-2)
-							.setOption(buildToggleOp(!config.showMinimapInCompactView(), MenuOp.DETACHED_OP))
-							.setDeprioritized(config.rightClickToggleButtons())
-							.setType(MenuAction.RUNELITE_LOW_PRIORITY)
-							.onClick(e ->
-								saveConfig(ConfigKeys.ENABLE_MINIMAP_OVERLAY, !config.showMinimapInCompactView())
-							);
+								.setOption(buildToggleOp(!config.showMinimapInCompactView(), MenuOp.DETACHED_OP))
+								.setDeprioritized(config.rightClickToggleButtons())
+								.setType(MenuAction.RUNELITE_LOW_PRIORITY)
+								.onClick(e -> saveConfig(ConfigKeys.ENABLE_MINIMAP_OVERLAY,
+										!config.showMinimapInCompactView()));
 					}
 				}
 
 				int index = isCompactLayout() && config.showToggleOnMinimapButton() ? -3 : -2;
-				menu.createMenuEntry(index)
-					.setOption(buildEditOp(isEditingLayout))
-					.setForceLeftClick(false)
-					.setDeprioritized(config.rightClickToggleButtons())
-					.setType(MenuAction.RUNELITE_LOW_PRIORITY)
-					.onClick(e ->
-						editManager.toggleEditMode(!isEditingLayout)
-					);
+				menu.createMenuEntry(index).setOption(buildEditOp(isEditingLayout)).setForceLeftClick(false)
+						.setDeprioritized(config.rightClickToggleButtons()).setType(MenuAction.RUNELITE_LOW_PRIORITY)
+						.onClick(e -> editManager.toggleEditMode(!isEditingLayout));
 			}
 		}
 	}
@@ -848,7 +833,8 @@ public class OrbController
 
 	public boolean isCompactLayout()
 	{
-		return getCurrentLayout() != OrbLayout.FREE_POSITION && !isFixedMode() && isMinimapHidden() && !isMinimapMinimized();
+		return getCurrentLayout() != OrbLayout.FREE_POSITION && !isFixedMode() && isMinimapHidden()
+				&& !isMinimapMinimized();
 	}
 
 	public boolean isCustomLayout()
@@ -858,7 +844,8 @@ public class OrbController
 
 	public boolean isVanillaCustom()
 	{
-		return getCurrentLayout() != OrbLayout.FREE_POSITION && !enableOrbSwapping && !isCompactLayout() && !isMinimapMinimized();
+		return getCurrentLayout() != OrbLayout.FREE_POSITION && !enableOrbSwapping && !isCompactLayout()
+				&& !isMinimapMinimized();
 	}
 
 	public boolean isAnchorLeft()
@@ -934,7 +921,7 @@ public class OrbController
 	public boolean hideMinimapOverlay()
 	{
 		return !(isMinimapOverlayEnabled() && isMinimapHidden() && !isMinimapMinimized()) || isFixedMode()
-            || !isLoggedIn() || gameframe.isHiddenByGame(widgetManager.getMinimapMask());
+				|| !isLoggedIn() || gameframe.isHiddenByGame(widgetManager.getMinimapMask());
 	}
 
 	public boolean isMinimapOverlayEnabled()
@@ -983,7 +970,9 @@ public class OrbController
 			return true;
 		}
 
-		return !config.showOverlayLogoutX() || com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config) || isClassicResizable() || hideStonesAndIcons();
+		return !config.showOverlayLogoutX()
+				|| com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config)
+				|| isClassicResizable() || hideStonesAndIcons();
 	}
 
 	private boolean hideStonesAndIcons()
@@ -1004,8 +993,8 @@ public class OrbController
 
 	boolean isOverlayLogoutVisible()
 	{
-		return !com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config) && isCompactLayout() &&
-			isMinimapOverlayEnabled() && config.showOverlayLogoutX();
+		return !com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config) && isCompactLayout()
+				&& isMinimapOverlayEnabled() && config.showOverlayLogoutX();
 	}
 
 	public boolean isActivityOrbDisabled()
@@ -1057,14 +1046,12 @@ public class OrbController
 
 	public int getLayoutXOffset()
 	{
-		return isCompactLayout() && isAnchorRight()
-			? getCurrentLayout().getRightOffset() : 0;
+		return isCompactLayout() && isAnchorRight() ? getCurrentLayout().getRightOffset() : 0;
 	}
 
 	public int getLayoutYOffset()
 	{
-		return isCompactLayout() && isAnchorBottom()
-			? getCurrentLayout().getBottomOffset() : 0;
+		return isCompactLayout() && isAnchorBottom() ? getCurrentLayout().getBottomOffset() : 0;
 	}
 
 	public int clampVerticalY()
@@ -1112,21 +1099,22 @@ public class OrbController
 		orbHidden.configKeys().forEach(this::hideOrbByConfig);
 	}
 
-    public void refreshVisibility()
-    {
-        hideAllOrbsByConfig();
-        if (!isEditingLayout)
-        {
-            widgetManager.setTargetsHidden(isCompactLayout() && isCompassHidden(), Compass.values());
-            widgetManager.setTargetsHidden(isCompactLayout(), Minimap.COMPONENTS);
-            hideMinimapOnTabClose(config.hideMinimapWithSidePanel());
-        }
-        updateCustomChildren();
-    }
+	public void refreshVisibility()
+	{
+		hideAllOrbsByConfig();
+		if (!isEditingLayout)
+		{
+			widgetManager.setTargetsHidden(isCompactLayout() && isCompassHidden(), Compass.values());
+			widgetManager.setTargetsHidden(isCompactLayout(), Minimap.COMPONENTS);
+			hideMinimapOnTabClose(config.hideMinimapWithSidePanel());
+		}
+		updateCustomChildren();
+	}
 
 	public void hideOrbByConfig(String key)
 	{
-		if (isUpdatingProfile || (isEditingLayout && getCurrentLayout() != OrbLayout.FREE_POSITION) || key.equals(ConfigKeys.COMPASS))
+		if (isUpdatingProfile || (isEditingLayout && getCurrentLayout() != OrbLayout.FREE_POSITION)
+				|| key.equals(ConfigKeys.COMPASS))
 		{
 			return;
 		}
@@ -1167,16 +1155,11 @@ public class OrbController
 				HideOrbConfig orbConfig = orbHidden.getByConfig(key);
 				if (orbConfig != null)
 				{
-					widgetManager.setTargetsHidden(
-						orbConfig.getGetter().get(),
-						orbConfig.getTargets()
-					);
+					widgetManager.setTargetsHidden(orbConfig.getGetter().get(), orbConfig.getTargets());
 				}
 
-				if (key.equals(ConfigKeys.HIDE_STORE)
-					&& config.minimapTogglePlacement() == TogglePlacement.BELOW_MAP
-					&& !isMinimapHidden()
-					&& isLoggedIn())
+				if (key.equals(ConfigKeys.HIDE_STORE) && config.minimapTogglePlacement() == TogglePlacement.BELOW_MAP
+						&& !isMinimapHidden() && isLoggedIn())
 				{
 					updateMinimapToggleButton();
 				}
@@ -1186,35 +1169,33 @@ public class OrbController
 
 	public boolean isSnapCornerRepositioned()
 	{
-		final java.awt.Point p = configManager.getConfiguration(
-			ConfigGroup.Core.RUNELITE,
-			ConfigKeys.Core.SNAPCORNER_PREFIX + OverlayPosition.CANVAS_TOP_RIGHT + ConfigKeys.Core.SNAPCORNER_CONFIG_LOCATION,
-			java.awt.Point.class);
+		final java.awt.Point p = configManager.getConfiguration(ConfigGroup.Core.RUNELITE,
+				ConfigKeys.Core.SNAPCORNER_PREFIX + OverlayPosition.CANVAS_TOP_RIGHT
+						+ ConfigKeys.Core.SNAPCORNER_CONFIG_LOCATION,
+				java.awt.Point.class);
 
 		return p != null;
 	}
 
 	public boolean isWikiPluginConfigEnabled()
 	{
-		return isPluginConfigEnabled(
-			ConfigKeys.Core.WIKI_PLUGIN,
-			ConfigGroup.Core.WIKI, ConfigKeys.Core.SHOW_WIKI_MINIMAP_BUTTON);
+		return isPluginConfigEnabled(ConfigKeys.Core.WIKI_PLUGIN, ConfigGroup.Core.WIKI,
+				ConfigKeys.Core.SHOW_WIKI_MINIMAP_BUTTON);
 	}
 
 	public boolean isMinimapPluginConfigEnabled()
 	{
-		return isPluginConfigEnabled(
-			ConfigKeys.Core.MINIMAP_PLUGIN,
-			ConfigGroup.Core.MINIMAP, ConfigKeys.Core.HIDE_MINIMAP);
+		return isPluginConfigEnabled(ConfigKeys.Core.MINIMAP_PLUGIN, ConfigGroup.Core.MINIMAP,
+				ConfigKeys.Core.HIDE_MINIMAP);
 	}
 
 	private boolean isPluginConfigEnabled(String pluginKey, String configGroup, String configKey)
 	{
-		boolean isPluginEnabled = Boolean.TRUE.equals(
-			configManager.getConfiguration(ConfigGroup.Core.RUNELITE, pluginKey, Boolean.class));
+		boolean isPluginEnabled = Boolean.TRUE
+				.equals(configManager.getConfiguration(ConfigGroup.Core.RUNELITE, pluginKey, Boolean.class));
 
-		boolean isConfigEnabled = Boolean.TRUE.equals(
-			configManager.getConfiguration(configGroup, configKey, Boolean.class));
+		boolean isConfigEnabled = Boolean.TRUE
+				.equals(configManager.getConfiguration(configGroup, configKey, Boolean.class));
 
 		return isPluginEnabled && isConfigEnabled;
 	}
@@ -1223,18 +1204,10 @@ public class OrbController
 	{
 		if (!hasSeenWikiWarning && isWikiPluginConfigEnabled() && config.hideWiki())
 		{
-			sendMessage(msg ->
-				msg
-					.append("the ")
-					.append(ChatColorType.HIGHLIGHT)
-					.append("`Hide Wiki banner` ")
-					.append(ChatColorType.NORMAL)
-					.append("setting is overriding the Wiki plugin's ")
-					.append(ChatColorType.HIGHLIGHT)
-					.append("`Show wiki button under minimap` ")
-					.append(ChatColorType.NORMAL)
-					.append("setting.")
-			);
+			sendMessage(msg -> msg.append("the ").append(ChatColorType.HIGHLIGHT).append("`Hide Wiki banner` ")
+					.append(ChatColorType.NORMAL).append("setting is overriding the Wiki plugin's ")
+					.append(ChatColorType.HIGHLIGHT).append("`Show wiki button under minimap` ")
+					.append(ChatColorType.NORMAL).append("setting."));
 
 			hasSeenWikiWarning = true;
 		}
@@ -1247,34 +1220,59 @@ public class OrbController
 			return;
 		}
 
-		ChatMessageBuilder builder = new ChatMessageBuilder()
-			.append("[")
-			.append(ChatColorType.HIGHLIGHT)
-			.append("Interface Layout")
-			.append(ChatColorType.NORMAL)
-			.append("] ");
+		ChatMessageBuilder builder = new ChatMessageBuilder().append("[").append(ChatColorType.HIGHLIGHT)
+				.append("Interface Layout").append(ChatColorType.NORMAL).append("] ");
 
 		consumer.accept(builder);
 
 		String input = builder.build();
 
-		chatMessageManager.queue(QueuedMessage.builder()
-			.type(ChatMessageType.CONSOLE)
-			.runeLiteFormattedMessage(input)
-			.build());
+		chatMessageManager
+				.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(input).build());
 	}
 
-	public boolean useSavedPosition(Widget widget, int index) { return positions.useSavedPosition(widget, index); }
-    public void resetTargetsSavedPosition(Binding binding, boolean remap) { positions.resetTargetsSavedPosition(binding, remap); }
-    public void resetAllSavedPositions(boolean remap) { positions.resetAllSavedPositions(remap); }
-    public void resetSavedPositionConfigs() { positions.resetSavedPositionConfigs(); }
-    public int getSavedPosition(Widget widget, int index, ValueKey key) { return positions.getSavedPosition(widget, index, key); }
-    public void saveCurrentLayoutPosition(Widget widget, Binding binding) { positions.saveCurrentLayoutPosition(widget, binding); }
-    public String getCurrentPrefix() { return positions.getCurrentPrefix(); }
-public <T> void saveConfig(String key, T value)
+	public boolean useSavedPosition(Widget widget, int index)
+	{
+		return positions.useSavedPosition(widget, index);
+	}
+
+	public void resetTargetsSavedPosition(Binding binding, boolean remap)
+	{
+		positions.resetTargetsSavedPosition(binding, remap);
+	}
+
+	public void resetAllSavedPositions(boolean remap)
+	{
+		positions.resetAllSavedPositions(remap);
+	}
+
+	public void resetSavedPositionConfigs()
+	{
+		positions.resetSavedPositionConfigs();
+	}
+
+	public int getSavedPosition(Widget widget, int index, ValueKey key)
+	{
+		return positions.getSavedPosition(widget, index, key);
+	}
+
+	public void saveCurrentLayoutPosition(Widget widget, Binding binding)
+	{
+		positions.saveCurrentLayoutPosition(widget, binding);
+	}
+
+	public String getCurrentPrefix()
+	{
+		return positions.getCurrentPrefix();
+	}
+
+	public <T> void saveConfig(String key, T value)
 	{
 		configManager.setConfiguration(ConfigGroup.GROUP_NAME, key, value);
 	}
 
-	public void migrateConfigs() { migration.migrateConfigs(); }
+	public void migrateConfigs()
+	{
+		migration.migrateConfigs();
+	}
 }

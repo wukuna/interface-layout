@@ -2,6 +2,10 @@
 
 Arrange RuneLite around the way you play. Move menu bars, detach tabs into rows or columns, position orbs and the compass, and choose which controls stay visible. Scale overlay menu buttons while keeping your resource-pack icons.
 
+## Side panel
+
+Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the orb from the dropdown below the tabs inside **Orbs**. The equipment **?** preview groups attack speed, set effects and additional bonuses into readable rows. **General → Overlay colors** uses RuneLite's overlay background by default, with optional custom background, text and accent colors.
+
 ## What you can do
 
 - **Create anchor layouts:** group compatible controls, overlays and infoboxes in Free, Row, Column or Wrap containers, with import, drag-to-attach, locking and Undo.
@@ -87,6 +91,8 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier instead o
 Free-position controls and menu groups follow their saved screen edge or center when the game canvas changes size. Explicit RuneLite origins and Custom UI Anchors keep controlling attached elements. Controls are kept within the available canvas; returning to the larger size restores their placement without saving the temporary clamped position. Changing monitors alone does not move the layout if the game canvas stays the same size. Existing absolute layouts learn their reference size when first loaded within the visible canvas, so open the update at your usual size before moving to a smaller display.
 
 ## Beta appearance and timers
+
+Each resource's **Orbs** section includes timer color pickers with transparency. HP offers separate ring/meter and sweep/slices colors. Prayer offers separate ring/sweep, amount, countdown and regeneration colors. Run and Special each have their own timer color. Existing colors remain the defaults, and these choices work in both Number tabs and Circles only.
 
 **Orbs → Orb appearance** offers **Number tabs** or **Circles only**. **Orbs → Special attack** contains the optional shield special orb and extra special-attack meter. The extra meter sits below the special orb in Circles only, separated from its timer. **General → Equipment · Beta** contains the optional enhanced equipment panel and reduced tooltips; native equipment slots and the expanded equipment window remain unchanged.
 

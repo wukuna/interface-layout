@@ -46,8 +46,7 @@ public class WikiContainerOffset implements OffsetTarget
 
 		if (manager.allowReordering() && !manager.isEditingLayout)
 		{
-			if (manager.getCurrentLayout().isHorizontal()
-				&& manager.isAnchorLeft())
+			if (manager.getCurrentLayout().isHorizontal() && manager.isAnchorLeft())
 			{
 				x -= slotManager.getHiddenSize();
 			}
@@ -84,7 +83,7 @@ public class WikiContainerOffset implements OffsetTarget
 			if (manager.allowReordering() && !manager.isEditingLayout)
 			{
 				if (manager.isAnchorTop()
-					&& manager.getCurrentLayout().isLastVisible(Slot.WIKI_SLOT, slotManager.getHiddenCountAbove()))
+						&& manager.getCurrentLayout().isLastVisible(Slot.WIKI_SLOT, slotManager.getHiddenCountAbove()))
 				{
 					y += 3;
 				}

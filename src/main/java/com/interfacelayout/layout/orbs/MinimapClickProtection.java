@@ -10,22 +10,24 @@ import net.runelite.api.widgets.Widget;
 @Singleton
 public class MinimapClickProtection
 {
-    @Inject private WidgetManager widgets;
-    private final Map<Widget, Boolean> original = new IdentityHashMap<>();
+	@Inject
+	private WidgetManager widgets;
+	private final Map<Widget, Boolean> original = new IdentityHashMap<>();
 
-    public void apply()
-    {
-        Widget minimap = widgets.getMinimapMask();
-        if (minimap == null || minimap.isHidden()
-            || minimap.getContentType() != OrbConstants.Layout.MinimapOverlay.MINIMAP_CONTENT) return;
+	public void apply()
+	{
+		Widget minimap = widgets.getMinimapMask();
+		if (minimap == null || minimap.isHidden()
+				|| minimap.getContentType() != OrbConstants.Layout.MinimapOverlay.MINIMAP_CONTENT)
+			return;
 
-        original.putIfAbsent(minimap, minimap.getNoClickThrough());
-        minimap.setNoClickThrough(true);
-    }
+		original.putIfAbsent(minimap, minimap.getNoClickThrough());
+		minimap.setNoClickThrough(true);
+	}
 
-    public void restore()
-    {
-        original.forEach(Widget::setNoClickThrough);
-        original.clear();
-    }
+	public void restore()
+	{
+		original.forEach(Widget::setNoClickThrough);
+		original.clear();
+	}
 }

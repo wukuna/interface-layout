@@ -43,7 +43,8 @@ public class Binding
 	@Setter
 	private boolean hidden;
 
-	public Binding(Widget handler, TargetWidget modern, TargetWidget classic, TargetWidget fixed, TargetWidget related, boolean hidden)
+	public Binding(Widget handler, TargetWidget modern, TargetWidget classic, TargetWidget fixed, TargetWidget related,
+			boolean hidden)
 	{
 		this.handler = handler;
 		this.modern = modern;

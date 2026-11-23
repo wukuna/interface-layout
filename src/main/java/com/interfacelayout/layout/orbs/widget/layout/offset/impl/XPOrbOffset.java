@@ -154,10 +154,8 @@ public class XPOrbOffset implements OffsetTarget
 
 			if (manager.getCurrentLayout().isHorizontalWide())
 			{
-				if (manager.isCompassHidden() ||
-					manager.isClassicResizable() ||
-					manager.hideWorldMap ||
-					manager.hideLogoutX)
+				if (manager.isCompassHidden() || manager.isClassicResizable() || manager.hideWorldMap
+						|| manager.hideLogoutX)
 				{
 					y -= Layout.TOGGLE_BUTTON_SIZE - 5;
 				}

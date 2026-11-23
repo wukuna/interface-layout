@@ -36,32 +36,19 @@ import lombok.Getter;
 @Getter
 public enum OrbLayout
 {
-	VERTICAL(
-		"Vertical preset",
-		Layout.Vertical.LAYOUT_ID,
-		Layout.Original.MAP_CONTAINER_WIDTH - Layout.Vertical.MAP_CONTAINER_WIDTH,
-		0,
-		List.of(Slot.XP_SLOT, Slot.WORLD_MAP_SLOT, Slot.STORE_SLOT, Slot.ACTIVITY_SLOT),
-		List.of(Slot.HP_SLOT, Slot.PRAYER_SLOT, Slot.RUN_SLOT, Slot.SPEC_SLOT, Slot.WIKI_SLOT)
-	),
-	HORIZONTAL(
-		"Horizontal preset",
-		Layout.Horizontal.LAYOUT_ID,
-		0,
-		Layout.Original.MAP_CONTAINER_HEIGHT - Layout.Horizontal.MAP_CONTAINER_HEIGHT,
-		List.of(Slot.STORE_SLOT, Slot.HP_SLOT, Slot.RUN_SLOT),
-		List.of(Slot.ACTIVITY_SLOT, Slot.PRAYER_SLOT, Slot.SPEC_SLOT)
-	),
-	HORIZONTAL_WIDE(
-		"Horizontal-wide preset",
-		Layout.HorizontalWide.LAYOUT_ID,
-		0,
-		Layout.Original.MAP_CONTAINER_HEIGHT - Layout.HorizontalWide.MAP_CONTAINER_HEIGHT,
-		List.of(),
-		List.of(Slot.HP_SLOT, Slot.PRAYER_SLOT, Slot.RUN_SLOT, Slot.SPEC_SLOT)
-	),
+	VERTICAL("Vertical preset", Layout.Vertical.LAYOUT_ID,
+			Layout.Original.MAP_CONTAINER_WIDTH - Layout.Vertical.MAP_CONTAINER_WIDTH, 0,
+			List.of(Slot.XP_SLOT, Slot.WORLD_MAP_SLOT, Slot.STORE_SLOT, Slot.ACTIVITY_SLOT),
+			List.of(Slot.HP_SLOT, Slot.PRAYER_SLOT, Slot.RUN_SLOT, Slot.SPEC_SLOT, Slot.WIKI_SLOT)),
+	HORIZONTAL("Horizontal preset", Layout.Horizontal.LAYOUT_ID, 0,
+			Layout.Original.MAP_CONTAINER_HEIGHT - Layout.Horizontal.MAP_CONTAINER_HEIGHT,
+			List.of(Slot.STORE_SLOT, Slot.HP_SLOT, Slot.RUN_SLOT),
+			List.of(Slot.ACTIVITY_SLOT, Slot.PRAYER_SLOT, Slot.SPEC_SLOT)),
+	HORIZONTAL_WIDE("Horizontal-wide preset", Layout.HorizontalWide.LAYOUT_ID, 0,
+			Layout.Original.MAP_CONTAINER_HEIGHT - Layout.HorizontalWide.MAP_CONTAINER_HEIGHT, List.of(),
+			List.of(Slot.HP_SLOT, Slot.PRAYER_SLOT, Slot.RUN_SLOT, Slot.SPEC_SLOT)),
 	CUSTOM("Custom preset", Layout.Custom.LAYOUT_ID, 0, 0, List.of(), List.of()),
-    FREE_POSITION("Free Position", Layout.Custom.LAYOUT_ID, 0, 0, List.of(), List.of());
+	FREE_POSITION("Free Position", Layout.Custom.LAYOUT_ID, 0, 0, List.of(), List.of());
 
 	private final String name;
 

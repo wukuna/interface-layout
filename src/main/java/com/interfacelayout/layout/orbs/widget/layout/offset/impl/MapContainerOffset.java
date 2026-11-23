@@ -46,8 +46,7 @@ public class MapContainerOffset implements OffsetTarget
 			w += manager.getCurrentLayout().getRightOffset();
 		}
 
-		if ((manager.getCurrentLayout().isHorizontal())
-			&& manager.isAnchorLeft())
+		if ((manager.getCurrentLayout().isHorizontal()) && manager.isAnchorLeft())
 		{
 			w -= slotManager.getHiddenSize();
 		}
@@ -79,5 +78,3 @@ public class MapContainerOffset implements OffsetTarget
 		return h;
 	}
 }
-
-

@@ -24,6 +24,7 @@
  */
 
 package com.interfacelayout;
+
 import com.interfacelayout.layout.orbs.OrbLayout;
 import com.interfacelayout.layout.orbs.OrbController;
 
@@ -78,12 +79,19 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 @Slf4j
 @javax.inject.Singleton
 public class OrbEventHandler implements KeyListener
-{    @Inject private com.interfacelayout.layout.GameframeCoordinator gameframe;
-    @Inject private com.interfacelayout.layout.edit.InterfaceEditor interfaceEditor;
-    @Inject private net.runelite.client.eventbus.EventBus eventBus;
-    @Inject private com.interfacelayout.util.LegacyConfigImporter legacyConfigs;
-    @Inject private com.interfacelayout.layout.menu.MenuStoneClickPriority stoneClickPriority;
-    @Inject private com.interfacelayout.layout.menu.MenuButtonOverlay menuButtons;
+{
+	@Inject
+	private com.interfacelayout.layout.GameframeCoordinator gameframe;
+	@Inject
+	private com.interfacelayout.layout.edit.InterfaceEditor interfaceEditor;
+	@Inject
+	private net.runelite.client.eventbus.EventBus eventBus;
+	@Inject
+	private com.interfacelayout.util.LegacyConfigImporter legacyConfigs;
+	@Inject
+	private com.interfacelayout.layout.menu.MenuStoneClickPriority stoneClickPriority;
+	@Inject
+	private com.interfacelayout.layout.menu.MenuButtonOverlay menuButtons;
 
 	@Inject
 	private Client client;
@@ -133,34 +141,38 @@ public class OrbEventHandler implements KeyListener
 	@Inject
 	private MouseManager mouseManager;
 
-    private volatile int lifecycleGeneration;
-    private volatile int resetRequestGeneration;
-    @Inject private LayoutResetConfirmation resetConfirmation;
+	private volatile int lifecycleGeneration;
+	private volatile int resetRequestGeneration;
+	@Inject
+	private LayoutResetConfirmation resetConfirmation;
 
-    private void later(Runnable task)
-    {
-        if (!manager.active) return;
-        final int generation = lifecycleGeneration;
-        clientThread.invokeLater(() -> {
-            if (manager.active && generation == lifecycleGeneration) task.run();
-        });
-    }
+	private void later(Runnable task)
+	{
+		if (!manager.active)
+			return;
+		final int generation = lifecycleGeneration;
+		clientThread.invokeLater(() ->
+		{
+			if (manager.active && generation == lifecycleGeneration)
+				task.run();
+		});
+	}
 
 	protected void startUp() throws Exception
 	{
-        final int generation = ++lifecycleGeneration;
+		final int generation = ++lifecycleGeneration;
 		legacyConfigs.importOnce();
-        manager.migrateConfigs();
+		manager.migrateConfigs();
 		overlayManager.add(minimapOverlay);
-        overlayManager.add(menuButtons);
-        eventBus.register(menuButtons);
-        overlayManager.add(interfaceEditor);
-        eventBus.register(gameframe);
-        stoneClickPriority.clear();
-        eventBus.register(stoneClickPriority.nativeListener());
-        eventBus.register(stoneClickPriority);
+		overlayManager.add(menuButtons);
+		eventBus.register(menuButtons);
+		overlayManager.add(interfaceEditor);
+		eventBus.register(gameframe);
+		stoneClickPriority.clear();
+		eventBus.register(stoneClickPriority.nativeListener());
+		eventBus.register(stoneClickPriority);
 
-        mouseManager.registerMouseListener(interfaceEditor);
+		mouseManager.registerMouseListener(interfaceEditor);
 		keyManager.registerKeyListener(this);
 		mouseManager.registerMouseListener(dragListener);
 		orbRegistry.registerAll();
@@ -171,7 +183,7 @@ public class OrbEventHandler implements KeyListener
 		}
 
 		manager.active = true;
-        manager.isUpdatingProfile = false;
+		manager.isUpdatingProfile = false;
 		manager.isEditingLayout = false;
 		manager.hideWorldMap = config.hideWorld();
 		manager.hideLogoutX = config.hideLogout();
@@ -180,7 +192,8 @@ public class OrbEventHandler implements KeyListener
 
 		clientThread.invoke(() ->
 		{
-            if (!manager.active || generation != lifecycleGeneration) return;
+			if (!manager.active || generation != lifecycleGeneration)
+				return;
 			slotManager.init();
 
 			if (manager.isLoggedIn())
@@ -190,27 +203,33 @@ public class OrbEventHandler implements KeyListener
 				manager.setupMinimapOverlay();
 				manager.hideMinimapOnTabClose(config.hideMinimapWithSidePanel());
 			}
-		gameframe.start();
-            if (config.editInterface()) editManager.toggleEditMode(true);
-        });
+			gameframe.start();
+			if (config.editInterface())
+				editManager.toggleEditMode(true);
+		});
 	}
 
 	protected void shutDown() throws Exception
 	{
-        lifecycleGeneration++;
-        manager.active = false;
+		lifecycleGeneration++;
+		manager.active = false;
 		overlayManager.remove(minimapOverlay);
-        overlayManager.remove(menuButtons);
-        eventBus.unregister(menuButtons);
-        overlayManager.remove(interfaceEditor);
-        eventBus.unregister(gameframe);
-        eventBus.unregister(stoneClickPriority);
-        eventBus.unregister(stoneClickPriority.nativeListener());
-        stoneClickPriority.clear();
-        mouseManager.unregisterMouseListener(interfaceEditor);
+		overlayManager.remove(menuButtons);
+		eventBus.unregister(menuButtons);
+		overlayManager.remove(interfaceEditor);
+		eventBus.unregister(gameframe);
+		eventBus.unregister(stoneClickPriority);
+		eventBus.unregister(stoneClickPriority.nativeListener());
+		stoneClickPriority.clear();
+		mouseManager.unregisterMouseListener(interfaceEditor);
 		keyManager.unregisterKeyListener(this);
 		mouseManager.unregisterMouseListener(dragListener);
-		clientThread.invoke(() -> { gameframe.stop(); menuButtons.stop(); manager.reset(); });
+		clientThread.invoke(() ->
+		{
+			gameframe.stop();
+			menuButtons.stop();
+			manager.reset();
+		});
 	}
 
 	@Subscribe
@@ -233,7 +252,8 @@ public class OrbEventHandler implements KeyListener
 	@Subscribe(priority = -2)
 	public void onPostClientTick(PostClientTick event)
 	{
-		if (manager.active) manager.flushSidePanelVisibility();
+		if (manager.active)
+			manager.flushSidePanelVisibility();
 	}
 
 	@Subscribe
@@ -243,9 +263,8 @@ public class OrbEventHandler implements KeyListener
 		{
 			manager.hideMinimapOnTabClose(false);
 		}
-		if (event.getGameState() == GameState.HOPPING ||
-			event.getGameState() == GameState.LOGIN_SCREEN ||
-			event.getGameState() == GameState.LOGGING_IN)
+		if (event.getGameState() == GameState.HOPPING || event.getGameState() == GameState.LOGIN_SCREEN
+				|| event.getGameState() == GameState.LOGGING_IN)
 		{
 			manager.isLoggingIn = true;
 			manager.wikiPluginBannerExists = false;
@@ -263,20 +282,13 @@ public class OrbEventHandler implements KeyListener
 	{
 		int scriptId = event.getScriptId();
 
-		if (config.layout() != OrbLayout.FREE_POSITION && manager.isEditingLayout &&
-			(scriptId == Script.TOPLEVEL_REDRAW ||
-				scriptId == Script.PROC_TOPLEVEL_SUBCHANGE ||
-				scriptId == Script.TOPLEVEL_SIDE_CUSTOMIZE ||
-				scriptId == Script.WIKI_ICON_INIT ||
-				scriptId == Script.WORLD_MAP_UPDATE ||
-				scriptId == Script.WIKI_ICON_UPDATE ||
-				scriptId == Script.ORBS_UPDATE_STORE ||
-				scriptId == Script.ORBS_UPDATE_ACTIVITY))
+		if (config.layout() != OrbLayout.FREE_POSITION && manager.isEditingLayout
+				&& (scriptId == Script.TOPLEVEL_REDRAW || scriptId == Script.PROC_TOPLEVEL_SUBCHANGE
+						|| scriptId == Script.TOPLEVEL_SIDE_CUSTOMIZE || scriptId == Script.WIKI_ICON_INIT
+						|| scriptId == Script.WORLD_MAP_UPDATE || scriptId == Script.WIKI_ICON_UPDATE
+						|| scriptId == Script.ORBS_UPDATE_STORE || scriptId == Script.ORBS_UPDATE_ACTIVITY))
 		{
-			widgetManager.remapTargets(
-				Orbs.WIKI_ICON_CONTAINER,
-				Orbs.STORE_ORB_CONTAINER,
-				Orbs.ACTIVITY_ORB_CONTAINER);
+			widgetManager.remapTargets(Orbs.WIKI_ICON_CONTAINER, Orbs.STORE_ORB_CONTAINER, Orbs.ACTIVITY_ORB_CONTAINER);
 
 			widgetManager.setTargetsHidden(false, Compass.values());
 			if (manager.isCompactLayout())
@@ -407,13 +419,13 @@ public class OrbEventHandler implements KeyListener
 	{
 		if (event.getIndex() == VarClient.SIDE_PANEL_ID)
 		{
-			if (manager.isEditingLayout &&
-				config.hideMinimapWithSidePanel() && manager.isSidePanelHidden())
+			if (manager.isEditingLayout && config.hideMinimapWithSidePanel() && manager.isSidePanelHidden())
 			{
 				editManager.toggleEditMode(false);
 			}
 
-			if (manager.active) manager.hideMinimapOnTabClose(config.hideMinimapWithSidePanel());
+			if (manager.active)
+				manager.hideMinimapOnTabClose(config.hideMinimapWithSidePanel());
 		}
 	}
 
@@ -442,7 +454,8 @@ public class OrbEventHandler implements KeyListener
 
 		if (group.equals(ConfigGroup.Core.RUNELITE))
 		{
-			if (key.equals(ConfigKeys.Core.SNAPCORNER_PREFIX + OverlayPosition.CANVAS_TOP_RIGHT + ConfigKeys.Core.SNAPCORNER_CONFIG_LOCATION))
+			if (key.equals(ConfigKeys.Core.SNAPCORNER_PREFIX + OverlayPosition.CANVAS_TOP_RIGHT
+					+ ConfigKeys.Core.SNAPCORNER_CONFIG_LOCATION))
 			{
 				manager.snapCornerRepositioned = event.getNewValue() != null;
 			}
@@ -474,43 +487,57 @@ public class OrbEventHandler implements KeyListener
 			}
 		}
 
-		                if (group.equals(GROUP_NAME) && key.equals("resetLayoutPositions"))
-        {
-            if (config.resetLayoutPositions()) {
-                configManager.setConfiguration(GROUP_NAME, "resetLayoutPositions", false);
-                if (manager.active) {
-                    final int generation = lifecycleGeneration, requestGeneration = resetRequestGeneration;
-                    resetConfirmation.request(() -> clientThread.invokeLater(() -> {
-                        if (!manager.active || generation != lifecycleGeneration || requestGeneration != resetRequestGeneration) return;
-                        editManager.toggleEditMode(false);
-                        gameframe.resetPositions();
-                    }));
-                }
-            }
-            return;
-        }
-        if (group.equals(GROUP_NAME) && (key.equals("menuRestoreLogoutTab") || key.equals("menuLayout")))
-        {
-            later(() -> {
-                gameframe.prepareNativeLayout();
-                editManager.refreshEditMode();
-                manager.hideLogout(); manager.updateLogoutXPosition(); manager.updateLogoutXOverlay();
-                gameframe.refresh();
-            });
-            return;
-        }
-if (group.equals(GROUP_NAME) && (key.equals("showSidePanel") || key.equals("editorLastCompactLayout") || key.endsWith("InfoBox")
-    || key.equals("orbRunTimer") || key.equals("orbPrayerRegenerationTimer") || key.equals("runTimerStyle") || key.equals("disableOrbTimers") || key.equals("nativeOrbTimerStyle") || key.equals("hitpointsTimerStyle") || key.equals("prayerTimerStyle") || key.equals("specialTimerStyle") || key.equals("prayerOrbDisplay")
-    || key.equals("orbHitpointsTimer") || key.equals("orbPrayerTimer") || key.equals("orbSpecialTimer"))) return;
-if (group.equals(GROUP_NAME) && (key.startsWith("free_") || key.startsWith("menu") || key.startsWith("hideStone")
-    || key.equals("hiddenStones") || key.equals("hideTopMenu") || key.equals("hideBottomMenu")
-    || key.equals("hideLeftBar") || key.equals("hideRightBar") || key.equals("showMenuToggle") || key.equals("editGrid"))) return;
-        if (group.equals(GROUP_NAME) && key.equals("editInterface"))
-        {
-            later(() -> editManager.toggleEditMode(config.editInterface()));
-            return;
-        }
-if (!group.equals(GROUP_NAME))
+		if (group.equals(GROUP_NAME) && key.equals("resetLayoutPositions"))
+		{
+			if (config.resetLayoutPositions())
+			{
+				configManager.setConfiguration(GROUP_NAME, "resetLayoutPositions", false);
+				if (manager.active)
+				{
+					final int generation = lifecycleGeneration, requestGeneration = resetRequestGeneration;
+					resetConfirmation.request(() -> clientThread.invokeLater(() ->
+					{
+						if (!manager.active || generation != lifecycleGeneration
+								|| requestGeneration != resetRequestGeneration)
+							return;
+						editManager.toggleEditMode(false);
+						gameframe.resetPositions();
+					}));
+				}
+			}
+			return;
+		}
+		if (group.equals(GROUP_NAME) && (key.equals("menuRestoreLogoutTab") || key.equals("menuLayout")))
+		{
+			later(() ->
+			{
+				gameframe.prepareNativeLayout();
+				editManager.refreshEditMode();
+				manager.hideLogout();
+				manager.updateLogoutXPosition();
+				manager.updateLogoutXOverlay();
+				gameframe.refresh();
+			});
+			return;
+		}
+		if (group.equals(GROUP_NAME) && (key.equals("showSidePanel") || key.equals("editorLastCompactLayout")
+				|| key.endsWith("InfoBox") || key.equals("orbRunTimer") || key.equals("orbPrayerRegenerationTimer")
+				|| key.equals("runTimerStyle") || key.equals("disableOrbTimers") || key.equals("nativeOrbTimerStyle")
+				|| key.equals("hitpointsTimerStyle") || key.equals("prayerTimerStyle")
+				|| key.equals("specialTimerStyle") || key.equals("prayerOrbDisplay") || key.equals("orbHitpointsTimer")
+				|| key.equals("orbPrayerTimer") || key.equals("orbSpecialTimer")))
+			return;
+		if (group.equals(GROUP_NAME) && (key.startsWith("free_") || key.startsWith("menu")
+				|| key.startsWith("hideStone") || key.equals("hiddenStones") || key.equals("hideTopMenu")
+				|| key.equals("hideBottomMenu") || key.equals("hideLeftBar") || key.equals("hideRightBar")
+				|| key.equals("showMenuToggle") || key.equals("editGrid")))
+			return;
+		if (group.equals(GROUP_NAME) && key.equals("editInterface"))
+		{
+			later(() -> editManager.toggleEditMode(config.editInterface()));
+			return;
+		}
+		if (!group.equals(GROUP_NAME))
 		{
 			return;
 		}
@@ -519,7 +546,11 @@ if (!group.equals(GROUP_NAME))
 		{
 			if (config.layout() == OrbLayout.FREE_POSITION)
 			{
-				later(() -> { manager.hideOrbByConfig(key); gameframe.refresh(); });
+				later(() ->
+				{
+					manager.hideOrbByConfig(key);
+					gameframe.refresh();
+				});
 				return;
 			}
 			if (!manager.isEditingLayout)
@@ -534,7 +565,8 @@ if (!group.equals(GROUP_NAME))
 					}
 				});
 			}
-			else if (orbRegistry.isHideConfig(key)) later(() -> editManager.syncVisibility(key));
+			else if (orbRegistry.isHideConfig(key))
+				later(() -> editManager.syncVisibility(key));
 			return;
 		}
 
@@ -573,11 +605,13 @@ if (!group.equals(GROUP_NAME))
 			case ConfigKeys.ENABLE_ORB_SWAPPING:
 				later(() ->
 				{
-					manager.enableOrbSwapping = config.layout() != OrbLayout.FREE_POSITION && config.enableOrbSwapping();
+					manager.enableOrbSwapping = config.layout() != OrbLayout.FREE_POSITION
+							&& config.enableOrbSwapping();
 					slotManager.update();
 					manager.rebuildLayout();
 					manager.updateNoClickThrough();
-					if (!manager.isCompactLayout()) widgetManager.remapTargets(Orbs.XP_DROPS_CONTAINER);
+					if (!manager.isCompactLayout())
+						widgetManager.remapTargets(Orbs.XP_DROPS_CONTAINER);
 				});
 				break;
 
@@ -625,15 +659,19 @@ if (!group.equals(GROUP_NAME))
 	public void resetConfiguration()
 	{
 		manager.isUpdatingProfile = true;
-		clientThread.invoke(() -> { gameframe.resetPositions(); manager.rebuild(true); });
+		clientThread.invoke(() ->
+		{
+			gameframe.resetPositions();
+			manager.rebuild(true);
+		});
 	}
 
 	@Subscribe
 	public void onProfileChanged(ProfileChanged event)
 	{
-        resetRequestGeneration++;
+		resetRequestGeneration++;
 		legacyConfigs.importOnce();
-        manager.migrateConfigs();
+		manager.migrateConfigs();
 
 		manager.isUpdatingProfile = true;
 		clientThread.invoke(() -> manager.rebuild(false));
@@ -680,12 +718,13 @@ if (!group.equals(GROUP_NAME))
 
 	@Override
 	public void keyPressed(KeyEvent e)
-	{        if (config.showMenuToggle().matches(e))
-        {
-            e.consume();
-            later(gameframe::toggleShown);
-            return;
-        }
+	{
+		if (config.showMenuToggle().matches(e))
+		{
+			e.consume();
+			later(gameframe::toggleShown);
+			return;
+		}
 
 		if (manager.isEditingLayout)
 		{
@@ -711,7 +750,7 @@ if (!group.equals(GROUP_NAME))
 		}
 
 		if (config.toggleOption() == HotkeyOptions.MINIMAP_BUTTON
-			|| manager.isFixedMode() && config.toggleOption() != HotkeyOptions.EDIT_MODE)
+				|| manager.isFixedMode() && config.toggleOption() != HotkeyOptions.EDIT_MODE)
 		{
 			manager.saveConfig(ConfigKeys.MINIMAP_TOGGLE_BUTTON, !config.hideMinimapToggle());
 			return;

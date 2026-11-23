@@ -63,7 +63,8 @@ import net.runelite.api.widgets.WidgetType;
 @Singleton
 public class WidgetManager
 {
-    @Inject private com.interfacelayout.util.NativeOrbStateStore nativeStates;
+	@Inject
+	private com.interfacelayout.util.NativeOrbStateStore nativeStates;
 	@Inject
 	private Client client;
 
@@ -99,7 +100,8 @@ public class WidgetManager
 
 		for (TargetWidget target : targets)
 		{
-			if (freePosition && !target.isMinimapButton()) continue;
+			if (freePosition && !target.isMinimapButton())
+				continue;
 			if (!shouldUpdateTarget(target, scriptId))
 			{
 				continue;
@@ -172,19 +174,12 @@ public class WidgetManager
 
 	private int getValue(Widget widget, int index, ValueKey key, SetValue value, boolean toDefault)
 	{
-		boolean useSavedPosition =
-			!toDefault
-				&& (manager.isCompactLayout()
+		boolean useSavedPosition = !toDefault && (manager.isCompactLayout()
 				|| (manager.isVanillaCustom() && manager.useSavedPosition(widget, index)));
 
-		OrbLayout layout =
-			manager.isCompactLayout()
-				? manager.getCurrentLayout()
-				: null;
+		OrbLayout layout = manager.isCompactLayout() ? manager.getCurrentLayout() : null;
 
-		int v = useSavedPosition
-			? value.getModified(layout)
-			: value.getOriginal();
+		int v = useSavedPosition ? value.getModified(layout) : value.getOriginal();
 
 		int saved = getSavedValue(widget, index, key, useSavedPosition);
 		if (saved != -1)
@@ -210,8 +205,7 @@ public class WidgetManager
 		switch (key)
 		{
 			case Y:
-				if (isWikiContainer(widget)
-					&& manager.getSavedPosition(widget, index, key) == -1)
+				if (isWikiContainer(widget) && manager.getSavedPosition(widget, index, key) == -1)
 				{
 					return value + 10;
 				}
@@ -244,7 +238,7 @@ public class WidgetManager
 
 	private boolean setValue(Widget widget, int index, ValueKey key, SetValue value, boolean toDefault)
 	{
-        nativeStates.capture(widget);
+		nativeStates.capture(widget);
 		int v = getValue(widget, index, key, value, toDefault);
 		v = adjustValue(widget, index, key, v, toDefault);
 
@@ -329,7 +323,7 @@ public class WidgetManager
 
 	public void setSelfHidden(Widget widget, boolean hidden)
 	{
-        nativeStates.visibility(widget, hidden);
+		nativeStates.visibility(widget, hidden);
 	}
 
 	public void setOpacity(int componentId, int opacity)
@@ -339,7 +333,7 @@ public class WidgetManager
 		{
 			return;
 		}
-        nativeStates.captureOpacity(widget);
+		nativeStates.captureOpacity(widget);
 
 		widget.setOpacity(opacity);
 
@@ -350,7 +344,7 @@ public class WidgetManager
 				if (child != null)
 				{
 					nativeStates.captureOpacity(child);
-                    child.setOpacity(opacity);
+					child.setOpacity(opacity);
 				}
 			}
 		}
@@ -390,7 +384,7 @@ public class WidgetManager
 		{
 			return;
 		}
-        nativeStates.capture(widget);
+		nativeStates.capture(widget);
 
 		if (widget.getNoClickThrough() != noClickThrough)
 		{
@@ -483,7 +477,8 @@ public class WidgetManager
 
 	public boolean isAttachedChild(Widget child)
 	{
-		if (child == null || child.getParent() == null || child.getIndex() < 0) return false;
+		if (child == null || child.getParent() == null || child.getIndex() < 0)
+			return false;
 		Widget[] children = child.getParent().getChildren();
 		return children != null && child.getIndex() < children.length && children[child.getIndex()] == child;
 	}
@@ -499,7 +494,8 @@ public class WidgetManager
 		return children != null && children.length > 0;
 	}
 
-	public Widget createHandler(Widget parent, int x, int y, int width, int height, int xMode, int yMode, boolean noClickThrough)
+	public Widget createHandler(Widget parent, int x, int y, int width, int height, int xMode, int yMode,
+			boolean noClickThrough)
 	{
 		Widget child = parent.createChild(-1, WidgetType.RECTANGLE);
 		child.setFilled(false);
@@ -551,7 +547,7 @@ public class WidgetManager
 		{
 			return;
 		}
-        nativeStates.captureRendering(widget);
+		nativeStates.captureRendering(widget);
 
 		widget.setType(WidgetType.LAYER);
 		widget.setContentType(0);
@@ -565,42 +561,34 @@ public class WidgetManager
 
 	public void restoreMinimapRendering(Widget widget)
 	{
-		if (widget != null) nativeStates.restoreRendering(widget);
+		if (widget != null)
+			nativeStates.restoreRendering(widget);
 	}
 
 	public Widget createMinimapButton(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setOriginalX(5)
-			.setOriginalWidth(Layout.TOGGLE_BUTTON_SIZE)
-			.setOriginalHeight(Layout.TOGGLE_BUTTON_SIZE)
-			.setSpriteId(getSpriteId(!manager.isMinimapHidden()))
-			.setOpacity(Layout.OPACITY)
-			.setHidden(false)
-			.setHasListener(true);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setOriginalX(5)
+				.setOriginalWidth(Layout.TOGGLE_BUTTON_SIZE).setOriginalHeight(Layout.TOGGLE_BUTTON_SIZE)
+				.setSpriteId(getSpriteId(!manager.isMinimapHidden())).setOpacity(Layout.OPACITY).setHidden(false)
+				.setHasListener(true);
 		widget.revalidate();
 		return widget;
 	}
 
 	public Widget createCompassFrame(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setOriginalWidth(Layout.COMPASS_FRAME_SIZE)
-			.setOriginalHeight(Layout.COMPASS_FRAME_SIZE)
-			.setSpriteId(Sprite.COMPASS_FRAME)
-			.setOpacity(Layout.OPACITY)
-			.setHidden(false);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setOriginalWidth(Layout.COMPASS_FRAME_SIZE)
+				.setOriginalHeight(Layout.COMPASS_FRAME_SIZE).setSpriteId(Sprite.COMPASS_FRAME)
+				.setOpacity(Layout.OPACITY).setHidden(false);
 		widget.revalidate();
 		return widget;
 	}
 
 	public Widget createNoClick(Widget parent, Widget child)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.LAYER)
-			.setOriginalX(child.getOriginalX())
-			.setOriginalY(child.getOriginalY())
-			.setOriginalWidth(child.getOriginalWidth())
-			.setOriginalHeight(child.getOriginalHeight());
+		Widget widget = parent.createChild(-1, WidgetType.LAYER).setOriginalX(child.getOriginalX())
+				.setOriginalY(child.getOriginalY()).setOriginalWidth(child.getOriginalWidth())
+				.setOriginalHeight(child.getOriginalHeight());
 		widget.setNoClickThrough(true);
 		widget.revalidate();
 		return widget;
@@ -608,28 +596,21 @@ public class WidgetManager
 
 	public Widget createOverlayNoClick(Widget parent, int y, int width, int height)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.LAYER)
-			.setOriginalX(0)
-			.setOriginalY(y)
-			.setOriginalWidth(width)
-			.setOriginalHeight(height)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+		Widget widget = parent.createChild(-1, WidgetType.LAYER).setOriginalX(0).setOriginalY(y).setOriginalWidth(width)
+				.setOriginalHeight(height).setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
 		widget.setNoClickThrough(true);
 		return widget;
 	}
 
 	public Widget createOverlayCompass(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setContentType(MinimapOverlay.COMPASS_CONTENT)
-			.setSpriteId(Sprite.COMPASS_MASK)
-			.setOriginalX(Original.COMPASS_X - (Original.MAP_CONTAINER_WIDTH - MinimapOverlay.CONTAINER_WIDTH))
-			.setOriginalY(Original.COMPASS_Y)
-			.setOriginalWidth(Original.COMPASS_DIMENSION)
-			.setOriginalHeight(Original.COMPASS_DIMENSION)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_LEFT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setContentType(MinimapOverlay.COMPASS_CONTENT)
+				.setSpriteId(Sprite.COMPASS_MASK)
+				.setOriginalX(Original.COMPASS_X - (Original.MAP_CONTAINER_WIDTH - MinimapOverlay.CONTAINER_WIDTH))
+				.setOriginalY(Original.COMPASS_Y).setOriginalWidth(Original.COMPASS_DIMENSION)
+				.setOriginalHeight(Original.COMPASS_DIMENSION).setXPositionMode(WidgetPositionMode.ABSOLUTE_LEFT)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
 		widget.revalidate();
 		return widget;
 	}
@@ -637,22 +618,18 @@ public class WidgetManager
 	public Widget createOverlayCompassLayer(Widget parent)
 	{
 		Widget widget = parent.createChild(-1, WidgetType.LAYER)
-			.setOriginalX(Original.COMPASS_X - (Original.MAP_CONTAINER_WIDTH - MinimapOverlay.CONTAINER_WIDTH))
-			.setOriginalY(Original.COMPASS_Y)
-			.setOriginalWidth(Layout.COMPASS_SIZE)
-			.setOriginalHeight(Layout.COMPASS_SIZE);
+				.setOriginalX(Original.COMPASS_X - (Original.MAP_CONTAINER_WIDTH - MinimapOverlay.CONTAINER_WIDTH))
+				.setOriginalY(Original.COMPASS_Y).setOriginalWidth(Layout.COMPASS_SIZE)
+				.setOriginalHeight(Layout.COMPASS_SIZE);
 		widget.revalidate();
 		return widget;
 	}
 
 	public Widget createOverlayCompassNoClick(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.TEXT)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
-			.setWidthMode(WidgetSizeMode.MINUS)
-			.setHeightMode(WidgetSizeMode.MINUS)
-			.setHasListener(true);
+		Widget widget = parent.createChild(-1, WidgetType.TEXT).setXPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_CENTER).setWidthMode(WidgetSizeMode.MINUS)
+				.setHeightMode(WidgetSizeMode.MINUS).setHasListener(true);
 		widget.setNoClickThrough(true);
 		widget.revalidate();
 		return widget;
@@ -660,12 +637,9 @@ public class WidgetManager
 
 	public Widget createOverlayCompassMenuOp(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.TEXT)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
-			.setWidthMode(WidgetSizeMode.MINUS)
-			.setHeightMode(WidgetSizeMode.MINUS)
-			.setHasListener(true);
+		Widget widget = parent.createChild(-1, WidgetType.TEXT).setXPositionMode(WidgetPositionMode.ABSOLUTE_CENTER)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_CENTER).setWidthMode(WidgetSizeMode.MINUS)
+				.setHeightMode(WidgetSizeMode.MINUS).setHasListener(true);
 		widget.setOnOpListener(Script.TOPLEVEL_COMPASS_OP, Script.OPINDEX0);
 		widget.setOnVarTransmitListener(Script.TOPLEVEL_COMPASS_SETOPS, Script.COMPONENT0, Script.COMSUBID1);
 		widget.setVarTransmitTrigger(VarPlayer.MAP_FLAGS_CACHED);
@@ -675,15 +649,10 @@ public class WidgetManager
 
 	public Widget createOverlayMinimap(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setContentType(MinimapOverlay.MINIMAP_CONTENT)
-			.setSpriteId(Sprite.MINIMAP_MASK)
-			.setOriginalX(Original.MINIMAP_X)
-			.setOriginalY(Original.MINIMAP_Y)
-			.setOriginalWidth(Original.MINIMAP_DIMENSION)
-			.setOriginalHeight(Original.MINIMAP_DIMENSION)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setContentType(MinimapOverlay.MINIMAP_CONTENT)
+				.setSpriteId(Sprite.MINIMAP_MASK).setOriginalX(Original.MINIMAP_X).setOriginalY(Original.MINIMAP_Y)
+				.setOriginalWidth(Original.MINIMAP_DIMENSION).setOriginalHeight(Original.MINIMAP_DIMENSION)
+				.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT).setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
 		widget.setNoClickThrough(true);
 		widget.revalidate();
 		return widget;
@@ -691,27 +660,19 @@ public class WidgetManager
 
 	public Widget createOverlayMinimapFrame(Widget parent)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setSpriteId(Sprite.MINIMAP_FRAME)
-			.setOriginalWidth(MinimapOverlay.CONTAINER_WIDTH)
-			.setOriginalHeight(MinimapOverlay.CONTAINER_HEIGHT)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setSpriteId(Sprite.MINIMAP_FRAME)
+				.setOriginalWidth(MinimapOverlay.CONTAINER_WIDTH).setOriginalHeight(MinimapOverlay.CONTAINER_HEIGHT)
+				.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT).setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
 		widget.revalidate();
 		return widget;
 	}
 
 	public Widget createOverlayLogoutXStone(Widget parent, boolean hidden)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setOriginalX(Original.LOGOUT_X)
-			.setOriginalY(Original.LOGOUT_Y)
-			.setOriginalWidth(Layout.LOGOUT_X_WIDTH)
-			.setOriginalHeight(Layout.LOGOUT_X_HEIGHT)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP)
-			.setHidden(hidden)
-			.setHasListener(true);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setOriginalX(Original.LOGOUT_X)
+				.setOriginalY(Original.LOGOUT_Y).setOriginalWidth(Layout.LOGOUT_X_WIDTH)
+				.setOriginalHeight(Layout.LOGOUT_X_HEIGHT).setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP).setHidden(hidden).setHasListener(true);
 		widget.setAction(0, MenuOp.LOGOUT_OP);
 		widget.setOnOpListener(Script.TOPLEVEL_SIDEBUTTON_OP, Script.OPINDEX0, Enum.TOPLEVEL_COMPONENTS, 10);
 		syncSprite(widget, Modern.LOGOUT_X_STONE);
@@ -721,16 +682,11 @@ public class WidgetManager
 
 	public Widget createOverlayLogoutXIcon(Widget parent, boolean hidden)
 	{
-		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC)
-			.setOriginalX(Original.LOGOUT_X)
-			.setOriginalY(Original.LOGOUT_Y)
-			.setOriginalWidth(Layout.LOGOUT_X_WIDTH)
-			.setOriginalHeight(Layout.LOGOUT_X_HEIGHT)
-			.setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
-			.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP)
-			.setSpriteId(Sprite.LOGOUT_X_BUTTON)
-			.setHidden(hidden)
-			.setOpacity(100);
+		Widget widget = parent.createChild(-1, WidgetType.GRAPHIC).setOriginalX(Original.LOGOUT_X)
+				.setOriginalY(Original.LOGOUT_Y).setOriginalWidth(Layout.LOGOUT_X_WIDTH)
+				.setOriginalHeight(Layout.LOGOUT_X_HEIGHT).setXPositionMode(WidgetPositionMode.ABSOLUTE_RIGHT)
+				.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP).setSpriteId(Sprite.LOGOUT_X_BUTTON).setHidden(hidden)
+				.setOpacity(100);
 		widget.revalidate();
 		return widget;
 	}
@@ -762,20 +718,21 @@ public class WidgetManager
 
 	private boolean isWikiContainer(Widget widget)
 	{
-		return widget.getId() == Orbs.WIKI_ICON_CONTAINER.getComponentId() &&
-			widget.getIndex() == Orbs.WIKI_ICON_CONTAINER.getArrayId();
+		return widget.getId() == Orbs.WIKI_ICON_CONTAINER.getComponentId()
+				&& widget.getIndex() == Orbs.WIKI_ICON_CONTAINER.getArrayId();
 	}
 
 	private boolean isWikiElement(Widget widget)
 	{
-		return (widget.getId() == Orbs.WIKI_PLUGIN_ICON.getComponentId() &&
-			widget.getIndex() == Orbs.WIKI_PLUGIN_ICON.getArrayId()) ||
+		return (widget.getId() == Orbs.WIKI_PLUGIN_ICON.getComponentId()
+				&& widget.getIndex() == Orbs.WIKI_PLUGIN_ICON.getArrayId()) ||
 
-			(widget.getId() == Orbs.WIKI_VANILLA_CONTAINER.getComponentId() &&
-				widget.getIndex() == Orbs.WIKI_VANILLA_CONTAINER.getArrayId()) ||
+				(widget.getId() == Orbs.WIKI_VANILLA_CONTAINER.getComponentId()
+						&& widget.getIndex() == Orbs.WIKI_VANILLA_CONTAINER.getArrayId())
+				||
 
-			(widget.getId() == Orbs.WIKI_VANILLA_ICON.getComponentId() &&
-				widget.getIndex() == Orbs.WIKI_VANILLA_ICON.getArrayId());
+				(widget.getId() == Orbs.WIKI_VANILLA_ICON.getComponentId()
+						&& widget.getIndex() == Orbs.WIKI_VANILLA_ICON.getArrayId());
 	}
 
 	private boolean shouldUpdateTarget(TargetWidget target, int scriptId)

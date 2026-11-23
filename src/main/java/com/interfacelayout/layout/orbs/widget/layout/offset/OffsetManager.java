@@ -32,7 +32,8 @@ import net.runelite.api.widgets.Widget;
 
 public class OffsetManager
 {
-	public static int getTargetOffset(Widget widget, int index, ValueKey key, int value, OrbController manager, SlotManager slotManager)
+	public static int getTargetOffset(Widget widget, int index, ValueKey key, int value, OrbController manager,
+			SlotManager slotManager)
 	{
 		Offsets offsets = Offsets.get(widget, index);
 		if (offsets == null)
@@ -43,7 +44,8 @@ public class OffsetManager
 		return getOffset(offsets.getOffset(), key, value, manager.isCompactLayout(), manager, slotManager);
 	}
 
-	private static int getOffset(OffsetTarget target, ValueKey key, int value, boolean compactLayout, OrbController manager, SlotManager slotManager)
+	private static int getOffset(OffsetTarget target, ValueKey key, int value, boolean compactLayout,
+			OrbController manager, SlotManager slotManager)
 	{
 		switch (key)
 		{

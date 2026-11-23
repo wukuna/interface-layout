@@ -40,12 +40,15 @@ import net.runelite.client.config.Keybind;
 @Singleton
 public class OrbConfigMigration
 {
-    @Inject private OrbController manager;
-    @Inject private ConfigManager configManager;
-public void migrateConfigs()
+	@Inject
+	private OrbController manager;
+	@Inject
+	private ConfigManager configManager;
+
+	public void migrateConfigs()
 	{
-		Integer version = configManager.getConfiguration(
-			ConfigGroup.GROUP_NAME, ConfigKeys.CONFIG_VERSION, Integer.class);
+		Integer version = configManager.getConfiguration(ConfigGroup.GROUP_NAME, ConfigKeys.CONFIG_VERSION,
+				Integer.class);
 
 		if (version == null)
 		{
@@ -55,51 +58,29 @@ public void migrateConfigs()
 		if (version < ConfigGroup.CONFIG_VERSION)
 		{
 			migrateConfigs(
-				new MigrateConfig<>(
-					"hotkeyToggle",
-					ConfigKeys.HOTKEY_KEYBIND,
-					Keybind.class,
-					Function.identity()
-				),
-				new MigrateConfig<>(
-					"hotkeyMinimap",
-					ConfigKeys.HOTKEY_TOGGLE_OPTION,
-					Boolean.class,
-					enabled ->
+					new MigrateConfig<>("hotkeyToggle", ConfigKeys.HOTKEY_KEYBIND, Keybind.class, Function.identity()),
+					new MigrateConfig<>("hotkeyMinimap", ConfigKeys.HOTKEY_TOGGLE_OPTION, Boolean.class, enabled ->
 					{
 						if (enabled)
 						{
 							return HotkeyOptions.MINIMAP;
 						}
 						return null;
-					}
-				),
-				new MigrateConfig<>(
-					"verticalPosition",
-					ConfigKeys.HORIZONTAL_ANCHOR,
-					HorizontalAnchor.class,
-					HorizontalAnchor::name
-				),
-				new MigrateConfig<>(
-					"horizontalPosition",
-					ConfigKeys.VERTICAL_ANCHOR,
-					VerticalAnchor.class,
-					VerticalAnchor::name
-				),
-				new MigrateConfig<>(
-					"enableVerticalHeightOffset",
-					ConfigKeys.VERTICAL_Y_ADJUSTMENT,
-					Boolean.class,
-					enabled ->
-					{
-						if (enabled && manager.getCurrentLayout().isVertical())
-						{
+					}),
+					new MigrateConfig<>("verticalPosition", ConfigKeys.HORIZONTAL_ANCHOR, HorizontalAnchor.class,
+							HorizontalAnchor::name),
+					new MigrateConfig<>("horizontalPosition", ConfigKeys.VERTICAL_ANCHOR, VerticalAnchor.class,
+							VerticalAnchor::name),
+					new MigrateConfig<>("enableVerticalHeightOffset", ConfigKeys.VERTICAL_Y_ADJUSTMENT, Boolean.class,
+							enabled ->
+							{
+								if (enabled && manager.getCurrentLayout().isVertical())
+								{
 
-							return 35;
-						}
-						return null;
-					})
-			);
+									return 35;
+								}
+								return null;
+							}));
 
 			removeOldConfigs();
 
@@ -120,13 +101,11 @@ public void migrateConfigs()
 
 	private static final String[] REMOVED_KEYS = {
 
-		"hideToggle",
+			"hideToggle",
 
-		"enableWorldMapOverlay",
-		"enableXPDropOverlay",
+			"enableWorldMapOverlay", "enableXPDropOverlay",
 
-		"hideCompassButton"
-	};
+			"hideCompassButton" };
 
 	private void removeOldConfigs()
 	{

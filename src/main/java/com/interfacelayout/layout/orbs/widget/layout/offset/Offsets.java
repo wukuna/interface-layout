@@ -51,57 +51,20 @@ import net.runelite.api.widgets.Widget;
 @Getter
 public enum Offsets
 {
-	WIKI_CONTAINER(new WikiContainerOffset(),
-		Orbs.WIKI_ICON_CONTAINER
-	),
-	LOGOUT(new LogoutXOffset(),
-		Orbs.LOGOUT_X_ICON,
-		Orbs.LOGOUT_X_STONE
-	),
-	HP(new HPOrbOffset(),
-		Orbs.HP_ORB_CONTAINER
-	),
-	PRAYER(new PrayerOrbOffset(),
-		Orbs.PRAYER_ORB_CONTAINER
-	),
-	RUN(new RunOrbOffset(),
-		Orbs.RUN_ORB_CONTAINER
-	),
-	SPEC(new SpecOrbOffset(),
-		Orbs.SPEC_ORB_CONTAINER
-	),
-	STORE(new StoreOrbOffset(),
-		Orbs.STORE_ORB_CONTAINER
-	),
-	ACTIVITY(new ActivityOrbOffset(),
-		Orbs.ACTIVITY_ORB_CONTAINER
-	),
-	XP(new XPOrbOffset(),
-		Orbs.XP_DROPS_CONTAINER
-	),
-	WORLD_MAP(new WorldMapOffset(),
-		Orbs.WORLD_MAP_CONTAINER
-	),
+	WIKI_CONTAINER(new WikiContainerOffset(), Orbs.WIKI_ICON_CONTAINER),
+	LOGOUT(new LogoutXOffset(), Orbs.LOGOUT_X_ICON, Orbs.LOGOUT_X_STONE), HP(new HPOrbOffset(), Orbs.HP_ORB_CONTAINER),
+	PRAYER(new PrayerOrbOffset(), Orbs.PRAYER_ORB_CONTAINER), RUN(new RunOrbOffset(), Orbs.RUN_ORB_CONTAINER),
+	SPEC(new SpecOrbOffset(), Orbs.SPEC_ORB_CONTAINER), STORE(new StoreOrbOffset(), Orbs.STORE_ORB_CONTAINER),
+	ACTIVITY(new ActivityOrbOffset(), Orbs.ACTIVITY_ORB_CONTAINER), XP(new XPOrbOffset(), Orbs.XP_DROPS_CONTAINER),
+	WORLD_MAP(new WorldMapOffset(), Orbs.WORLD_MAP_CONTAINER),
 
-	MAP_CONTAINER(new MapContainerOffset(),
-		Minimap.CLASSIC_MAP_CONTAINER,
-		Minimap.MODERN_MAP_CONTAINER
-	),
+	MAP_CONTAINER(new MapContainerOffset(), Minimap.CLASSIC_MAP_CONTAINER, Minimap.MODERN_MAP_CONTAINER),
 
-	MAP_MINIMAP(new CompassOffset(),
-		Minimap.CLASSIC_MAP_MINIMAP,
-		Minimap.MODERN_MAP_MINIMAP
-	),
+	MAP_MINIMAP(new CompassOffset(), Minimap.CLASSIC_MAP_MINIMAP, Minimap.MODERN_MAP_MINIMAP),
 
-	ORB_CONTAINER(new OrbContainerOffset(),
-		Minimap.CLASSIC_ORBS_CONTAINER,
-		Minimap.MODERN_ORBS_CONTAINER
-	),
-	MINIMAP_BUTTON(new MinimapButtonOffset(),
-		Button.MINIMAP_BUTTON_CLASSIC,
-		Button.MINIMAP_BUTTON_MODERN,
-		Button.MINIMAP_BUTTON_FIXED
-	);
+	ORB_CONTAINER(new OrbContainerOffset(), Minimap.CLASSIC_ORBS_CONTAINER, Minimap.MODERN_ORBS_CONTAINER),
+	MINIMAP_BUTTON(new MinimapButtonOffset(), Button.MINIMAP_BUTTON_CLASSIC, Button.MINIMAP_BUTTON_MODERN,
+			Button.MINIMAP_BUTTON_FIXED);
 
 	private final OffsetTarget offset;
 	private final TargetWidget[] targets;

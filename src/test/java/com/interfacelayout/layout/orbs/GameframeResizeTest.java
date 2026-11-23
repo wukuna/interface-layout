@@ -25,57 +25,63 @@ import static org.mockito.Mockito.*;
 
 public class GameframeResizeTest
 {
-    @Test public void activeFramesReapplyGeometryAndProfileSwitchClearsResolvedPositions()
-    {
-        Client client = mock(Client.class);
-        when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
-        when(client.getCanvasWidth()).thenReturn(5120);
-        when(client.getCanvasHeight()).thenReturn(1440);
-        CircularOrbs circular = new CircularOrbs();
-        circular.client = client;
-        MenuStoneController menu = mock(MenuStoneController.class);
-        FreePositionController free = mock(FreePositionController.class);
-        MenuOverlayBridge menuOverlays = mock(MenuOverlayBridge.class);
-        FreeOrbOverlayBridge freeOverlays = mock(FreeOrbOverlayBridge.class);
-        GameframeCoordinator frame = Guice.createInjector(new AbstractModule() {
-            @Override protected void configure()
-            {
-                bind(Client.class).toInstance(client);
-                bind(ClientThread.class).toInstance(mock(ClientThread.class));
-                bind(MenuStoneController.class).toProvider(() -> menu);
-                bind(FreePositionController.class).toProvider(() -> free);
-                bind(MenuOverlayBridge.class).toProvider(() -> menuOverlays);
-                bind(FreeOrbOverlayBridge.class).toProvider(() -> freeOverlays);
-                bind(InterfaceEditor.class).toProvider(() -> mock(InterfaceEditor.class));
-                bind(EditManager.class).toProvider(() -> mock(EditManager.class));
-                bind(CircularOrbs.class).toProvider(() -> circular);
-                bind(MinimapClickProtection.class).toProvider(() -> mock(MinimapClickProtection.class));
-                bind(OrbController.class).toProvider(() -> mock(OrbController.class));
-                bind(WidgetBoundsExpander.class).toProvider(() -> mock(WidgetBoundsExpander.class));
-                bind(WidgetStateStore.class).toProvider(() -> mock(WidgetStateStore.class));
-                bind(NativeOrbStateStore.class).toProvider(() -> mock(NativeOrbStateStore.class));
-            }
-        }).getInstance(GameframeCoordinator.class);
-        frame.start();
-        clearInvocations(menu, free, menuOverlays, freeOverlays);
-        frame.onBeforeRender(new BeforeRender());
-        verify(free).apply();
-        when(client.getCanvasWidth()).thenReturn(1920);
-        when(client.getCanvasHeight()).thenReturn(1080);
-        frame.onBeforeRender(new BeforeRender());
-        frame.onBeforeRender(new BeforeRender());
-        verify(menu,times(3)).apply(); verify(free,times(3)).apply();
-        verify(menuOverlays,times(3)).sync(); verify(freeOverlays,times(3)).sync();
-        frame.onProfileChanged(mock(ProfileChanged.class));
-        verify(menu).resetSession();
-        verify(menuOverlays).profileChanged(); verify(freeOverlays).profileChanged();
-        when(client.getCanvasWidth()).thenReturn(0);
-        when(client.getCanvasHeight()).thenReturn(0);
-        frame.onBeforeRender(new BeforeRender());
-        verify(free, times(3)).apply();
-        when(client.getCanvasWidth()).thenReturn(5120);
-        when(client.getCanvasHeight()).thenReturn(1440);
-        frame.onBeforeRender(new BeforeRender());
-        verify(free, times(4)).apply();
-    }
+	@Test
+	public void activeFramesReapplyGeometryAndProfileSwitchClearsResolvedPositions()
+	{
+		Client client = mock(Client.class);
+		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
+		when(client.getCanvasWidth()).thenReturn(5120);
+		when(client.getCanvasHeight()).thenReturn(1440);
+		CircularOrbs circular = new CircularOrbs();
+		circular.client = client;
+		MenuStoneController menu = mock(MenuStoneController.class);
+		FreePositionController free = mock(FreePositionController.class);
+		MenuOverlayBridge menuOverlays = mock(MenuOverlayBridge.class);
+		FreeOrbOverlayBridge freeOverlays = mock(FreeOrbOverlayBridge.class);
+		GameframeCoordinator frame = Guice.createInjector(new AbstractModule()
+		{
+			@Override
+			protected void configure()
+			{
+				bind(Client.class).toInstance(client);
+				bind(ClientThread.class).toInstance(mock(ClientThread.class));
+				bind(MenuStoneController.class).toProvider(() -> menu);
+				bind(FreePositionController.class).toProvider(() -> free);
+				bind(MenuOverlayBridge.class).toProvider(() -> menuOverlays);
+				bind(FreeOrbOverlayBridge.class).toProvider(() -> freeOverlays);
+				bind(InterfaceEditor.class).toProvider(() -> mock(InterfaceEditor.class));
+				bind(EditManager.class).toProvider(() -> mock(EditManager.class));
+				bind(CircularOrbs.class).toProvider(() -> circular);
+				bind(MinimapClickProtection.class).toProvider(() -> mock(MinimapClickProtection.class));
+				bind(OrbController.class).toProvider(() -> mock(OrbController.class));
+				bind(WidgetBoundsExpander.class).toProvider(() -> mock(WidgetBoundsExpander.class));
+				bind(WidgetStateStore.class).toProvider(() -> mock(WidgetStateStore.class));
+				bind(NativeOrbStateStore.class).toProvider(() -> mock(NativeOrbStateStore.class));
+			}
+		}).getInstance(GameframeCoordinator.class);
+		frame.start();
+		clearInvocations(menu, free, menuOverlays, freeOverlays);
+		frame.onBeforeRender(new BeforeRender());
+		verify(free).apply();
+		when(client.getCanvasWidth()).thenReturn(1920);
+		when(client.getCanvasHeight()).thenReturn(1080);
+		frame.onBeforeRender(new BeforeRender());
+		frame.onBeforeRender(new BeforeRender());
+		verify(menu, times(3)).apply();
+		verify(free, times(3)).apply();
+		verify(menuOverlays, times(3)).sync();
+		verify(freeOverlays, times(3)).sync();
+		frame.onProfileChanged(mock(ProfileChanged.class));
+		verify(menu).resetSession();
+		verify(menuOverlays).profileChanged();
+		verify(freeOverlays).profileChanged();
+		when(client.getCanvasWidth()).thenReturn(0);
+		when(client.getCanvasHeight()).thenReturn(0);
+		frame.onBeforeRender(new BeforeRender());
+		verify(free, times(3)).apply();
+		when(client.getCanvasWidth()).thenReturn(5120);
+		when(client.getCanvasHeight()).thenReturn(1440);
+		frame.onBeforeRender(new BeforeRender());
+		verify(free, times(4)).apply();
+	}
 }

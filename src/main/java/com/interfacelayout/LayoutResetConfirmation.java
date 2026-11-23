@@ -11,36 +11,40 @@ import javax.swing.SwingUtilities;
 @Singleton
 public class LayoutResetConfirmation
 {
-    private final AtomicBoolean pending = new AtomicBoolean();
+	private final AtomicBoolean pending = new AtomicBoolean();
 
-    public void request(Runnable confirmed)
-    {
-        if (!pending.compareAndSet(false, true)) return;
+	public void request(Runnable confirmed)
+	{
+		if (!pending.compareAndSet(false, true))
+			return;
 
-        AWTEvent event = SwingUtilities.isEventDispatchThread() ? EventQueue.getCurrentEvent() : null;
-        JCheckBox checkbox = event != null && event.getSource() instanceof JCheckBox
-            ? (JCheckBox) event.getSource() : null;
-        SwingUtilities.invokeLater(() -> {
-            try
-            {
-                int result = showDialog();
-                if (result == JOptionPane.YES_OPTION) confirmed.run();
-            }
-            finally
-            {
-                pending.set(false);
+		AWTEvent event = SwingUtilities.isEventDispatchThread() ? EventQueue.getCurrentEvent() : null;
+		JCheckBox checkbox = event != null && event.getSource() instanceof JCheckBox ? (JCheckBox) event.getSource()
+				: null;
+		SwingUtilities.invokeLater(() ->
+		{
+			try
+			{
+				int result = showDialog();
+				if (result == JOptionPane.YES_OPTION)
+					confirmed.run();
+			}
+			finally
+			{
+				pending.set(false);
 
-                if (checkbox != null) checkbox.setSelected(false);
-            }
-        });
-    }
+				if (checkbox != null)
+					checkbox.setSelected(false);
+			}
+		});
+	}
 
-    protected int showDialog()
-    {
-        return JOptionPane.showConfirmDialog(null,
-            "Reset all saved orb positions, menu positions and stone groups?\n"
-                + "This affects Fixed, Resizable Classic and Resizable Modern.\n"
-                + "Your visibility settings will be kept.",
-            "Reset Interface Layout?", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-    }
+	protected int showDialog()
+	{
+		return JOptionPane.showConfirmDialog(null,
+				"Reset all saved orb positions, menu positions and stone groups?\n"
+						+ "This affects Fixed, Resizable Classic and Resizable Modern.\n"
+						+ "Your visibility settings will be kept.",
+				"Reset Interface Layout?", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+	}
 }

@@ -43,53 +43,28 @@ import lombok.RequiredArgsConstructor;
 public enum Button implements TargetWidget
 {
 	MINIMAP_BUTTON_CLASSIC(Classic.ORBS, 0,
-		Map.of(
-			X, new SetValue(
-				0,
-				Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.Horizontal.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.HorizontalWide.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE - 7,
-				Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE
-			),
-			Y, new SetValue(
-				0,
-				Layout.DEFAULT_MINIMAP_BUTTON_Y,
-				Layout.Horizontal.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.HorizontalWide.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE - 33,
-				Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE
-			)
-		)
-	),
+			Map.of(X,
+					new SetValue(0, Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.Horizontal.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.HorizontalWide.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE - 7,
+							Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE),
+					Y,
+					new SetValue(0, Layout.DEFAULT_MINIMAP_BUTTON_Y,
+							Layout.Horizontal.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.HorizontalWide.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE - 33,
+							Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE))),
 	MINIMAP_BUTTON_MODERN(Modern.ORBS, 0,
-		Map.of(
-			X, new SetValue(
-				0,
-				Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.Horizontal.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.HorizontalWide.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE - 7,
-				Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE
-			),
-			Y, new SetValue(
-				0,
-				Layout.DEFAULT_MINIMAP_BUTTON_Y,
-				Layout.Horizontal.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE,
-				Layout.HorizontalWide.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE - 33,
-				Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE
-			)
-		)
-	),
-	MINIMAP_BUTTON_FIXED(Fixed.ORBS, 0,
-		Map.of(
-			X, new SetValue(
-				5,
-				5
-			),
-			Y, new SetValue(
-				0,
-				0
-			)
-		)
-	);
+			Map.of(X,
+					new SetValue(0, Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.Horizontal.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.HorizontalWide.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE - 7,
+							Layout.Vertical.MAP_CONTAINER_WIDTH - Layout.TOGGLE_BUTTON_SIZE),
+					Y,
+					new SetValue(0, Layout.DEFAULT_MINIMAP_BUTTON_Y,
+							Layout.Horizontal.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE,
+							Layout.HorizontalWide.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE - 33,
+							Layout.Vertical.MAP_CONTAINER_HEIGHT - Layout.TOGGLE_BUTTON_SIZE))),
+	MINIMAP_BUTTON_FIXED(Fixed.ORBS, 0, Map.of(X, new SetValue(5, 5), Y, new SetValue(0, 0)));
 
 	private final int componentId, arrayId;
 

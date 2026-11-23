@@ -61,8 +61,7 @@ public class SlotManager
 
 	public enum SlotLayoutMode
 	{
-		COMPACT,
-		VANILLA
+		COMPACT, VANILLA
 	}
 
 	@Getter
@@ -101,9 +100,7 @@ public class SlotManager
 
 	public void updateCurrentLayoutMode()
 	{
-		currentLayoutMode = manager.isCompactLayout()
-			? SlotLayoutMode.COMPACT
-			: SlotLayoutMode.VANILLA;
+		currentLayoutMode = manager.isCompactLayout() ? SlotLayoutMode.COMPACT : SlotLayoutMode.VANILLA;
 	}
 
 	private void updateLayouts()
@@ -114,9 +111,8 @@ public class SlotManager
 
 			for (Slot slot : Slot.values())
 			{
-				TargetWidget target = manager.enableOrbSwapping
-					? registry.resolve(slot, mode, config)
-					: slot.getDefaultTarget();
+				TargetWidget target = manager.enableOrbSwapping ? registry.resolve(slot, mode, config)
+						: slot.getDefaultTarget();
 
 				layout.set(slot, target);
 			}
@@ -199,9 +195,7 @@ public class SlotManager
 			return 0;
 		}
 
-		return isBelow
-			? getHiddenSize(group, targetIndex + 1, group.size())
-			: getHiddenSize(group, 0, targetIndex);
+		return isBelow ? getHiddenSize(group, targetIndex + 1, group.size()) : getHiddenSize(group, 0, targetIndex);
 	}
 
 	private int getHiddenSize(List<Slot> group, int start, int end)
@@ -266,8 +260,7 @@ public class SlotManager
 			return 0;
 		}
 
-		if (manager.getCurrentLayout().isHorizontal() ||
-			manager.getCurrentLayout().isHorizontalWide())
+		if (manager.getCurrentLayout().isHorizontal() || manager.getCurrentLayout().isHorizontalWide())
 		{
 			return widget.getOriginalWidth();
 		}
@@ -283,10 +276,7 @@ public class SlotManager
 		}
 
 		OrbLayout layout = manager.getCurrentLayout();
-		return Math.min(
-			getHiddenSize(layout.getA()),
-			getHiddenSize(layout.getB())
-		);
+		return Math.min(getHiddenSize(layout.getA()), getHiddenSize(layout.getB()));
 	}
 
 	private int getHiddenSize(List<Slot> columnOrRow)

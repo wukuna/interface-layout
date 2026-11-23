@@ -27,141 +27,243 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 public class GameframeCoordinator
 {
-    @Inject private WidgetStateStore states;
-    @Inject private javax.inject.Provider<com.interfacelayout.layout.orbs.CircularOrbs> circular;
-    @Inject private WidgetBoundsExpander expander;
-    @Inject private MenuStoneController menu;
-    @Inject private com.interfacelayout.layout.menu.MenuOverlayBridge menuOverlays;
-    @Inject private FreePositionController free;
-    @Inject private com.interfacelayout.layout.orbs.MinimapClickProtection minimapClicks;
-    @Inject private com.interfacelayout.layout.orbs.FreeOrbOverlayBridge freeOverlays;
-    @Inject private InterfaceEditor editor;
-    @Inject private EditManager compactEditor;
-    @Inject private OrbController manager;
-    @Inject private ClientThread clientThread;
-    @Inject private Client client;
-    @Inject private NativeOrbStateStore nativeStates;
-    private boolean running;
-    private int layoutDepth;
-    private int visibilityDepth;
-    private volatile boolean refreshPending;
-    private int canvasWidth, canvasHeight;
+	@Inject
+	private WidgetStateStore states;
+	@Inject
+	private javax.inject.Provider<com.interfacelayout.layout.orbs.CircularOrbs> circular;
+	@Inject
+	private WidgetBoundsExpander expander;
+	@Inject
+	private MenuStoneController menu;
+	@Inject
+	private com.interfacelayout.layout.menu.MenuOverlayBridge menuOverlays;
+	@Inject
+	private FreePositionController free;
+	@Inject
+	private com.interfacelayout.layout.orbs.MinimapClickProtection minimapClicks;
+	@Inject
+	private com.interfacelayout.layout.orbs.FreeOrbOverlayBridge freeOverlays;
+	@Inject
+	private InterfaceEditor editor;
+	@Inject
+	private EditManager compactEditor;
+	@Inject
+	private OrbController manager;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private Client client;
+	@Inject
+	private NativeOrbStateStore nativeStates;
+	private boolean running;
+	private int layoutDepth;
+	private int visibilityDepth;
+	private volatile boolean refreshPending;
+	private int canvasWidth, canvasHeight;
 
-    public void start() { running = true; editor.setRefresh(this::refresh); refresh(); menuOverlays.start(this::refresh); freeOverlays.start(this::refresh); }
-    public void stop() { running = false; layoutDepth = 0; visibilityDepth = 0; editor.cancel(); freeOverlays.stop(); menuOverlays.stop(); restore(); menu.resetSession(); }
-    private void restore() { if(circular!=null)circular.get().releaseForLayout(); minimapClicks.restore(); menu.restoreBackgrounds(); states.restore(); expander.clear(); }
-    public void prepareNativeLayout() { restore(); }
-    public boolean isHiddenByGame(net.runelite.api.widgets.Widget widget)
-    {
-        return widget == null || nativeStates.isHiddenByGame(widget, states);
-    }
-    public void refresh()
-    {
-        if (!running || layoutDepth > 0) return;
-        canvasWidth = client.getCanvasWidth(); canvasHeight = client.getCanvasHeight();
-        if (canvasWidth <= 0 || canvasHeight <= 0) return;
-        restore(); menu.apply(); free.apply(); minimapClicks.apply(); menuOverlays.sync(); freeOverlays.sync();
-        if(circular!=null)circular.get().refreshAfterLayout();
-    }
-    public void toggleShown() { if (running) { menu.toggleShown(); refresh(); } }
-    @Subscribe(priority = -2) public void onBeforeRender(BeforeRender event)
-    {
+	public void start()
+	{
+		running = true;
+		editor.setRefresh(this::refresh);
+		refresh();
+		menuOverlays.start(this::refresh);
+		freeOverlays.start(this::refresh);
+	}
 
-        if (running && layoutDepth == 0 && visibilityDepth == 0
-            && client.getGameState() == GameState.LOGGED_IN
-            ) refresh();
-    }
-    private synchronized void scheduleRefresh()
-    {
-        if (refreshPending) return;
-        refreshPending = true;
-        clientThread.invokeLater(() -> { refreshPending = false; refresh(); });
-    }
-    @Subscribe public void onVarClientIntChanged(net.runelite.api.events.VarClientIntChanged event)
-    {
-        if (running && event.getIndex() == net.runelite.api.gameval.VarClientID.TOPLEVEL_PANEL)
-            scheduleRefresh();
-    }
-    public void resetPositions()
-    {
-        editor.cancel(); free.resetAll(); freeOverlays.resetAll(); menu.resetAll(); menuOverlays.resetAll(); manager.resetSavedPositionConfigs();
-        refresh();
-    }
-    private boolean layoutScript(int id)
-    {
-        return id == Script.TOPLEVEL_REDRAW || id == Script.TOPLEVEL_SUBCHANGE
-            || id == Script.PROC_TOPLEVEL_SUBCHANGE || id == Script.TOPLEVEL_SIDE_CUSTOMIZE
-            || id == Script.TOPLEVEL_RESIZE_CUSTOMIZE || id == Script.ORBS_UPDATE_STORE
-            || id == Script.ORBS_UPDATE_ACTIVITY || id == Script.WORLD_MAP_UPDATE
-            || id == Script.WIKI_ICON_INIT || id == Script.WIKI_ICON_UPDATE
-            || id == Script.TOPLEVEL_SIDEBUTTON_OP;
-    }
-    @Subscribe(priority = 2) public void onScriptPreFired(ScriptPreFired event)
-    {
-        if (running && layoutScript(event.getScriptId()))
-        {
-            if (layoutDepth++ == 0) restore();
-        }
-        if (running && visibilityScript(event.getScriptId()) && visibilityDepth++ == 0)
-            nativeStates.restoreVisibility();
-    }
-    @Subscribe(priority = -2) public void onScriptPostFired(ScriptPostFired event)
-    {
-        if (running && visibilityScript(event.getScriptId()))
-        {
-            visibilityDepth = Math.max(0, visibilityDepth - 1);
-            if (visibilityDepth == 0) manager.refreshVisibility();
-        }
-        if (layoutScript(event.getScriptId()))
-        {
-            layoutDepth = Math.max(0, layoutDepth - 1);
-            if (event.getScriptId() == Script.TOPLEVEL_SUBCHANGE) editor.cancel();
-            refresh();
-        }
-    }
-    @Subscribe(priority = -2) public void onWidgetLoaded(WidgetLoaded event)
-    {
+	public void stop()
+	{
+		running = false;
+		layoutDepth = 0;
+		visibilityDepth = 0;
+		editor.cancel();
+		freeOverlays.stop();
+		menuOverlays.stop();
+		restore();
+		menu.resetSession();
+	}
 
-        editor.cancel();
-        states.discardRetired(client);
-        nativeStates.discardRetired(client);
-        refresh();
-    }
-    @Subscribe(priority = -2) public void onGameStateChanged(GameStateChanged event)
-    {
-        if (event.getGameState() != GameState.LOGGED_IN)
-        {
-            editor.cancel();
-            if (manager.isEditingLayout) compactEditor.toggleEditMode(false);
-            restore();
-            layoutDepth = 0;
-            visibilityDepth = 0;
-        }
-        else refresh();
-    }
-    private boolean visibilityScript(int id)
-    {
-        return layoutScript(id) || id == Script.ORBS_UPDATE_HEALTH
-            || id == Script.ORBS_UPDATE_SPECENERGY || id == Script.TOPLEVEL_COMPASS_SETOPS;
-    }
-    @Subscribe(priority = -2) public void onConfigChanged(ConfigChanged event)
-    {
-        if (!event.getGroup().equals("interfacelayout")) return;
-        if (event.getKey().equals("editInterface") || event.getKey().equals("menuLayout")
-            || event.getKey().equals("menuOverlayButtons") || event.getKey().equals("menuGroupSize")
-            || event.getKey().equals(com.interfacelayout.layout.orbs.OrbConstants.ConfigKeys.ORB_LAYOUT))
-            editor.cancel();
-        scheduleRefresh();
-    }
-    @Subscribe public void onFocusChanged(FocusChanged event)
-    {
+	private void restore()
+	{
+		if (circular != null)
+			circular.get().releaseForLayout();
+		minimapClicks.restore();
+		menu.restoreBackgrounds();
+		states.restore();
+		expander.clear();
+	}
 
-        if (running && !event.isFocused()) editor.cancel();
-    }
-    @Subscribe(priority = -2) public void onProfileChanged(ProfileChanged event)
-    {
-        editor.cancel(); menu.resetSession();
-        menuOverlays.profileChanged(); freeOverlays.profileChanged();
-        scheduleRefresh();
-    }
+	public void prepareNativeLayout()
+	{
+		restore();
+	}
+
+	public boolean isHiddenByGame(net.runelite.api.widgets.Widget widget)
+	{
+		return widget == null || nativeStates.isHiddenByGame(widget, states);
+	}
+
+	public void refresh()
+	{
+		if (!running || layoutDepth > 0)
+			return;
+		canvasWidth = client.getCanvasWidth();
+		canvasHeight = client.getCanvasHeight();
+		if (canvasWidth <= 0 || canvasHeight <= 0)
+			return;
+		restore();
+		menu.apply();
+		free.apply();
+		minimapClicks.apply();
+		menuOverlays.sync();
+		freeOverlays.sync();
+		if (circular != null)
+			circular.get().refreshAfterLayout();
+	}
+
+	public void toggleShown()
+	{
+		if (running)
+		{
+			menu.toggleShown();
+			refresh();
+		}
+	}
+
+	@Subscribe(priority = -2)
+	public void onBeforeRender(BeforeRender event)
+	{
+
+		if (running && layoutDepth == 0 && visibilityDepth == 0 && client.getGameState() == GameState.LOGGED_IN)
+			refresh();
+	}
+
+	private synchronized void scheduleRefresh()
+	{
+		if (refreshPending)
+			return;
+		refreshPending = true;
+		clientThread.invokeLater(() ->
+		{
+			refreshPending = false;
+			refresh();
+		});
+	}
+
+	@Subscribe
+	public void onVarClientIntChanged(net.runelite.api.events.VarClientIntChanged event)
+	{
+		if (running && event.getIndex() == net.runelite.api.gameval.VarClientID.TOPLEVEL_PANEL)
+			scheduleRefresh();
+	}
+
+	public void resetPositions()
+	{
+		editor.cancel();
+		free.resetAll();
+		freeOverlays.resetAll();
+		menu.resetAll();
+		menuOverlays.resetAll();
+		manager.resetSavedPositionConfigs();
+		refresh();
+	}
+
+	private boolean layoutScript(int id)
+	{
+		return id == Script.TOPLEVEL_REDRAW || id == Script.TOPLEVEL_SUBCHANGE || id == Script.PROC_TOPLEVEL_SUBCHANGE
+				|| id == Script.TOPLEVEL_SIDE_CUSTOMIZE || id == Script.TOPLEVEL_RESIZE_CUSTOMIZE
+				|| id == Script.ORBS_UPDATE_STORE || id == Script.ORBS_UPDATE_ACTIVITY || id == Script.WORLD_MAP_UPDATE
+				|| id == Script.WIKI_ICON_INIT || id == Script.WIKI_ICON_UPDATE || id == Script.TOPLEVEL_SIDEBUTTON_OP;
+	}
+
+	@Subscribe(priority = 2)
+	public void onScriptPreFired(ScriptPreFired event)
+	{
+		if (running && layoutScript(event.getScriptId()))
+		{
+			if (layoutDepth++ == 0)
+				restore();
+		}
+		if (running && visibilityScript(event.getScriptId()) && visibilityDepth++ == 0)
+			nativeStates.restoreVisibility();
+	}
+
+	@Subscribe(priority = -2)
+	public void onScriptPostFired(ScriptPostFired event)
+	{
+		if (running && visibilityScript(event.getScriptId()))
+		{
+			visibilityDepth = Math.max(0, visibilityDepth - 1);
+			if (visibilityDepth == 0)
+				manager.refreshVisibility();
+		}
+		if (layoutScript(event.getScriptId()))
+		{
+			layoutDepth = Math.max(0, layoutDepth - 1);
+			if (event.getScriptId() == Script.TOPLEVEL_SUBCHANGE)
+				editor.cancel();
+			refresh();
+		}
+	}
+
+	@Subscribe(priority = -2)
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+
+		editor.cancel();
+		states.discardRetired(client);
+		nativeStates.discardRetired(client);
+		refresh();
+	}
+
+	@Subscribe(priority = -2)
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (event.getGameState() != GameState.LOGGED_IN)
+		{
+			editor.cancel();
+			if (manager.isEditingLayout)
+				compactEditor.toggleEditMode(false);
+			restore();
+			layoutDepth = 0;
+			visibilityDepth = 0;
+		}
+		else
+			refresh();
+	}
+
+	private boolean visibilityScript(int id)
+	{
+		return layoutScript(id) || id == Script.ORBS_UPDATE_HEALTH || id == Script.ORBS_UPDATE_SPECENERGY
+				|| id == Script.TOPLEVEL_COMPASS_SETOPS;
+	}
+
+	@Subscribe(priority = -2)
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (!event.getGroup().equals("interfacelayout"))
+			return;
+		if (event.getKey().equals("editInterface") || event.getKey().equals("menuLayout")
+				|| event.getKey().equals("menuOverlayButtons") || event.getKey().equals("menuGroupSize")
+				|| event.getKey().equals(com.interfacelayout.layout.orbs.OrbConstants.ConfigKeys.ORB_LAYOUT))
+			editor.cancel();
+		scheduleRefresh();
+	}
+
+	@Subscribe
+	public void onFocusChanged(FocusChanged event)
+	{
+
+		if (running && !event.isFocused())
+			editor.cancel();
+	}
+
+	@Subscribe(priority = -2)
+	public void onProfileChanged(ProfileChanged event)
+	{
+		editor.cancel();
+		menu.resetSession();
+		menuOverlays.profileChanged();
+		freeOverlays.profileChanged();
+		scheduleRefresh();
+	}
 }

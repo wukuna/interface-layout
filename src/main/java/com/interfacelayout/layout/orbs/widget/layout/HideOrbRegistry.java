@@ -52,110 +52,37 @@ public final class HideOrbRegistry
 
 	public void registerAll()
 	{
-		register(
-			ConfigKeys.HIDE_HP,
-			config::hideHp,
-			"HP orb",
-			Orbs.HP_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_HP, config::hideHp, "HP orb", Orbs.HP_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_PRAYER,
-			config::hidePray,
-			"Prayer orb",
-			Orbs.PRAYER_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_PRAYER, config::hidePray, "Prayer orb", Orbs.PRAYER_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_RUN,
-			config::hideRun,
-			"Run orb",
-			Orbs.RUN_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_RUN, config::hideRun, "Run orb", Orbs.RUN_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_SPEC,
-			config::hideSpec,
-			"Special orb",
-			Orbs.SPEC_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_SPEC, config::hideSpec, "Special orb", Orbs.SPEC_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_STORE,
-			config::hideStore,
-			"Store",
-			Orbs.STORE_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_STORE, config::hideStore, "Store", Orbs.STORE_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_ACTIVITY,
-			config::hideActivity,
-			"Activity advisor",
-			Orbs.ACTIVITY_ORB_CONTAINER
-		);
+		register(ConfigKeys.HIDE_ACTIVITY, config::hideActivity, "Activity advisor", Orbs.ACTIVITY_ORB_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_WORLD,
-			config::hideWorld,
-			"World map",
-			Orbs.WORLD_MAP_CONTAINER
-		);
+		register(ConfigKeys.HIDE_WORLD, config::hideWorld, "World map", Orbs.WORLD_MAP_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_WIKI,
-			config::hideWiki,
-			"Wiki banner",
-			Orbs.WIKI_VANILLA_ICON,
-			Orbs.WIKI_PLUGIN_ICON,
-			Orbs.WIKI_VANILLA_CONTAINER,
-			Orbs.WIKI_ICON_CONTAINER
-		);
+		register(ConfigKeys.HIDE_WIKI, config::hideWiki, "Wiki banner", Orbs.WIKI_VANILLA_ICON, Orbs.WIKI_PLUGIN_ICON,
+				Orbs.WIKI_VANILLA_CONTAINER, Orbs.WIKI_ICON_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_XP,
-			config::hideXp,
-			"XP",
-			Orbs.XP_DROPS_CONTAINER
-		);
+		register(ConfigKeys.HIDE_XP, config::hideXp, "XP", Orbs.XP_DROPS_CONTAINER);
 
-		register(
-			ConfigKeys.HIDE_LOGOUT_X,
-			config::hideLogout,
-			"Logout",
-			Orbs.LOGOUT_X_ICON,
-			Orbs.LOGOUT_X_STONE
-		);
+		register(ConfigKeys.HIDE_LOGOUT_X, config::hideLogout, "Logout", Orbs.LOGOUT_X_ICON, Orbs.LOGOUT_X_STONE);
 
-		register(
-			ConfigKeys.MINIMAP_TOGGLE_BUTTON,
-			config::hideMinimapToggle,
-			"Button",
-			Button.MINIMAP_BUTTON_CLASSIC,
-			Button.MINIMAP_BUTTON_MODERN,
-			Button.MINIMAP_BUTTON_FIXED
-		);
+		register(ConfigKeys.MINIMAP_TOGGLE_BUTTON, config::hideMinimapToggle, "Button", Button.MINIMAP_BUTTON_CLASSIC,
+				Button.MINIMAP_BUTTON_MODERN, Button.MINIMAP_BUTTON_FIXED);
 
-		register(
-			ConfigKeys.COMPASS,
-			config::hideCompass,
-			"Compass",
-			Minimap.MODERN_MAP_MINIMAP,
-			Minimap.CLASSIC_MAP_MINIMAP
-		);
+		register(ConfigKeys.COMPASS, config::hideCompass, "Compass", Minimap.MODERN_MAP_MINIMAP,
+				Minimap.CLASSIC_MAP_MINIMAP);
 	}
 
-	private void register(
-		String key,
-		Supplier<Boolean> isHidden,
-		String name,
-		TargetWidget... targets)
+	private void register(String key, Supplier<Boolean> isHidden, String name, TargetWidget... targets)
 	{
-		HideOrbConfig hideOrbConfig = new HideOrbConfig(
-			key,
-			isHidden,
-			name,
-			targets
-		);
+		HideOrbConfig hideOrbConfig = new HideOrbConfig(key, isHidden, name, targets);
 
 		byConfig.put(key, hideOrbConfig);
 

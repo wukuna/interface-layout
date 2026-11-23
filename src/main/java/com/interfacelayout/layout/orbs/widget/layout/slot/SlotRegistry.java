@@ -45,69 +45,35 @@ public class SlotRegistry
 	@Inject
 	private ConfigManager configManager;
 
-	private final Map<SlotLayoutMode, EnumMap<Slot, SlotConfig>> configs =
-		Map.of(
-			SlotLayoutMode.COMPACT, compactConfigs(),
-			SlotLayoutMode.VANILLA, vanillaConfigs()
-		);
+	private final Map<SlotLayoutMode, EnumMap<Slot, SlotConfig>> configs = Map.of(SlotLayoutMode.COMPACT,
+			compactConfigs(), SlotLayoutMode.VANILLA, vanillaConfigs());
 
-	private final Set<String> slotConfigKeys =
-		configs.values()
-			.stream()
-			.flatMap(map -> map.values().stream())
-			.map(SlotConfig::getConfigKey)
-			.collect(Collectors.toUnmodifiableSet());
+	private final Set<String> slotConfigKeys = configs.values().stream().flatMap(map -> map.values().stream())
+			.map(SlotConfig::getConfigKey).collect(Collectors.toUnmodifiableSet());
 
 	private static EnumMap<Slot, SlotConfig> compactConfigs()
 	{
 		EnumMap<Slot, SlotConfig> configs = new EnumMap<>(Slot.class);
-		configs.put(Slot.HP_SLOT,
-			new SlotConfig(
-				ConfigKeys.HP_ORB_SLOT,
-				InterfaceLayoutConfig::orbInHPSlot)
-		);
+		configs.put(Slot.HP_SLOT, new SlotConfig(ConfigKeys.HP_ORB_SLOT, InterfaceLayoutConfig::orbInHPSlot));
 		configs.put(Slot.PRAYER_SLOT,
-			new SlotConfig(
-				ConfigKeys.PRAYER_ORB_SLOT,
-				InterfaceLayoutConfig::orbInPrayerSlot)
-		);
-		configs.put(Slot.RUN_SLOT,
-			new SlotConfig(
-				ConfigKeys.RUN_ORB_SLOT,
-				InterfaceLayoutConfig::orbInRunSlot)
-		);
+				new SlotConfig(ConfigKeys.PRAYER_ORB_SLOT, InterfaceLayoutConfig::orbInPrayerSlot));
+		configs.put(Slot.RUN_SLOT, new SlotConfig(ConfigKeys.RUN_ORB_SLOT, InterfaceLayoutConfig::orbInRunSlot));
 		configs.put(Slot.SPEC_SLOT,
-			new SlotConfig(
-				ConfigKeys.SPECIAL_ORB_SLOT,
-				InterfaceLayoutConfig::orbInSpecialSlot)
-		);
+				new SlotConfig(ConfigKeys.SPECIAL_ORB_SLOT, InterfaceLayoutConfig::orbInSpecialSlot));
 		return configs;
 	}
 
 	private static EnumMap<Slot, SlotConfig> vanillaConfigs()
 	{
 		EnumMap<Slot, SlotConfig> configs = new EnumMap<>(Slot.class);
-		configs.put(
-			Slot.HP_SLOT,
-			new SlotConfig(
-				ConfigKeys.HP_ORB_SLOT_VANILLA,
-				InterfaceLayoutConfig::orbInHpSlotVanilla)
-		);
+		configs.put(Slot.HP_SLOT,
+				new SlotConfig(ConfigKeys.HP_ORB_SLOT_VANILLA, InterfaceLayoutConfig::orbInHpSlotVanilla));
 		configs.put(Slot.PRAYER_SLOT,
-			new SlotConfig(
-				ConfigKeys.PRAYER_ORB_SLOT_VANILLA,
-				InterfaceLayoutConfig::orbInPrayerSlotVanilla)
-		);
+				new SlotConfig(ConfigKeys.PRAYER_ORB_SLOT_VANILLA, InterfaceLayoutConfig::orbInPrayerSlotVanilla));
 		configs.put(Slot.RUN_SLOT,
-			new SlotConfig(
-				ConfigKeys.RUN_ORB_SLOT_VANILLA,
-				InterfaceLayoutConfig::orbInRunSlotVanilla)
-		);
+				new SlotConfig(ConfigKeys.RUN_ORB_SLOT_VANILLA, InterfaceLayoutConfig::orbInRunSlotVanilla));
 		configs.put(Slot.SPEC_SLOT,
-			new SlotConfig(
-				ConfigKeys.SPECIAL_ORB_SLOT_VANILLA,
-				InterfaceLayoutConfig::orbInSpecialSlotVanilla)
-		);
+				new SlotConfig(ConfigKeys.SPECIAL_ORB_SLOT_VANILLA, InterfaceLayoutConfig::orbInSpecialSlotVanilla));
 		return configs;
 	}
 

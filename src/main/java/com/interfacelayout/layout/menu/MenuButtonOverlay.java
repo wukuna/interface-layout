@@ -61,254 +61,337 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 @Singleton
 public class MenuButtonOverlay extends Overlay
 {
-    @Inject private Client client;
-    @Inject private InterfaceLayoutConfig config;
-    @Inject private WidgetStateStore states;
-    @Inject private MenuButtonSprites sprites;
-    @Inject private MenuIconCache iconImages;
-    @Inject private MenuIconSprites iconSprites;
-    @Inject private EventBus eventBus;
-    private final Map<Integer, Button> prepared = new HashMap<>();
-    private final List<Button> placed = new ArrayList<>();
-    private boolean active;
-    private boolean modern;
-    private int root;
+	@Inject
+	private Client client;
+	@Inject
+	private InterfaceLayoutConfig config;
+	@Inject
+	private WidgetStateStore states;
+	@Inject
+	private MenuButtonSprites sprites;
+	@Inject
+	private MenuIconCache iconImages;
+	@Inject
+	private MenuIconSprites iconSprites;
+	@Inject
+	private EventBus eventBus;
+	private final Map<Integer, Button> prepared = new HashMap<>();
+	private final List<Button> placed = new ArrayList<>();
+	private boolean active;
+	private boolean modern;
+	private int root;
 
-    public MenuButtonOverlay()
-    {
-        setPosition(OverlayPosition.DYNAMIC);
-        setLayer(OverlayLayer.ABOVE_WIDGETS);
-        setPriority(Overlay.PRIORITY_LOW);
-    }
+	public MenuButtonOverlay()
+	{
+		setPosition(OverlayPosition.DYNAMIC);
+		setLayer(OverlayLayer.ABOVE_WIDGETS);
+		setPriority(Overlay.PRIORITY_LOW);
+	}
 
-    public void clear() { active = false; prepared.clear(); placed.clear(); }
-    public void stop() { clear(); sprites.clear(); iconImages.clear(); iconSprites.clear(); }
-    public boolean active() { return active; }
-    public int scaled(int size)
-    {
-        int percent = Math.max(25, Math.min(200, config.menuGroupSize()));
-        return Math.max(1, (int) Math.round(size * percent / 100.0));
-    }
+	public void clear()
+	{
+		active = false;
+		prepared.clear();
+		placed.clear();
+	}
 
-    public void prepare(int[][] registry, int[] rows, boolean modern)
-    {
-        clear();
-        if (!config.menuOverlayButtons()) { iconImages.clear(); iconSprites.clear(); return; }
-        this.modern = modern;
-        root = client.getTopLevelInterfaceId();
-        for (int index = 0; index < registry.length; index++)
-        {
-            Widget stone = client.getWidget(registry[index][0]), icon = client.getWidget(registry[index][1]);
-            if (stone == null || icon == null || icon.isHidden()) continue;
-            String[] actions = stone.getActions();
+	public void stop()
+	{
+		clear();
+		sprites.clear();
+		iconImages.clear();
+		iconSprites.clear();
+	}
 
-            if (stone.getOnOpListener() == null || actions == null || actions.length == 0
-                || actions[0] == null || actions[0].isBlank()) { clear(); return; }
-            if (stone.getWidth() <= 0 || stone.getHeight() <= 0 || sprites.get(icon) == null)
-            { clear(); return; }
-            prepared.put(index, new Button(index, stone, icon, client.getWidget(rows[index / 7])));
-        }
-        active = !prepared.isEmpty();
-    }
+	public boolean active()
+	{
+		return active;
+	}
 
-    public void hideRow(int component) { states.hide(client.getWidget(component), true); }
+	public int scaled(int size)
+	{
+		int percent = Math.max(25, Math.min(200, config.menuGroupSize()));
+		return Math.max(1, (int) Math.round(size * percent / 100.0));
+	}
 
-    public void dimensions(int index, int width, int height, Point stoneOffset, Point iconOffset)
-    {
-        Button button = prepared.get(index);
-        if (button == null) return;
-        button.width = width; button.height = height;
-        button.stoneOffset = new Point(stoneOffset); button.iconOffset = new Point(iconOffset);
-    }
+	public void prepare(int[][] registry, int[] rows, boolean modern)
+	{
+		clear();
+		if (!config.menuOverlayButtons())
+		{
+			iconImages.clear();
+			iconSprites.clear();
+			return;
+		}
+		this.modern = modern;
+		root = client.getTopLevelInterfaceId();
+		for (int index = 0; index < registry.length; index++)
+		{
+			Widget stone = client.getWidget(registry[index][0]), icon = client.getWidget(registry[index][1]);
+			if (stone == null || icon == null || icon.isHidden())
+				continue;
+			String[] actions = stone.getActions();
 
-    public void place(int index, Rectangle bounds, boolean covered)
-    {
-        Button button = prepared.get(index);
-        if (button == null) return;
-        states.hide(button.stone, true); states.hide(button.icon, true);
-        if (covered) return;
-        button.bounds = new Rectangle(bounds);
-        placed.add(button);
-    }
+			if (stone.getOnOpListener() == null || actions == null || actions.length == 0 || actions[0] == null
+					|| actions[0].isBlank())
+			{
+				clear();
+				return;
+			}
+			if (stone.getWidth() <= 0 || stone.getHeight() <= 0 || sprites.get(icon) == null)
+			{
+				clear();
+				return;
+			}
+			prepared.put(index, new Button(index, stone, icon, client.getWidget(rows[index / 7])));
+		}
+		active = !prepared.isEmpty();
+	}
 
-    private boolean current()
-    {
-        return active && config.menuOverlayButtons() && client.getGameState() == GameState.LOGGED_IN
-            && client.getTopLevelInterfaceId() == root;
-    }
+	public void hideRow(int component)
+	{
+		states.hide(client.getWidget(component), true);
+	}
 
-    private boolean current(Button button)
-    {
-        return current() && client.getWidget(button.stone.getId()) == button.stone
-            && client.getWidget(button.icon.getId()) == button.icon
-            && !states.isHiddenByGame(button.icon);
-    }
+	public void dimensions(int index, int width, int height, Point stoneOffset, Point iconOffset)
+	{
+		Button button = prepared.get(index);
+		if (button == null)
+			return;
+		button.width = width;
+		button.height = height;
+		button.stoneOffset = new Point(stoneOffset);
+		button.iconOffset = new Point(iconOffset);
+	}
 
-    @Override public Dimension render(Graphics2D graphics)
-    {
-        if (!current()) return null;
-        boolean keepNativeIcons = config.menuKeepNativeIcons();
-        net.runelite.api.Point mouse = client.getMouseCanvasPosition();
-        for (Button button : placed)
-        {
-            if (!current(button)) continue;
+	public void place(int index, Rectangle bounds, boolean covered)
+	{
+		Button button = prepared.get(index);
+		if (button == null)
+			return;
+		states.hide(button.stone, true);
+		states.hide(button.icon, true);
+		if (covered)
+			return;
+		button.bounds = new Rectangle(bounds);
+		placed.add(button);
+	}
 
-            if (mouse != null && button.bounds.contains(mouse.getX(), mouse.getY()) && foreignInterfaceMenu()) continue;
-            Graphics2D draw = (Graphics2D) graphics.create();
-            try
-            {
-                draw.clip(button.bounds);
-                draw.translate(button.bounds.x, button.bounds.y);
-                draw.scale((double) button.bounds.width / button.width, (double) button.bounds.height / button.height);
-                draw.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-                if (button.row != null && button.rowVisible && !(modern && button.index == 10 && !config.restoreLogoutTab()))
-                {
-                    Rectangle area = modern ? new Rectangle(0, 0, button.width, button.height)
-                        : new Rectangle(button.rowBounds.x - button.nativeBounds.x,
-                            button.rowBounds.y - button.nativeBounds.y, button.rowBounds.width, button.rowBounds.height);
-                    paint(draw, button.row, area, modern || button.row.getSpriteTiling());
-                }
-                if (!states.isHiddenByGame(button.stone))
-                    paint(draw, button.stone, new Rectangle(button.stoneOffset.x, button.stoneOffset.y,
-                        button.stone.getWidth(), button.stone.getHeight()), button.stone.getSpriteTiling());
-                if (!keepNativeIcons)
-                    paint(draw, button.icon, new Rectangle(button.iconOffset.x, button.iconOffset.y,
-                        button.icon.getWidth(), button.icon.getHeight()), button.icon.getSpriteTiling(), true);
-            }
-            finally { draw.dispose(); }
-            if (keepNativeIcons)
-            {
+	private boolean current()
+	{
+		return active && config.menuOverlayButtons() && client.getGameState() == GameState.LOGGED_IN
+				&& client.getTopLevelInterfaceId() == root;
+	}
 
-                Graphics2D iconDraw = (Graphics2D) graphics.create();
-                try
-                {
-                    iconDraw.clip(button.bounds);
-                    iconDraw.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-                    paint(iconDraw, button.icon, centredIconBounds(button), button.icon.getSpriteTiling(), true);
-                }
-                finally { iconDraw.dispose(); }
-            }
-            if (!client.isMenuOpen() && mouse != null && button.bounds.contains(mouse.getX(), mouse.getY()))
-            {
-                graphics.setColor(new Color(255, 210, 100, 140));
-                graphics.drawRect(button.bounds.x, button.bounds.y, button.bounds.width - 1, button.bounds.height - 1);
-            }
-        }
-        return null;
-    }
+	private boolean current(Button button)
+	{
+		return current() && client.getWidget(button.stone.getId()) == button.stone
+				&& client.getWidget(button.icon.getId()) == button.icon && !states.isHiddenByGame(button.icon);
+	}
 
-    private Rectangle centredIconBounds(Button button)
-    {
-        double scale = Math.min(1.0, Math.min((double) button.bounds.width / button.width,
-            (double) button.bounds.height / button.height));
-        int width = Math.min(button.bounds.width, Math.max(1, (int) Math.round(button.icon.getWidth() * scale)));
-        int height = Math.min(button.bounds.height, Math.max(1, (int) Math.round(button.icon.getHeight() * scale)));
-        return new Rectangle(button.bounds.x + (button.bounds.width - width) / 2,
-            button.bounds.y + (button.bounds.height - height) / 2, width, height);
-    }
+	@Override
+	public Dimension render(Graphics2D graphics)
+	{
+		if (!current())
+			return null;
+		boolean keepNativeIcons = config.menuKeepNativeIcons();
+		net.runelite.api.Point mouse = client.getMouseCanvasPosition();
+		for (Button button : placed)
+		{
+			if (!current(button))
+				continue;
 
-    private void paint(Graphics2D graphics, Widget widget, Rectangle area, boolean tiled)
-    {
-        paint(graphics, widget, area, tiled, false);
-    }
+			if (mouse != null && button.bounds.contains(mouse.getX(), mouse.getY()) && foreignInterfaceMenu())
+				continue;
+			Graphics2D draw = (Graphics2D) graphics.create();
+			try
+			{
+				draw.clip(button.bounds);
+				draw.translate(button.bounds.x, button.bounds.y);
+				draw.scale((double) button.bounds.width / button.width, (double) button.bounds.height / button.height);
+				draw.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+						RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+				if (button.row != null && button.rowVisible
+						&& !(modern && button.index == 10 && !config.restoreLogoutTab()))
+				{
+					Rectangle area = modern ? new Rectangle(0, 0, button.width, button.height)
+							: new Rectangle(button.rowBounds.x - button.nativeBounds.x,
+									button.rowBounds.y - button.nativeBounds.y, button.rowBounds.width,
+									button.rowBounds.height);
+					paint(draw, button.row, area, modern || button.row.getSpriteTiling());
+				}
+				if (!states.isHiddenByGame(button.stone))
+					paint(draw, button.stone, new Rectangle(button.stoneOffset.x, button.stoneOffset.y,
+							button.stone.getWidth(), button.stone.getHeight()), button.stone.getSpriteTiling());
+				if (!keepNativeIcons)
+					paint(draw, button.icon, new Rectangle(button.iconOffset.x, button.iconOffset.y,
+							button.icon.getWidth(), button.icon.getHeight()), button.icon.getSpriteTiling(), true);
+			}
+			finally
+			{
+				draw.dispose();
+			}
+			if (keepNativeIcons)
+			{
 
-    private void paint(Graphics2D graphics, Widget widget, Rectangle area, boolean tiled, boolean icon)
-    {
-        BufferedImage image = sprites.get(widget);
-        if (image == null || area.width <= 0 || area.height <= 0) return;
-        if (icon && !tiled)
-        {
-            if (config.menuOverlayIconStyle() == InterfaceLayoutConfig.MenuIconStyle.FAITHFUL_CONTOURS
-                || !sprites.hasOverride(widget))
-            {
-                BufferedImage bundled = iconSprites.get(widget.getSpriteId());
-                if (bundled != null) image = bundled;
-            }
-            java.awt.geom.AffineTransform transform = graphics.getTransform();
-            int width = (int) Math.ceil(area.width * Math.hypot(transform.getScaleX(), transform.getShearY()));
-            int height = (int) Math.ceil(area.height * Math.hypot(transform.getShearX(), transform.getScaleY()));
-            BufferedImage refined = iconImages.get(image, width, height);
-            if (refined != null) image = refined;
-        }
-        Graphics2D draw = (Graphics2D) graphics.create();
-        try
-        {
-            draw.setComposite(AlphaComposite.SrcOver.derive((256 - Math.max(0, Math.min(255, widget.getOpacity()))) / 256f));
-            if (tiled)
-            {
-                draw.setPaint(new TexturePaint(image, new Rectangle(area.x, area.y, image.getWidth(), image.getHeight())));
-                draw.fill(area);
-            }
-            else
-            {
-                int x1 = widget.isFlippedHorizontally() ? image.getWidth() : 0, x2 = image.getWidth() - x1;
-                int y1 = widget.isFlippedVertically() ? image.getHeight() : 0, y2 = image.getHeight() - y1;
-                draw.drawImage(image, area.x, area.y, area.x + area.width, area.y + area.height, x1, y1, x2, y2, null);
-            }
-        }
-        finally { draw.dispose(); }
-    }
+				Graphics2D iconDraw = (Graphics2D) graphics.create();
+				try
+				{
+					iconDraw.clip(button.bounds);
+					iconDraw.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+							RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+					paint(iconDraw, button.icon, centredIconBounds(button), button.icon.getSpriteTiling(), true);
+				}
+				finally
+				{
+					iconDraw.dispose();
+				}
+			}
+			if (!client.isMenuOpen() && mouse != null && button.bounds.contains(mouse.getX(), mouse.getY()))
+			{
+				graphics.setColor(new Color(255, 210, 100, 140));
+				graphics.drawRect(button.bounds.x, button.bounds.y, button.bounds.width - 1, button.bounds.height - 1);
+			}
+		}
+		return null;
+	}
 
-    @Subscribe(priority = -20)
-    public void onPostMenuSort(PostMenuSort event)
-    {
-        if (!current() || client.isMenuOpen() || foreignInterfaceMenu()) return;
-        net.runelite.api.Point mouse = client.getMouseCanvasPosition();
-        if (mouse == null) return;
-        for (Button button : placed)
-        {
-            if (!button.bounds.contains(mouse.getX(), mouse.getY()) || !current(button)) continue;
-            String[] actions = button.stone.getActions();
-            if (actions == null || button.stone.getOnOpListener() == null) return;
-            Menu menu = client.getMenu();
-            if (menu == null) return;
+	private Rectangle centredIconBounds(Button button)
+	{
+		double scale = Math.min(1.0,
+				Math.min((double) button.bounds.width / button.width, (double) button.bounds.height / button.height));
+		int width = Math.min(button.bounds.width, Math.max(1, (int) Math.round(button.icon.getWidth() * scale)));
+		int height = Math.min(button.bounds.height, Math.max(1, (int) Math.round(button.icon.getHeight() * scale)));
+		return new Rectangle(button.bounds.x + (button.bounds.width - width) / 2,
+				button.bounds.y + (button.bounds.height - height) / 2, width, height);
+	}
 
-            for (MenuEntry entry : menu.getMenuEntries())
-                if (entry.getType() != MenuAction.CANCEL) menu.removeMenuEntry(entry);
-            for (int slot = Math.min(10, actions.length) - 1; slot >= 0; slot--)
-            {
-                if (actions[slot] == null || actions[slot].isBlank()) continue;
-                MenuEntry entry = menu.createMenuEntry(-1).setOption(actions[slot]).setTarget("")
-                    .setType(slot < 5 ? MenuAction.CC_OP : MenuAction.CC_OP_LOW_PRIORITY)
-                    .setIdentifier(slot + 1).setParam0(-1).setParam1(button.stone.getId());
+	private void paint(Graphics2D graphics, Widget widget, Rectangle area, boolean tiled)
+	{
+		paint(graphics, widget, area, tiled, false);
+	}
 
-                eventBus.post(new MenuEntryAdded(entry));
-            }
-            return;
-        }
-    }
+	private void paint(Graphics2D graphics, Widget widget, Rectangle area, boolean tiled, boolean icon)
+	{
+		BufferedImage image = sprites.get(widget);
+		if (image == null || area.width <= 0 || area.height <= 0)
+			return;
+		if (icon && !tiled)
+		{
+			if (config.menuOverlayIconStyle() == InterfaceLayoutConfig.MenuIconStyle.FAITHFUL_CONTOURS
+					|| !sprites.hasOverride(widget))
+			{
+				BufferedImage bundled = iconSprites.get(widget.getSpriteId());
+				if (bundled != null)
+					image = bundled;
+			}
+			java.awt.geom.AffineTransform transform = graphics.getTransform();
+			int width = (int) Math.ceil(area.width * Math.hypot(transform.getScaleX(), transform.getShearY()));
+			int height = (int) Math.ceil(area.height * Math.hypot(transform.getShearX(), transform.getScaleY()));
+			BufferedImage refined = iconImages.get(image, width, height);
+			if (refined != null)
+				image = refined;
+		}
+		Graphics2D draw = (Graphics2D) graphics.create();
+		try
+		{
+			draw.setComposite(
+					AlphaComposite.SrcOver.derive((256 - Math.max(0, Math.min(255, widget.getOpacity()))) / 256f));
+			if (tiled)
+			{
+				draw.setPaint(
+						new TexturePaint(image, new Rectangle(area.x, area.y, image.getWidth(), image.getHeight())));
+				draw.fill(area);
+			}
+			else
+			{
+				int x1 = widget.isFlippedHorizontally() ? image.getWidth() : 0, x2 = image.getWidth() - x1;
+				int y1 = widget.isFlippedVertically() ? image.getHeight() : 0, y2 = image.getHeight() - y1;
+				draw.drawImage(image, area.x, area.y, area.x + area.width, area.y + area.height, x1, y1, x2, y2, null);
+			}
+		}
+		finally
+		{
+			draw.dispose();
+		}
+	}
 
-    private boolean foreignInterfaceMenu()
-    {
-        Menu menu = client.getMenu();
-        if (menu == null) return false;
-        for (MenuEntry entry : menu.getMenuEntries())
-        {
-            if (entry.getType() == MenuAction.RUNELITE_OVERLAY || entry.getType() == MenuAction.RUNELITE_OVERLAY_CONFIG) return true;
-            Widget widget = entry.getWidget();
-            if (widget == null) continue;
-            boolean own = false;
-            for (Button button : placed) own |= widget == button.stone || widget == button.icon;
-            if (!own) return true;
-        }
-        return false;
-    }
+	@Subscribe(priority = -20)
+	public void onPostMenuSort(PostMenuSort event)
+	{
+		if (!current() || client.isMenuOpen() || foreignInterfaceMenu())
+			return;
+		net.runelite.api.Point mouse = client.getMouseCanvasPosition();
+		if (mouse == null)
+			return;
+		for (Button button : placed)
+		{
+			if (!button.bounds.contains(mouse.getX(), mouse.getY()) || !current(button))
+				continue;
+			String[] actions = button.stone.getActions();
+			if (actions == null || button.stone.getOnOpListener() == null)
+				return;
+			Menu menu = client.getMenu();
+			if (menu == null)
+				return;
 
-    private static final class Button
-    {
-        final int index;
-        final Widget stone, icon, row;
-        final Rectangle nativeBounds, rowBounds;
-        final boolean rowVisible;
-        Rectangle bounds;
-        int width, height;
-        Point stoneOffset, iconOffset;
-        Button(int index, Widget stone, Widget icon, Widget row)
-        {
-            this.index = index; this.stone = stone; this.icon = icon; this.row = row;
-            nativeBounds = WidgetGeometry.bounds(stone);
-            rowBounds = WidgetGeometry.bounds(row);
-            rowVisible = row != null && !row.isHidden();
-        }
-    }
+			for (MenuEntry entry : menu.getMenuEntries())
+				if (entry.getType() != MenuAction.CANCEL)
+					menu.removeMenuEntry(entry);
+			for (int slot = Math.min(10, actions.length) - 1; slot >= 0; slot--)
+			{
+				if (actions[slot] == null || actions[slot].isBlank())
+					continue;
+				MenuEntry entry = menu.createMenuEntry(-1).setOption(actions[slot]).setTarget("")
+						.setType(slot < 5 ? MenuAction.CC_OP : MenuAction.CC_OP_LOW_PRIORITY).setIdentifier(slot + 1)
+						.setParam0(-1).setParam1(button.stone.getId());
+
+				eventBus.post(new MenuEntryAdded(entry));
+			}
+			return;
+		}
+	}
+
+	private boolean foreignInterfaceMenu()
+	{
+		Menu menu = client.getMenu();
+		if (menu == null)
+			return false;
+		for (MenuEntry entry : menu.getMenuEntries())
+		{
+			if (entry.getType() == MenuAction.RUNELITE_OVERLAY || entry.getType() == MenuAction.RUNELITE_OVERLAY_CONFIG)
+				return true;
+			Widget widget = entry.getWidget();
+			if (widget == null)
+				continue;
+			boolean own = false;
+			for (Button button : placed)
+				own |= widget == button.stone || widget == button.icon;
+			if (!own)
+				return true;
+		}
+		return false;
+	}
+
+	private static final class Button
+	{
+		final int index;
+		final Widget stone, icon, row;
+		final Rectangle nativeBounds, rowBounds;
+		final boolean rowVisible;
+		Rectangle bounds;
+		int width, height;
+		Point stoneOffset, iconOffset;
+
+		Button(int index, Widget stone, Widget icon, Widget row)
+		{
+			this.index = index;
+			this.stone = stone;
+			this.icon = icon;
+			this.row = row;
+			nativeBounds = WidgetGeometry.bounds(stone);
+			rowBounds = WidgetGeometry.bounds(row);
+			rowVisible = row != null && !row.isHidden();
+		}
+	}
 }

@@ -6,6 +6,10 @@ This guide follows the current source version. See [the Plugin Hub update](https
 
 [Features](#features) · [Getting started](#getting-started) · [Usage](#usage) · [Saved settings](#saved-settings) · [Compatibility](#compatibility) · [Inspiration and recipe](#inspiration-and-recipe) · [Support](#support) · [License and attribution](#license-and-attribution)
 
+## Side panel
+
+Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the orb from the dropdown below the tabs inside **Orbs**. The equipment **?** preview groups attack speed, set effects and additional bonuses into readable rows. **General → Overlay colors** uses RuneLite's overlay background by default, with optional custom background, text and accent colors.
+
 ## Current side panel controls
 
 Open Interface Layout's minimap icon in RuneLite's toolbar. **Show side panel icon**, **Edit interface** and keyboard shortcuts remain in regular plugin settings. The editor preserves existing settings and reveals related controls only when relevant.
@@ -23,7 +27,9 @@ Choose **Inset sweep**, **Tag meters**, **Quiet rims** or **Eight slices** indep
 
 The screenshots and recordings below use the earlier settings layout. Menu arrangement, artwork and visibility are now together in Menu Tabs. Minimap and orb settings are together in Orbs, with each orb’s timer and mirror controls in its own section. Anchors has its own tab; General contains equipment, borders, editing and resets. Visibility checkboxes mean shown; older screenshots use inverse Hide checkboxes.
 
-Run energy has the same four styles in gold. Prayer-potion regeneration uses a separate green meter. Each resource section also offers independent numeric infoboxes: HP and Special next/full, Run full/empty, and Prayer empty/next potion restore. Infoboxes are off by default and do not require the rings. See [Beta timers and infoboxes](../README.md#beta-appearance-and-timers) for synchronization and estimate limits.
+Each resource section has timer color pickers with transparency. HP has separate ring/meter and sweep/slices colors; Prayer separates ring/sweep, amount, countdown and regeneration colors. Run and Special each have their own color. These settings work with Number tabs and Circles only and retain the previous colors by default.
+
+Run energy has the same four styles, gold by default. Prayer-potion regeneration uses a separate meter, green by default. Each resource section also offers independent numeric infoboxes: HP and Special next/full, Run full/empty, and Prayer empty/next potion restore. Infoboxes are off by default and do not require the rings. See [Beta timers and infoboxes](../README.md#beta-appearance-and-timers) for synchronization and estimate limits.
 
 ## Features
 

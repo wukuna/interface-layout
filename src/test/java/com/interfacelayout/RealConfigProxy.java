@@ -11,24 +11,27 @@ import static org.mockito.Mockito.*;
 
 final class RealConfigProxy
 {
-    private RealConfigProxy() {}
-    static <T extends Config> T create(Class<T> type, ConfigManager manager)
-    {
-        try
-        {
+	private RealConfigProxy()
+	{
+	}
 
-            Method parser = ConfigManager.class.getDeclaredMethod("stringToObject", String.class, Type.class);
-            parser.setAccessible(true);
-            when(parser.invoke(manager, anyString(), any(Type.class))).thenCallRealMethod();
-            Class<?> handlerClass = Class.forName("net.runelite.client.config.ConfigInvocationHandler");
-            Constructor<?> constructor = handlerClass.getDeclaredConstructor(ConfigManager.class);
-            constructor.setAccessible(true);
-            InvocationHandler handler = (InvocationHandler) constructor.newInstance(manager);
-            return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
-        }
-        catch (ReflectiveOperationException exception)
-        {
-            throw new AssertionError("Could not construct RuneLite's configuration handler", exception);
-        }
-    }
+	static <T extends Config> T create(Class<T> type, ConfigManager manager)
+	{
+		try
+		{
+
+			Method parser = ConfigManager.class.getDeclaredMethod("stringToObject", String.class, Type.class);
+			parser.setAccessible(true);
+			when(parser.invoke(manager, anyString(), any(Type.class))).thenCallRealMethod();
+			Class<?> handlerClass = Class.forName("net.runelite.client.config.ConfigInvocationHandler");
+			Constructor<?> constructor = handlerClass.getDeclaredConstructor(ConfigManager.class);
+			constructor.setAccessible(true);
+			InvocationHandler handler = (InvocationHandler) constructor.newInstance(manager);
+			return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, handler));
+		}
+		catch (ReflectiveOperationException exception)
+		{
+			throw new AssertionError("Could not construct RuneLite's configuration handler", exception);
+		}
+	}
 }

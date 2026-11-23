@@ -35,79 +35,87 @@ import net.runelite.client.game.ItemVariationMapping;
 
 final class RunEnergyClock
 {
-    private static final int[] SLOTS = {0, 4, 7, 9, 10, 1};
-    private static final int[] GRACEFUL = {ItemID.GRACEFUL_HOOD, ItemID.GRACEFUL_TOP, ItemID.GRACEFUL_LEGS,
-        ItemID.GRACEFUL_GLOVES, ItemID.GRACEFUL_BOOTS, ItemID.GRACEFUL_CAPE};
-    private static final int[] BOOST = {3, 4, 4, 3, 3, 3};
-    private int previous = -1;
-    private int energy;
-    private int direction;
-    private double unitsPerTick;
+	private static final int[] SLOTS = { 0, 4, 7, 9, 10, 1 };
+	private static final int[] GRACEFUL = { ItemID.GRACEFUL_HOOD, ItemID.GRACEFUL_TOP, ItemID.GRACEFUL_LEGS,
+			ItemID.GRACEFUL_GLOVES, ItemID.GRACEFUL_BOOTS, ItemID.GRACEFUL_CAPE };
+	private static final int[] BOOST = { 3, 4, 4, 3, 3, 3 };
+	private int previous = -1;
+	private int energy;
+	private int direction;
+	private double unitsPerTick;
 
-    void reset()
-    {
-        previous = -1;
-        energy = direction = 0;
-        unitsPerTick = 0;
-    }
+	void reset()
+	{
+		previous = -1;
+		energy = direction = 0;
+		unitsPerTick = 0;
+	}
 
-    void tick(Client client)
-    {
-        int current = Math.max(0, Math.min(10000, client.getEnergy()));
-        int agility = Math.max(1, client.getBoostedSkillLevel(Skill.AGILITY));
-        double recovery = (25 + agility / 6.0) * (1 + gracefulBoost(client.getItemContainer(InventoryID.WORN)) / 100.0) * .6;
-        int weight = Math.max(0, Math.min(64, client.getWeight()));
-        int depletion = Math.max(1, (int) ((60 + 67 * weight / 64) * (1 - agility / 300.0)));
-        if (client.getVarbitValue(VarbitID.STAMINA_ACTIVE) != 0) depletion = Math.max(1, (int) (depletion * .3));
-        int change = previous < 0 ? 0 : current - previous;
-        direction = 0;
-        unitsPerTick = 0;
-        if (change > 0 && change <= Math.ceil(recovery) + 1)
-        {
-            direction = 1;
-            unitsPerTick = recovery;
-        }
-        else if (change < 0 && -change <= depletion + 1)
-        {
-            direction = -1;
-            unitsPerTick = -change;
-        }
-        previous = energy = current;
-    }
+	void tick(Client client)
+	{
+		int current = Math.max(0, Math.min(10000, client.getEnergy()));
+		int agility = Math.max(1, client.getBoostedSkillLevel(Skill.AGILITY));
+		double recovery = (25 + agility / 6.0) * (1 + gracefulBoost(client.getItemContainer(InventoryID.WORN)) / 100.0)
+				* .6;
+		int weight = Math.max(0, Math.min(64, client.getWeight()));
+		int depletion = Math.max(1, (int) ((60 + 67 * weight / 64) * (1 - agility / 300.0)));
+		if (client.getVarbitValue(VarbitID.STAMINA_ACTIVE) != 0)
+			depletion = Math.max(1, (int) (depletion * .3));
+		int change = previous < 0 ? 0 : current - previous;
+		direction = 0;
+		unitsPerTick = 0;
+		if (change > 0 && change <= Math.ceil(recovery) + 1)
+		{
+			direction = 1;
+			unitsPerTick = recovery;
+		}
+		else if (change < 0 && -change <= depletion + 1)
+		{
+			direction = -1;
+			unitsPerTick = -change;
+		}
+		previous = energy = current;
+	}
 
-    static int gracefulBoost(ItemContainer equipment)
-    {
-        if (equipment == null || equipment.getItems() == null) return 0;
-        Item[] worn = equipment.getItems();
-        int boost = 0;
-        for (int i = 0; i < SLOTS.length; i++)
-        {
-            Item item = SLOTS[i] < worn.length ? worn[SLOTS[i]] : null;
-            if (item == null) continue;
-            int id = ItemVariationMapping.map(item.getId());
-            if (id == ItemVariationMapping.map(GRACEFUL[i]) || i == 5
-                && (id == ItemVariationMapping.map(ItemID.SKILLCAPE_AGILITY) || id == ItemVariationMapping.map(ItemID.SKILLCAPE_MAX_WORN)))
-                boost += BOOST[i];
-        }
-        return boost == 20 ? 30 : boost;
-    }
+	static int gracefulBoost(ItemContainer equipment)
+	{
+		if (equipment == null || equipment.getItems() == null)
+			return 0;
+		Item[] worn = equipment.getItems();
+		int boost = 0;
+		for (int i = 0; i < SLOTS.length; i++)
+		{
+			Item item = SLOTS[i] < worn.length ? worn[SLOTS[i]] : null;
+			if (item == null)
+				continue;
+			int id = ItemVariationMapping.map(item.getId());
+			if (id == ItemVariationMapping.map(GRACEFUL[i])
+					|| i == 5 && (id == ItemVariationMapping.map(ItemID.SKILLCAPE_AGILITY)
+							|| id == ItemVariationMapping.map(ItemID.SKILLCAPE_MAX_WORN)))
+				boost += BOOST[i];
+		}
+		return boost == 20 ? 30 : boost;
+	}
 
-    double progress(double fraction)
-    {
-        if (direction == 0 || energy <= 0 || energy >= 10000) return 0;
-        double part = energy % 100;
-        if (direction < 0 && part == 0) part = 100;
-        return Math.max(0, Math.min(1, (part + direction * unitsPerTick * fraction) / 100));
-    }
+	double progress(double fraction)
+	{
+		if (direction == 0 || energy <= 0 || energy >= 10000)
+			return 0;
+		double part = energy % 100;
+		if (direction < 0 && part == 0)
+			part = 100;
+		return Math.max(0, Math.min(1, (part + direction * unitsPerTick * fraction) / 100));
+	}
 
-    double recoverySeconds(double fraction)
-    {
-        if (energy >= 10000) return -1;
-        return direction > 0 ? Math.max(0, ((10000 - energy) / unitsPerTick - fraction) * .6) : Double.NaN;
-    }
+	double recoverySeconds(double fraction)
+	{
+		if (energy >= 10000)
+			return -1;
+		return direction > 0 ? Math.max(0, ((10000 - energy) / unitsPerTick - fraction) * .6) : Double.NaN;
+	}
 
-    double depletionSeconds(double fraction)
-    {
-        return direction < 0 && energy > 0 ? Math.max(0, (energy / unitsPerTick - fraction) * .6) : -1;
-    }
+	double depletionSeconds(double fraction)
+	{
+		return direction < 0 && energy > 0 ? Math.max(0, (energy / unitsPerTick - fraction) * .6) : -1;
+	}
 }

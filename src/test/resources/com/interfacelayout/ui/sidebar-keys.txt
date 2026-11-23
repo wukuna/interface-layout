@@ -87,3 +87,4 @@ specialNextInfoBox
 specialTimerStyle
 verticalAnchor
 verticalYAdjustment
+customOverlayColors

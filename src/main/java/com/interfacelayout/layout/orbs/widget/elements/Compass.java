@@ -44,91 +44,23 @@ import net.runelite.api.widgets.WidgetSizeMode;
 @RequiredArgsConstructor
 public enum Compass implements TargetWidget
 {
-	CLASSIC_COMPASS(
-		Classic.COMPASS,
-		Map.of(
-			X, new SetValue(
-				Original.COMPASS_X,
-				0
-			),
-			Y, new SetValue(
-				Original.COMPASS_Y,
-				0
-			),
-			X_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			),
-			Y_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			)
-		)
-	),
-	CLASSIC_COMPASS_OPTIONS(
-		Classic.COMPASS_OPTIONS,
-		Map.of(
-			X, new SetValue(
-				Original.COMPASS_OP_X,
-				0
-			),
-			Y, new SetValue(
-				Original.COMPASS_OP_Y,
-				0
-			),
-			X_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			),
-			Y_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			)
-		)
-	),
+	CLASSIC_COMPASS(Classic.COMPASS,
+			Map.of(X, new SetValue(Original.COMPASS_X, 0), Y, new SetValue(Original.COMPASS_Y, 0), X_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
+	CLASSIC_COMPASS_OPTIONS(Classic.COMPASS_OPTIONS,
+			Map.of(X, new SetValue(Original.COMPASS_OP_X, 0), Y, new SetValue(Original.COMPASS_OP_Y, 0),
+					X_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
 
-	MODERN_COMPASS(
-		Modern.COMPASS,
-		Map.of(
-			X, new SetValue(
-				Original.COMPASS_X,
-				0
-			),
-			Y, new SetValue(
-				Original.COMPASS_Y,
-				0
-			),
-			X_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			),
-			Y_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			)
-		)
-	),
-	MODERN_COMPASS_OPTIONS(
-		Modern.COMPASS_OPTIONS,
-		Map.of(
-			X, new SetValue(
-				Original.COMPASS_OP_X,
-				0
-			),
-			Y, new SetValue(
-				Original.COMPASS_OP_Y,
-				0
-			),
-			X_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			),
-			Y_POSITION_MODE, new SetValue(
-				WidgetSizeMode.ABSOLUTE,
-				WidgetSizeMode.MINUS
-			)
-		)
-	);
+	MODERN_COMPASS(Modern.COMPASS,
+			Map.of(X, new SetValue(Original.COMPASS_X, 0), Y, new SetValue(Original.COMPASS_Y, 0), X_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
+	MODERN_COMPASS_OPTIONS(Modern.COMPASS_OPTIONS,
+			Map.of(X, new SetValue(Original.COMPASS_OP_X, 0), Y, new SetValue(Original.COMPASS_OP_Y, 0),
+					X_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
+					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS)));
 
 	private final int componentId;
 

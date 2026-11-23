@@ -43,7 +43,7 @@ public class SetValue
 	public SetValue(int original, int modified)
 	{
 		this.original = original;
-		this.modified = new int[]{modified};
+		this.modified = new int[] { modified };
 	}
 
 	public int getModified(OrbLayout layout)
@@ -55,8 +55,6 @@ public class SetValue
 
 		int index = layout.getIndex();
 
-		return index < modified.length
-			? modified[index]
-			: modified[0];
+		return index < modified.length ? modified[index] : modified[0];
 	}
 }

@@ -111,8 +111,8 @@ public class WorldMapOffset implements OffsetTarget
 		{
 			y = getHiddenOffset();
 
-			if (manager.isCompactLayout() && !manager.getCurrentLayout().isCustom() &&
-				manager.clampVerticalY() > manager.getCurrentLayout().getBottomOffset())
+			if (manager.isCompactLayout() && !manager.getCurrentLayout().isCustom()
+					&& manager.clampVerticalY() > manager.getCurrentLayout().getBottomOffset())
 			{
 				y -= manager.getCurrentLayout().getBottomOffset() - manager.clampVerticalY();
 			}

@@ -80,7 +80,8 @@ public class EditManager
 	@Inject
 	private HideOrbRegistry hideConfig;
 
-    @Inject private com.interfacelayout.util.NativeOrbStateStore nativeStates;
+	@Inject
+	private com.interfacelayout.util.NativeOrbStateStore nativeStates;
 
 	private Widget editBackground;
 	private Widget blackoutMinimapRight;
@@ -91,88 +92,87 @@ public class EditManager
 	private boolean presetSession;
 	private final Map<TargetWidget, Widget> handlers = new HashMap<>();
 
-	public static final TargetWidget[][] EDIT_TARGETS =
-		{
+	public static final TargetWidget[][] EDIT_TARGETS = {
 
-			{Orbs.HP_ORB_CONTAINER},
-			{Orbs.PRAYER_ORB_CONTAINER},
-			{Orbs.RUN_ORB_CONTAINER},
-			{Orbs.SPEC_ORB_CONTAINER},
-			{Orbs.STORE_ORB_CONTAINER},
-			{Orbs.ACTIVITY_ORB_CONTAINER},
-			{Orbs.WORLD_MAP_CONTAINER},
-			{Orbs.WIKI_ICON_CONTAINER},
-			{Orbs.XP_DROPS_CONTAINER},
+			{ Orbs.HP_ORB_CONTAINER }, { Orbs.PRAYER_ORB_CONTAINER }, { Orbs.RUN_ORB_CONTAINER },
+			{ Orbs.SPEC_ORB_CONTAINER }, { Orbs.STORE_ORB_CONTAINER }, { Orbs.ACTIVITY_ORB_CONTAINER },
+			{ Orbs.WORLD_MAP_CONTAINER }, { Orbs.WIKI_ICON_CONTAINER }, { Orbs.XP_DROPS_CONTAINER },
 
-			{Orbs.LOGOUT_X_ICON},
+			{ Orbs.LOGOUT_X_ICON },
 
-			{Button.MINIMAP_BUTTON_MODERN, Button.MINIMAP_BUTTON_CLASSIC, Button.MINIMAP_BUTTON_FIXED},
+			{ Button.MINIMAP_BUTTON_MODERN, Button.MINIMAP_BUTTON_CLASSIC, Button.MINIMAP_BUTTON_FIXED },
 
-			{Minimap.MODERN_MAP_MINIMAP, Minimap.CLASSIC_MAP_MINIMAP}
-		};
+			{ Minimap.MODERN_MAP_MINIMAP, Minimap.CLASSIC_MAP_MINIMAP } };
 
 	public boolean blockEditing(TargetWidget target)
 	{
-		return (target.isLogoutX() && (manager.isClassicResizable() || manager.isFixedMode() || com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config))) ||
-			(target.isCompass() && !manager.isCompactLayout()) ||
-			(target == Orbs.STORE_ORB_CONTAINER && manager.isStoreOrbDisabled()) ||
-			(target == Orbs.ACTIVITY_ORB_CONTAINER && manager.isActivityOrbDisabled()) ||
-			(target.isWiki() && manager.isWikiBannerDisabled() && !manager.isWikiPluginConfigEnabled());
+		return (target.isLogoutX() && (manager.isClassicResizable() || manager.isFixedMode()
+				|| com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config)))
+				|| (target.isCompass() && !manager.isCompactLayout())
+				|| (target == Orbs.STORE_ORB_CONTAINER && manager.isStoreOrbDisabled())
+				|| (target == Orbs.ACTIVITY_ORB_CONTAINER && manager.isActivityOrbDisabled())
+				|| (target.isWiki() && manager.isWikiBannerDisabled() && !manager.isWikiPluginConfigEnabled());
 	}
 
-    public void syncVisibility(String key)
-    {
-        for (Binding binding : bindingManager.all())
-        {
-            TargetWidget target = getBoundTarget(binding);
-            HideOrbConfig toggle = hideConfig.getByTarget(target);
-            if (toggle == null || !toggle.getConfigKey().equals(key)) continue;
-            boolean hidden = toggle.getGetter().get();
-            binding.setHidden(hidden);
-            setupHiddenOrbs(target, hidden);
-            widgetManager.setTargetOpacity(target, hidden ? EDIT_MODE_HIDDEN_OPACITY : 0);
-            setupHandlerActions(binding.getHandler(), target, toggle, hidden);
-        }
-    }
+	public void syncVisibility(String key)
+	{
+		for (Binding binding : bindingManager.all())
+		{
+			TargetWidget target = getBoundTarget(binding);
+			HideOrbConfig toggle = hideConfig.getByTarget(target);
+			if (toggle == null || !toggle.getConfigKey().equals(key))
+				continue;
+			boolean hidden = toggle.getGetter().get();
+			binding.setHidden(hidden);
+			setupHiddenOrbs(target, hidden);
+			widgetManager.setTargetOpacity(target, hidden ? EDIT_MODE_HIDDEN_OPACITY : 0);
+			setupHandlerActions(binding.getHandler(), target, toggle, hidden);
+		}
+	}
 
-    public void refreshEditMode()
-    {
-        if (!manager.isEditingLayout) return;
-        closeEditMode();
-        toggleEditMode(true);
-    }
+	public void refreshEditMode()
+	{
+		if (!manager.isEditingLayout)
+			return;
+		closeEditMode();
+		toggleEditMode(true);
+	}
 
 	public void toggleEditMode(boolean state)
 	{
-        if (state == manager.isEditingLayout)
-        {
-            if (config.editInterface() != state) manager.saveConfig("editInterface", state);
-            return;
-        }
-        if (!state)
-        {
-            closeEditMode();
-            if (config.editInterface()) manager.saveConfig("editInterface", false);
-            return;
-        }
-        if (!manager.isLoggedIn())
-        {
-            if (config.editInterface()) manager.saveConfig("editInterface", false);
-            return;
-        }
-        if (config.layout() == com.interfacelayout.layout.orbs.OrbLayout.FREE_POSITION)
-        {
-            clearEditChildren();
-            manager.isEditingLayout = true;
-            manager.saveConfig("editInterface", true);
-            manager.updateCustomChildren();
-            return;
-        }
+		if (state == manager.isEditingLayout)
+		{
+			if (config.editInterface() != state)
+				manager.saveConfig("editInterface", state);
+			return;
+		}
+		if (!state)
+		{
+			closeEditMode();
+			if (config.editInterface())
+				manager.saveConfig("editInterface", false);
+			return;
+		}
+		if (!manager.isLoggedIn())
+		{
+			if (config.editInterface())
+				manager.saveConfig("editInterface", false);
+			return;
+		}
+		if (config.layout() == com.interfacelayout.layout.orbs.OrbLayout.FREE_POSITION)
+		{
+			clearEditChildren();
+			manager.isEditingLayout = true;
+			manager.saveConfig("editInterface", true);
+			manager.updateCustomChildren();
+			return;
+		}
 
 		final Widget parent = widgetManager.getMapParent();
 		if (parent == null)
 		{
-			if (config.editInterface()) manager.saveConfig("editInterface", false);
+			if (config.editInterface())
+				manager.saveConfig("editInterface", false);
 			return;
 		}
 
@@ -208,8 +208,7 @@ public class EditManager
 			boolean classic = targets.length > 1 && manager.isClassicResizable() && targets[1] != null;
 			boolean fixed = targets.length > 2 && manager.isFixedMode() && targets[2] != null;
 
-			final TargetWidget target =
-				fixed ? targets[2] : classic ? targets[1] : targets[0];
+			final TargetWidget target = fixed ? targets[2] : classic ? targets[1] : targets[0];
 
 			if (blockEditing(target))
 			{
@@ -222,25 +221,18 @@ public class EditManager
 				continue;
 			}
 
-			final Widget handler = widgetManager.createHandler(parent,
-				setHandlerX(bound, parent),
-				setHandlerY(bound, parent),
-				bound.getOriginalWidth(), bound.getOriginalHeight(),
-				bound.getXPositionMode(), bound.getYPositionMode(),
-				true);
+			final Widget handler = widgetManager.createHandler(parent, setHandlerX(bound, parent),
+					setHandlerY(bound, parent), bound.getOriginalWidth(), bound.getOriginalHeight(),
+					bound.getXPositionMode(), bound.getYPositionMode(), true);
 
 			handlers.put(target, handler);
 
 			final HideOrbConfig toggle = hideConfig.getByTarget(target);
 			if (toggle != null)
 			{
-				bindingManager.bind(
-					handler,
-					targets[0],
-					targets.length > 1 ? targets[1] : null,
-					targets.length > 2 ? targets[2] : null,
-					target.isLogoutX() ? Orbs.LOGOUT_X_STONE : null,
-					toggle.getGetter().get());
+				bindingManager.bind(handler, targets[0], targets.length > 1 ? targets[1] : null,
+						targets.length > 2 ? targets[2] : null, target.isLogoutX() ? Orbs.LOGOUT_X_STONE : null,
+						toggle.getGetter().get());
 
 				final Binding binding = bindingManager.getByHandler(handler);
 				if (binding != null)
@@ -251,9 +243,8 @@ public class EditManager
 
 					boolean swapping = manager.enableOrbSwapping;
 
-					if (manager.isCustomLayout()
-						|| (swapping && Orbs.isSwappableOrb(bound.getId()))
-						|| (!swapping && !manager.isCompactLayout() && !target.isLogoutX()))
+					if (manager.isCustomLayout() || (swapping && Orbs.isSwappableOrb(bound.getId()))
+							|| (!swapping && !manager.isCompactLayout() && !target.isLogoutX()))
 					{
 
 						handler.setClickMask(DRAG | DRAG_ON);
@@ -277,9 +268,7 @@ public class EditManager
 		if (target.isCompass())
 		{
 			widgetManager.setTargetsHidden(false, Compass.values());
-			widgetManager.setTargetsHidden(false,
-				Minimap.MODERN_MAP_CONTAINER,
-				Minimap.CLASSIC_MAP_CONTAINER);
+			widgetManager.setTargetsHidden(false, Minimap.MODERN_MAP_CONTAINER, Minimap.CLASSIC_MAP_CONTAINER);
 
 			if (manager.isCompactLayout())
 			{
@@ -298,28 +287,20 @@ public class EditManager
 
 	private void setupHandlerActions(Widget handler, TargetWidget target, HideOrbConfig toggle, boolean isHidden)
 	{
-		handler.setAction(
-			MenuOp.HANDLER_TOGGLE_OP_INDEX,
-			manager.buildToggleOp(isHidden, toggle.getMenuName()));
+		handler.setAction(MenuOp.HANDLER_TOGGLE_OP_INDEX, manager.buildToggleOp(isHidden, toggle.getMenuName()));
 
 		if (!manager.enableOrbSwapping && !manager.isCompactLayout() || manager.isCustomLayout())
 		{
-			handler.setAction(
-				MenuOp.RESET_POSITION_OP_INDEX,
-				manager.buildMenuOp(MenuOp.RESET, toggle.getMenuName()));
+			handler.setAction(MenuOp.RESET_POSITION_OP_INDEX, manager.buildMenuOp(MenuOp.RESET, toggle.getMenuName()));
 		}
 
 		if (target.isMinimapButton())
 		{
-			handler.setAction(
-				MenuOp.EDIT_MODE_OP_INDEX,
-				manager.buildEditOp(manager.isEditingLayout));
+			handler.setAction(MenuOp.EDIT_MODE_OP_INDEX, manager.buildEditOp(manager.isEditingLayout));
 
 			if (!manager.enableOrbSwapping || manager.isCustomLayout())
 			{
-				handler.setAction(
-					RESET_ALL_OP_INDEX,
-					ColorUtil.wrapWithColorTag(MenuOp.RESET_ALL, MenuOp.RED));
+				handler.setAction(RESET_ALL_OP_INDEX, ColorUtil.wrapWithColorTag(MenuOp.RESET_ALL, MenuOp.RED));
 			}
 		}
 
@@ -336,7 +317,8 @@ public class EditManager
 				case MenuOp.HANDLER_TOGGLE_OP_INDEX:
 					binding.setHidden(!binding.isHidden());
 					manager.saveConfig(toggle.getConfigKey(), binding.isHidden());
-					handler.setAction(MenuOp.HANDLER_TOGGLE_OP_INDEX, manager.buildToggleOp(binding.isHidden(), toggle.getMenuName()));
+					handler.setAction(MenuOp.HANDLER_TOGGLE_OP_INDEX,
+							manager.buildToggleOp(binding.isHidden(), toggle.getMenuName()));
 					widgetManager.setTargetOpacity(target, binding.isHidden() ? EDIT_MODE_HIDDEN_OPACITY : 0);
 					break;
 
@@ -370,7 +352,8 @@ public class EditManager
 		if (presetSession)
 		{
 			widgetManager.restoreMinimapRendering(editingMask);
-			if (editingParent != null) editingParent.setNoClickThrough(parentNoClickThrough);
+			if (editingParent != null)
+				editingParent.setNoClickThrough(parentNoClickThrough);
 		}
 		presetSession = false;
 		editingMask = null;
@@ -398,18 +381,12 @@ public class EditManager
 			return;
 		}
 
-		blackoutMinimapRight = parent.createChild(-1, WidgetType.RECTANGLE)
-			.setOriginalX(10).setOriginalY(0)
-			.setOriginalWidth(142).setOriginalHeight(152)
-			.setTextColor(0)
-			.setFilled(true);
+		blackoutMinimapRight = parent.createChild(-1, WidgetType.RECTANGLE).setOriginalX(10).setOriginalY(0)
+				.setOriginalWidth(142).setOriginalHeight(152).setTextColor(0).setFilled(true);
 		blackoutMinimapRight.revalidate();
 
-		blackoutMinimapLeft = parent.createChild(-1, WidgetType.RECTANGLE)
-			.setOriginalX(0).setOriginalY(36)
-			.setOriginalWidth(10).setOriginalHeight(68)
-			.setTextColor(0)
-			.setFilled(true);
+		blackoutMinimapLeft = parent.createChild(-1, WidgetType.RECTANGLE).setOriginalX(0).setOriginalY(36)
+				.setOriginalWidth(10).setOriginalHeight(68).setTextColor(0).setFilled(true);
 		blackoutMinimapLeft.revalidate();
 
 	}
@@ -437,16 +414,14 @@ public class EditManager
 
 	private TargetWidget getBoundTarget(Binding binding)
 	{
-		return manager.isClassicResizable() && binding.getClassic() != null
-			? binding.getClassic()
-			: binding.getModern();
+		return manager.isClassicResizable() && binding.getClassic() != null ? binding.getClassic()
+				: binding.getModern();
 	}
 
 	private int getBackgroundParentId()
 	{
-		return manager.isCompactLayout() || manager.isFixedMode()
-			? Minimap.ORBS_UNIVERSE.getComponentId()
-			: widgetManager.getMapParent().getId();
+		return manager.isCompactLayout() || manager.isFixedMode() ? Minimap.ORBS_UNIVERSE.getComponentId()
+				: widgetManager.getMapParent().getId();
 	}
 
 	public void updateBackground()
@@ -459,23 +434,16 @@ public class EditManager
 
 		if (editBackground == null)
 		{
-			editBackground = parent.createChild(-1, WidgetType.RECTANGLE)
-				.setXPositionMode(parent.getXPositionMode())
-				.setYPositionMode(parent.getYPositionMode())
-				.setWidthMode(parent.getWidthMode())
-				.setHeightMode(parent.getHeightMode())
-				.setTextColor(0xff0000)
-				.setFilled(true)
-				.setOpacity(EDIT_MODE_BACKGROUND_OPACITY);
+			editBackground = parent.createChild(-1, WidgetType.RECTANGLE).setXPositionMode(parent.getXPositionMode())
+					.setYPositionMode(parent.getYPositionMode()).setWidthMode(parent.getWidthMode())
+					.setHeightMode(parent.getHeightMode()).setTextColor(0xff0000).setFilled(true)
+					.setOpacity(EDIT_MODE_BACKGROUND_OPACITY);
 		}
 
 		if (!manager.isCompactLayout())
 		{
-			editBackground
-				.setOriginalX(parent.getOriginalX())
-				.setOriginalY(parent.getOriginalY())
-				.setOriginalWidth(parent.getOriginalWidth())
-				.setOriginalHeight(parent.getOriginalHeight());
+			editBackground.setOriginalX(parent.getOriginalX()).setOriginalY(parent.getOriginalY())
+					.setOriginalWidth(parent.getOriginalWidth()).setOriginalHeight(parent.getOriginalHeight());
 		}
 
 		editBackground.revalidate();

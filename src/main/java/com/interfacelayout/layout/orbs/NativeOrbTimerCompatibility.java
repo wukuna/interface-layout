@@ -17,64 +17,97 @@ import net.runelite.client.ui.overlay.OverlayManager;
 
 final class NativeOrbTimerCompatibility
 {
-    private static final String REGEN="net.runelite.client.plugins.regenmeter.RegenMeterOverlay";
-    private static final String DOSE="net.runelite.client.plugins.prayer.PrayerDoseOverlay";
-    private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE);
-    @Inject Client client;
-    @Inject InterfaceLayoutConfig config;
-    @Inject OverlayManager overlays;
-    private final Map<Overlay,OverlayLayer> owned=new IdentityHashMap<>();
+	private static final String REGEN = "net.runelite.client.plugins.regenmeter.RegenMeterOverlay";
+	private static final String DOSE = "net.runelite.client.plugins.prayer.PrayerDoseOverlay";
+	private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE);
+	@Inject
+	Client client;
+	@Inject
+	InterfaceLayoutConfig config;
+	@Inject
+	OverlayManager overlays;
+	private final Map<Overlay, OverlayLayer> owned = new IdentityHashMap<>();
 
-    void refresh(boolean enabled)
-    {
-        if(!enabled){restore();return;}
-        java.util.List<Overlay> found=discovery.find(overlays,client.getGameCycle());
-        for(Overlay overlay:new ArrayList<>(owned.keySet()))if(!found.contains(overlay))release(overlay,false);
-        for(Overlay overlay:found)if(overlay.getLayer()!=OverlayLayer.MANUAL) {
-            owned.put(overlay,overlay.getLayer());overlays.remove(overlay);
-            overlay.setLayer(OverlayLayer.MANUAL);overlays.add(overlay);
-        }
-    }
+	void refresh(boolean enabled)
+	{
+		if (!enabled)
+		{
+			restore();
+			return;
+		}
+		java.util.List<Overlay> found = discovery.find(overlays, client.getGameCycle());
+		for (Overlay overlay : new ArrayList<>(owned.keySet()))
+			if (!found.contains(overlay))
+				release(overlay, false);
+		for (Overlay overlay : found)
+			if (overlay.getLayer() != OverlayLayer.MANUAL)
+			{
+				owned.put(overlay, overlay.getLayer());
+				overlays.remove(overlay);
+				overlay.setLayer(OverlayLayer.MANUAL);
+				overlays.add(overlay);
+			}
+	}
 
-    void invalidate() { discovery.clear(); }
+	void invalidate()
+	{
+		discovery.clear();
+	}
 
-    void restore()
-    {
-        invalidate();
-        for(Overlay overlay:new ArrayList<>(owned.keySet()))release(overlay,true);
-    }
+	void restore()
+	{
+		invalidate();
+		for (Overlay overlay : new ArrayList<>(owned.keySet()))
+			release(overlay, true);
+	}
 
-    private void release(Overlay overlay,boolean registered)
-    {
-        OverlayLayer layer=owned.remove(overlay);
-        if(overlay.getLayer()!=OverlayLayer.MANUAL)return;
-        boolean present=registered && overlays.remove(overlay);
-        overlay.setLayer(layer);
-        if(present)overlays.add(overlay);
-    }
+	private void release(Overlay overlay, boolean registered)
+	{
+		OverlayLayer layer = owned.remove(overlay);
+		if (overlay.getLayer() != OverlayLayer.MANUAL)
+			return;
+		boolean present = registered && overlays.remove(overlay);
+		overlay.setLayer(layer);
+		if (present)
+			overlays.add(overlay);
+	}
 
-    void paint(Graphics2D graphics,int component,Rectangle circle,boolean replaceSpecial)
-    {
-        boolean prayer=component==InterfaceID.Orbs.ORB_PRAYER;
-        boolean health=component==InterfaceID.Orbs.ORB_HEALTH;
-        if(!prayer && !health && component!=InterfaceID.Orbs.ORB_SPECENERGY)return;
-        if(!prayer && (replaceSpecial || !config.disableOrbTimers() && (health?config.orbHitpointsTimer():config.orbSpecialTimer())))return;
-        Widget widget=client.getWidget(prayer?InterfaceID.Orbs.PRAYERBUTTON:component);
-        if(widget==null || widget.isHidden())return;
-        Rectangle bounds=widget.getBounds();
-        double diameter=prayer?bounds.height:26;
-        if(diameter<=0)return;
-        double x=prayer?bounds.x+24:bounds.x+27;
-        double y=prayer?bounds.y-1:bounds.y+(bounds.height-26)/2.0;
-        double target=prayer?circle.width+2:circle.width-8;
-        for(Overlay overlay:owned.keySet())if((prayer?DOSE:REGEN).equals(overlay.getClass().getName())) {
-            Graphics2D draw=(Graphics2D)graphics.create();
-            try {
-                double inset=(circle.width-target)/2;
-                draw.clip(new Ellipse2D.Double(circle.x+inset-2,circle.y+inset-2,target+4,target+4));
-                draw.translate(circle.x+inset,circle.y+inset);draw.scale(target/diameter,target/diameter);draw.translate(-x,-y);
-                overlay.render(draw);
-            } finally {draw.dispose();}
-        }
-    }
+	void paint(Graphics2D graphics, int component, Rectangle circle, boolean replaceSpecial)
+	{
+		boolean prayer = component == InterfaceID.Orbs.ORB_PRAYER;
+		boolean health = component == InterfaceID.Orbs.ORB_HEALTH;
+		if (!prayer && !health && component != InterfaceID.Orbs.ORB_SPECENERGY)
+			return;
+		if (!prayer && (replaceSpecial
+				|| !config.disableOrbTimers() && (health ? config.orbHitpointsTimer() : config.orbSpecialTimer())))
+			return;
+		Widget widget = client.getWidget(prayer ? InterfaceID.Orbs.PRAYERBUTTON : component);
+		if (widget == null || widget.isHidden())
+			return;
+		Rectangle bounds = widget.getBounds();
+		double diameter = prayer ? bounds.height : 26;
+		if (diameter <= 0)
+			return;
+		double x = prayer ? bounds.x + 24 : bounds.x + 27;
+		double y = prayer ? bounds.y - 1 : bounds.y + (bounds.height - 26) / 2.0;
+		double target = prayer ? circle.width + 2 : circle.width - 8;
+		for (Overlay overlay : owned.keySet())
+			if ((prayer ? DOSE : REGEN).equals(overlay.getClass().getName()))
+			{
+				Graphics2D draw = (Graphics2D) graphics.create();
+				try
+				{
+					double inset = (circle.width - target) / 2;
+					draw.clip(new Ellipse2D.Double(circle.x + inset - 2, circle.y + inset - 2, target + 4, target + 4));
+					draw.translate(circle.x + inset, circle.y + inset);
+					draw.scale(target / diameter, target / diameter);
+					draw.translate(-x, -y);
+					overlay.render(draw);
+				}
+				finally
+				{
+					draw.dispose();
+				}
+			}
+	}
 }

@@ -5,9 +5,9 @@ import net.runelite.client.externalplugins.ExternalPluginManager;
 
 public class InterfaceLayoutPluginTest
 {
-    public static void main(String[] args) throws Exception
-    {
-        ExternalPluginManager.loadBuiltin(InterfaceLayoutPlugin.class);
-        RuneLite.main(args);
-    }
+	public static void main(String[] args) throws Exception
+	{
+		ExternalPluginManager.loadBuiltin(InterfaceLayoutPlugin.class);
+		RuneLite.main(args);
+	}
 }

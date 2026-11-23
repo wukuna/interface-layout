@@ -26,20 +26,22 @@ import javax.inject.Singleton;
 
 public class InterfaceLayoutModule implements Module
 {
-    @Override public void configure(Binder binder)
-    {
-        for (Class<?> component : new Class<?>[]{
-            OrbEventHandler.class, GameframeCoordinator.class, InterfaceEditor.class,
-            MenuStoneController.class, com.interfacelayout.layout.menu.MenuStoneBackgrounds.class,
-            com.interfacelayout.layout.menu.MenuStoneClickPriority.class,
-            com.interfacelayout.layout.menu.MenuOverlayState.class, com.interfacelayout.layout.menu.MenuButtonOverlay.class, com.interfacelayout.layout.menu.MenuButtonSprites.class,
-            com.interfacelayout.layout.menu.MenuOverlayBridge.class, FreePositionController.class, OrbController.class,
-            OrbPositionStore.class, OrbConfigMigration.class, WidgetManager.class,
-            com.interfacelayout.layout.orbs.FreeOrbOverlayBridge.class,
-            HideOrbRegistry.class, BindingManager.class, DragListener.class, DragState.class,
-            EditManager.class, SlotManager.class, SlotRegistry.class, MinimapOverlay.class,
-            LegacyConfigImporter.class, NativeOrbStateStore.class, WidgetStateStore.class,
-            WidgetBoundsExpander.class
-        }) binder.bind(component).in(Singleton.class);
-    }
+	@Override
+	public void configure(Binder binder)
+	{
+		for (Class<?> component : new Class<?>[] { OrbEventHandler.class, GameframeCoordinator.class,
+				InterfaceEditor.class, MenuStoneController.class,
+				com.interfacelayout.layout.menu.MenuStoneBackgrounds.class,
+				com.interfacelayout.layout.menu.MenuStoneClickPriority.class,
+				com.interfacelayout.layout.menu.MenuOverlayState.class,
+				com.interfacelayout.layout.menu.MenuButtonOverlay.class,
+				com.interfacelayout.layout.menu.MenuButtonSprites.class,
+				com.interfacelayout.layout.menu.MenuOverlayBridge.class, FreePositionController.class,
+				OrbController.class, OrbPositionStore.class, OrbConfigMigration.class, WidgetManager.class,
+				com.interfacelayout.layout.orbs.FreeOrbOverlayBridge.class, HideOrbRegistry.class, BindingManager.class,
+				DragListener.class, DragState.class, EditManager.class, SlotManager.class, SlotRegistry.class,
+				MinimapOverlay.class, LegacyConfigImporter.class, NativeOrbStateStore.class, WidgetStateStore.class,
+				WidgetBoundsExpander.class })
+			binder.bind(component).in(Singleton.class);
+	}
 }
