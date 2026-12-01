@@ -56,6 +56,8 @@ In **Classic or Modern resizable**, choose **Orbs → Positioning → Free place
 
 The native map keeps its content and navigation. Choose **Orbs → Minimap & compass → Frame** to keep the **Native / resource pack** surround (the default), or use the selected **Shared circular rim**. Choose **None** for the rim to remove the custom border. The native surround moves with the map and retains its combined compass socket. The compass follows the map until moved independently; other orbs keep their own positions. The minimap frame does not require enabling circular-orb number-tab removal.
 
+**Minimap & compass → Shape (Beta)** offers Round or **Square (wide)** in resizable modes. The wide view shows a 204×144 area at 100%, compared with the native 152×152 map. **Size (%)** changes the visible area from 75–150% at the same zoom, rather than stretching the image. Square and resized maps use the simple shared rim; return to Round at 100% to use the native/resource-pack surround. **Show frame** hides or restores the surround without changing your pack. Use one minimap-layout plugin at a time.
+
 Hiding and showing the map retains its position. Resetting the element clears its custom position. Resetting the layout or disabling the plugin restores native layout behavior. Fixed mode retains its native constraints, and game-hidden controls remain hidden.
 
 **Orbs → Legacy separate minimap → Show separate minimap** is a different option available in Compact orbs while the native map is hidden. That separate map does not include other plugins’ minimap overlays; this limitation is not a reason to replace the visible native map in the new Free Position workflow.

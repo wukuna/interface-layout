@@ -28,7 +28,7 @@ final class ReleaseNotesNotice
 			"Move, resize, lock and reorder anchors and members, with Undo and optional shared templates.",
 			"Choose Normal, Free placement or Compact orbs, with four Beta timer styles and separate prayer amount and drain displays.",
 			"Add run-energy and prayer-regeneration meters, with optional numeric infoboxes under each orb's settings.",
-			"Prayer reminders and saved layouts are preserved; minimap, compass and special-attack positioning are more reliable.",
+			"Prayer reminders and saved layouts are preserved; Beta minimap controls add shape, size and frame visibility.",
 			"Equipment previews group attack speed and bonuses; use RuneLite or custom overlay colors." };
 
 	@Inject

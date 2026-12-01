@@ -161,11 +161,16 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		JPanel map = controls.section(p, "Minimap & compass", true);
 		controls.toggle(map, "hideMinimap", "Show minimap", config::hideMinimap, true);
 		controls.toggle(map, "hideCompass", "Show compass", config::hideCompass, true);
+		controls.choice(map, "minimapShape", "Shape (Beta)", MinimapShape.values(), config::minimapShape);
+		controls.number(map, "minimapSize", "Size (%)", config::minimapSize, 75, 150);
+		controls.tooltip("minimapSize", "Changes the visible area at the same zoom. Resizable modes only. Square and custom sizes use a simple rim.");
+		controls.toggle(map, "showMinimapFrame", "Show frame", config::showMinimapFrame, false);
 		JPanel freeMap = controls.when(map, () -> settings.mode() == LayoutSettings.Mode.FREE);
 		controls.choice(freeMap, "minimapFrame", "Frame", MinimapFrame.values(), config::minimapFrame);
-		JPanel rims = controls.when(freeMap, () -> config.minimapFrame() == MinimapFrame.CIRCULAR);
+		JPanel rims = controls.when(map, () -> config.minimapFrame() == MinimapFrame.CIRCULAR
+				|| config.minimapShape() != MinimapShape.ROUND || config.minimapSize() != 100);
 		controls.tooltip("minimapFrame",
-				"Circular rim uses custom rings. Native keeps the attached compass circle, even when the compass is positioned separately.");
+				"Clean rims use custom rings. Native keeps the attached compass circle, even when the compass is positioned separately.");
 		controls.choice(rims, "orbRim", "Shared circular rim", OrbRim.values(), config::orbRim);
 		controls.tooltip("orbRim", "Applies to custom circular minimap, compass, shield and orb frames.");
 		controls.toggle(map, "hideMinimapButton", "Minimap toggle button", config::hideMinimapToggle, true);

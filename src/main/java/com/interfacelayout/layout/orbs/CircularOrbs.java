@@ -76,6 +76,8 @@ public final class CircularOrbs extends Overlay
 	};
 	private final CircularOrbArtwork artwork = new CircularOrbArtwork();
 	private final CircularCompassFrame compass = new CircularCompassFrame();
+	@Inject
+	MinimapViewport viewport;
 	private final CircularMinimapFrame minimap = new CircularMinimapFrame();
 	private final List<View> views = new ArrayList<>();
 	private final List<NativeTimerView> nativeTimers = new ArrayList<>();
@@ -361,15 +363,18 @@ public final class CircularOrbs extends Overlay
 		if (nativeTimerCompatibility != null)
 			nativeTimerCompatibility.refresh(visible && !config.editInterface());
 		boolean enabled = visible && config.hideOrbTabs() && !config.editInterface();
-		Widget nativeMap = visible && freeMinimap()
+		boolean customViewport = viewport != null && viewport.isApplied();
+		Widget nativeMap = visible && (freeMinimap() || customViewport || !config.showMinimapFrame())
 				? client.getWidget(manager.isClassicResizable() ? OrbConstants.Widgets.Classic.MINIMAP_MASK
 						: OrbConstants.Widgets.Modern.MINIMAP_MASK)
 				: null;
 		boolean freeMap = visible(nativeMap) && !config.hideMinimap()
 				&& nativeMap.getContentType() == OrbConstants.Layout.MinimapOverlay.MINIMAP_CONTENT;
-		boolean customMap = freeMap && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.CIRCULAR;
+		boolean customMap = freeMap && (customViewport || freeMinimap()
+				&& config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.CIRCULAR);
 		if (freeMap)
-			minimap.refresh(client, manager, customMap);
+			minimap.refresh(client, manager, customMap, config.showMinimapFrame(),
+					customViewport && config.minimapShape() == InterfaceLayoutConfig.MinimapShape.SQUARE);
 		if (freeMap)
 			compass.refresh(client, manager, customMap, nativeMap);
 		else

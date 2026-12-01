@@ -16,7 +16,7 @@ final class CircularMinimapFrame
 {
 	private final Map<Widget, Boolean> hidden = new IdentityHashMap<>();
 	private Widget minimap;
-	private boolean customFrame;
+	private boolean customFrame, showFrame = true, rectangular;
 
 	void restore(Client client)
 	{
@@ -36,6 +36,13 @@ final class CircularMinimapFrame
 
 	boolean refresh(Client client, OrbController manager, boolean customFrame)
 	{
+		return refresh(client, manager, customFrame, true, false);
+	}
+
+	boolean refresh(Client client, OrbController manager, boolean customFrame, boolean showFrame, boolean rectangular)
+	{
+		this.showFrame = showFrame;
+		this.rectangular = rectangular;
 		this.customFrame = customFrame;
 		if (manager.isFixedMode() || manager.isMinimapMinimized())
 			return false;
@@ -47,8 +54,8 @@ final class CircularMinimapFrame
 				|| WidgetGeometry.bounds(widget).isEmpty())
 			return false;
 		minimap = widget;
-		boolean covered = InterfaceWindows.covered(client, CircularOrbArtwork.around(WidgetGeometry.bounds(widget)));
-		if (!covered && !customFrame)
+		boolean covered = InterfaceWindows.covered(client, MinimapViewport.frameBounds(WidgetGeometry.bounds(widget)));
+		if (!covered && !customFrame && showFrame)
 			return true;
 		if (covered)
 			hide(widget);
@@ -88,10 +95,33 @@ final class CircularMinimapFrame
 
 	void paint(Graphics2D graphics, CircularOrbArtwork artwork, OrbRim rim)
 	{
-		if (!customFrame || minimap == null || minimap.isHidden())
+		if (!customFrame || !showFrame || minimap == null || minimap.isHidden())
 			return;
 		Rectangle bounds = WidgetGeometry.bounds(minimap);
-		if (!bounds.isEmpty())
+		if (bounds.isEmpty())
+			return;
+		if (rectangular)
+		{
+			if (rim == OrbRim.NONE)
+				return;
+			Graphics2D draw = (Graphics2D) graphics.create();
+			try
+			{
+				Rectangle frame = MinimapViewport.frameBounds(bounds);
+				for (int inset = 0; inset < 4; inset++)
+				{
+					draw.setColor(inset == 1 ? rim == OrbRim.DARK_GREY ? new java.awt.Color(82, 86, 90)
+							: new java.awt.Color(139, 146, 152) : new java.awt.Color(18, 23, 27));
+					draw.drawRect(frame.x + inset, frame.y + inset, frame.width - 1 - inset * 2,
+							frame.height - 1 - inset * 2);
+				}
+			}
+			finally
+			{
+				draw.dispose();
+			}
+		}
+		else
 			artwork.paint(graphics, CircularOrbArtwork.around(bounds), rim);
 	}
 }

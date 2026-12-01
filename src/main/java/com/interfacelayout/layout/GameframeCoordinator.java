@@ -55,6 +55,8 @@ public class GameframeCoordinator
 	private Client client;
 	@Inject
 	private NativeOrbStateStore nativeStates;
+	@Inject
+	private com.interfacelayout.layout.orbs.MinimapViewport minimapViewport;
 	private boolean running;
 	private int layoutDepth;
 	private int visibilityDepth;
@@ -80,6 +82,8 @@ public class GameframeCoordinator
 		menuOverlays.stop();
 		restore();
 		menu.resetSession();
+		if (minimapViewport != null)
+			minimapViewport.stop();
 	}
 
 	private void restore()
@@ -87,6 +91,8 @@ public class GameframeCoordinator
 		if (circular != null)
 			circular.get().releaseForLayout();
 		minimapClicks.restore();
+		if (minimapViewport != null)
+			minimapViewport.restore();
 		menu.restoreBackgrounds();
 		states.restore();
 		expander.clear();
@@ -112,6 +118,8 @@ public class GameframeCoordinator
 			return;
 		restore();
 		menu.apply();
+		if (minimapViewport != null)
+			minimapViewport.apply();
 		free.apply();
 		minimapClicks.apply();
 		menuOverlays.sync();
@@ -224,6 +232,8 @@ public class GameframeCoordinator
 			if (manager.isEditingLayout)
 				compactEditor.toggleEditMode(false);
 			restore();
+			if (minimapViewport != null)
+				minimapViewport.stop();
 			layoutDepth = 0;
 			visibilityDepth = 0;
 		}

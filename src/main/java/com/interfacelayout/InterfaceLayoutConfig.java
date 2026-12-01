@@ -442,7 +442,7 @@ public interface InterfaceLayoutConfig extends Config
 
 	enum MinimapFrame
 	{
-		NATIVE("Native / resource pack"), CIRCULAR("Circular rim");
+		NATIVE("Native / resource pack"), CIRCULAR("Clean rims");
 
 		private final String label;
 
@@ -462,6 +462,42 @@ public interface InterfaceLayoutConfig extends Config
 	default MinimapFrame minimapFrame()
 	{
 		return MinimapFrame.NATIVE;
+	}
+
+	enum MinimapShape
+	{
+		ROUND("Round"), SQUARE("Square (wide)");
+		private final String label;
+
+		MinimapShape(String label)
+		{
+			this.label = label;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
+		}
+	}
+
+	@ConfigItem(keyName = "minimapShape", name = "Minimap shape", description = "Square shows a wider, shorter area at the same zoom. Resizable modes only.", section = hideAndSwapUpdate, hidden = true)
+	default MinimapShape minimapShape()
+	{
+		return MinimapShape.ROUND;
+	}
+
+	@Range(min = 75, max = 150)
+	@ConfigItem(keyName = "minimapSize", name = "Minimap size (%)", description = "Change the visible map area without stretching it. Custom sizes use a simple rim; 100% Round restores the native frame option.", section = hideAndSwapUpdate, hidden = true)
+	default int minimapSize()
+	{
+		return 100;
+	}
+
+	@ConfigItem(keyName = "showMinimapFrame", name = "Show minimap frame", description = "Show or hide the map surround without changing resource pack settings.", section = hideAndSwapUpdate, hidden = true)
+	default boolean showMinimapFrame()
+	{
+		return true;
 	}
 
 	String layout = "layout";

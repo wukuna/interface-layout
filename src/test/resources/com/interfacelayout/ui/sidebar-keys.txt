@@ -88,3 +88,6 @@ specialTimerStyle
 verticalAnchor
 verticalYAdjustment
 customOverlayColors
+minimapShape
+minimapSize
+showMinimapFrame

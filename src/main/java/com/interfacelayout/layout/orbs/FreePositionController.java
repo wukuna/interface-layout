@@ -210,7 +210,7 @@ public class FreePositionController
 	private static Rectangle bounds(TargetWidget target, Widget widget)
 	{
 		Rectangle bounds = WidgetGeometry.bounds(widget);
-		return isMinimap(target) && !bounds.isEmpty() ? CircularOrbArtwork.around(bounds) : bounds;
+		return isMinimap(target) && !bounds.isEmpty() ? MinimapViewport.frameBounds(bounds) : bounds;
 	}
 
 	private String key(TargetWidget target)
@@ -260,6 +260,13 @@ public class FreePositionController
 			Rectangle nativeArea = bounds(target, widget), visible = visibleBounds(target, widget);
 			move(target, new Point(desired.x + nativeArea.x - visible.x, desired.y + nativeArea.y - visible.y));
 		}
+		updateOverlayBounds();
+	}
+
+	private void updateOverlayBounds()
+	{
+		overlayBounds.clear();
+		overlayOffsets.clear();
 		for (Map.Entry<TargetWidget, Rectangle> entry : bounds().entrySet())
 		{
 			TargetWidget target = entry.getKey();
@@ -333,7 +340,8 @@ public class FreePositionController
 				: new Point(WidgetGeometry.location(related).x - WidgetGeometry.location(widget).x,
 						WidgetGeometry.location(related).y - WidgetGeometry.location(widget).y);
 		Map<Widget, Point> surround = new LinkedHashMap<>();
-		if (isMinimap(target) && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.NATIVE)
+		if (isMinimap(target) && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.NATIVE && config.showMinimapFrame()
+				&& config.minimapShape() == InterfaceLayoutConfig.MinimapShape.ROUND && config.minimapSize() == 100)
 			for (TargetWidget part : Minimap.COMPONENTS)
 			{
 				if (isMinimap(part) || (part.getComponentId() >>> 16) != (target.getComponentId() >>> 16))
@@ -405,7 +413,8 @@ public class FreePositionController
 	private Rectangle visibleBounds(TargetWidget target, Widget widget)
 	{
 		Rectangle area = bounds(target, widget);
-		if (isMinimap(target) && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.NATIVE && sprites != null)
+		if (isMinimap(target) && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.NATIVE && config.showMinimapFrame()
+				&& config.minimapShape() == InterfaceLayoutConfig.MinimapShape.ROUND && config.minimapSize() == 100 && sprites != null)
 		{
 			for (TargetWidget part : Minimap.COMPONENTS)
 			{

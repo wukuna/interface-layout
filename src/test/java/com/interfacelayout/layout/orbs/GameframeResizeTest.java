@@ -52,6 +52,7 @@ public class GameframeResizeTest
 				bind(InterfaceEditor.class).toProvider(() -> mock(InterfaceEditor.class));
 				bind(EditManager.class).toProvider(() -> mock(EditManager.class));
 				bind(CircularOrbs.class).toProvider(() -> circular);
+				bind(MinimapViewport.class).toProvider(() -> mock(MinimapViewport.class));
 				bind(MinimapClickProtection.class).toProvider(() -> mock(MinimapClickProtection.class));
 				bind(OrbController.class).toProvider(() -> mock(OrbController.class));
 				bind(WidgetBoundsExpander.class).toProvider(() -> mock(WidgetBoundsExpander.class));
