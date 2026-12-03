@@ -211,7 +211,7 @@ final class OrbTimers
 		paintRegeneration(graphics, inset, number, component, config, now);
 	}
 
-	private static Color color(int component, InterfaceLayoutConfig config)
+	private Color color(int component, InterfaceLayoutConfig config)
 	{
 		if (config.disableOrbTimers())
 			return null;
@@ -221,7 +221,8 @@ final class OrbTimers
 			return config.specialTimerColor();
 		if (component == InterfaceID.Orbs.ORB_PRAYER && config.orbPrayerTimer())
 			return config.prayerTimerColor();
-		if (component == InterfaceID.Orbs.ORB_RUNENERGY && config.orbRunTimer())
+		if (component == InterfaceID.Orbs.ORB_RUNENERGY && config.orbRunTimer()
+				&& run.visible(config.runRecoveryTimer(), config.runDepletionTimer()))
 			return config.runTimerColor();
 		return null;
 	}

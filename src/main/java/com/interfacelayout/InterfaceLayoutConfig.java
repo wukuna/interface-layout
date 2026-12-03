@@ -197,6 +197,18 @@ public interface InterfaceLayoutConfig extends Config
 		return OrbTimerStyle.CURRENT;
 	}
 
+	@ConfigItem(keyName = "runRecoveryTimer", name = "Run recovery", description = "Show the run-energy ring while energy recovers.", hidden = true)
+	default boolean runRecoveryTimer()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "runDepletionTimer", name = "Run depletion", description = "Show the run-energy ring while energy drains.", hidden = true)
+	default boolean runDepletionTimer()
+	{
+		return true;
+	}
+
 	@ConfigItem(keyName = "orbRunTimer", name = "Run energy timer", description = "Show recovery or depletion toward the next percentage point in the run orb.", hidden = true)
 	default boolean orbRunTimer()
 	{
@@ -301,6 +313,18 @@ public interface InterfaceLayoutConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(keyName = "specialBarOffsetX", name = "Extra bar horizontal offset", description = "Move the additional special-attack bar left or right relative to the orb.", hidden = true)
+	default int specialBarOffsetX()
+	{
+		return 0;
+	}
+
+	@ConfigItem(keyName = "specialBarOffsetY", name = "Extra bar vertical offset", description = "Move the additional special-attack bar up or down relative to the orb.", hidden = true)
+	default int specialBarOffsetY()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "hideExtraSpecialAttackBar", name = "Hide extra special-attack bar", description = "Hide the small secondary meter beneath the special-attack orb. Keeps the orb, its number and normal special-attack controls.", section = betaFeatures, position = 2, hidden = true)
 	default boolean hideExtraSpecialAttackBar()
 	{
@@ -345,7 +369,7 @@ public interface InterfaceLayoutConfig extends Config
 
 	enum OrbRim
 	{
-		SILVER("Silver"), DARK_GREY("Dark grey"), NONE("None");
+		SILVER("Silver"), DARK_GREY("Dark grey"), NONE("None"), THIN_BLACK("Thin black");
 
 		private final String label;
 
@@ -431,7 +455,7 @@ public interface InterfaceLayoutConfig extends Config
 	@Getter
 	enum HotkeyOptions
 	{
-		MINIMAP_BUTTON, MINIMAP, DETACHED_MINIMAP, EDIT_MODE
+		MINIMAP_BUTTON, MINIMAP, DETACHED_MINIMAP, EDIT_MODE, COMPASS
 	}
 
 	@ConfigItem(keyName = ConfigKeys.ORB_LAYOUT, name = "Orb arrangement", description = "Free Position lets you Alt-drag and anchor the native minimap, individual orbs and compass in resizable modes. The compass follows the minimap until positioned separately. Preset arrangements apply when Hide minimap is enabled.", section = hideAndSwapUpdate, position = 0, hidden = true)
@@ -603,6 +627,12 @@ public interface InterfaceLayoutConfig extends Config
 
 	@ConfigItem(keyName = ConfigKeys.MINIMAP, name = "Hide minimap", description = "Hide the native minimap in resizable modes. Preset arrangements also compact the orbs; Free Position retains saved minimap, orb and compass positions when hidden.", section = hideAndSwapUpdate, position = 1, hidden = true)
 	default boolean hideMinimap()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "hideCompassWithMinimap", name = "Hide compass with minimap", description = "Hide the compass when Hide minimap is enabled. Keeps the separate compass setting.", hidden = true)
+	default boolean hideCompassWithMinimap()
 	{
 		return false;
 	}

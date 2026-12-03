@@ -207,6 +207,77 @@ public class FreeMinimapTest
 		}
 	}
 
+	@Test
+	public void hiddenAndThinFramesAlignTheirVisibleEdgesWithoutChangingSavedPositions()
+	{
+		for (boolean classic : new boolean[] { false, true })
+			for (boolean frame : new boolean[] { false, true })
+				for (InterfaceLayoutConfig.OrbRim rim : InterfaceLayoutConfig.OrbRim.values())
+				{
+					Fixture f = new Fixture(classic);
+					when(f.config.minimapFrame()).thenReturn(InterfaceLayoutConfig.MinimapFrame.CIRCULAR);
+					when(f.config.showMinimapFrame()).thenReturn(frame);
+					when(f.config.orbRim()).thenReturn(rim);
+					f.free.save(f.mapTarget, new Point(5000, 5000));
+					Map<String, Object> saved = new HashMap<>(f.saved);
+					f.free.apply();
+					Rectangle visible = f.free.overlayBounds().get(f.mapTarget);
+					assertEquals(1000, visible.x + visible.width);
+					assertEquals(700, visible.y + visible.height);
+					f.free.move(f.mapTarget, new Point(-5000, -5000));
+					visible = f.free.anchorBounds(f.mapTarget);
+					assertEquals(0, visible.x);
+					assertEquals(0, visible.y);
+					assertEquals(saved, f.saved);
+					f.restore();
+					assertEquals(new Point(830, 30), WidgetGeometry.location(f.map));
+				}
+	}
+
+	@Test
+	public void linkedCompassRestoresItsOwnVisibilityChoiceAndPosition()
+	{
+		Fixture f = new Fixture(false);
+		f.free.save(f.compassTarget, new Point(60, 90));
+		Map<String, Object> saved = new HashMap<>(f.saved);
+		when(f.config.hideCompassWithMinimap()).thenReturn(true);
+		when(f.config.hideMinimap()).thenReturn(true);
+		f.free.apply();
+		assertTrue(f.compass.isHidden());
+		f.restore();
+		when(f.config.hideMinimap()).thenReturn(false);
+		f.free.apply();
+		assertFalse(f.compass.isHidden());
+		assertEquals(new Point(60, 90), WidgetGeometry.location(f.compass));
+		f.restore();
+		when(f.config.hideCompass()).thenReturn(true);
+		f.free.apply();
+		assertTrue(f.compass.isHidden());
+		assertEquals(saved, f.saved);
+	}
+
+	@Test
+	public void wildernessAnchorMovesNativeContentsWithoutShowingGameHiddenWidgets()
+	{
+		Fixture f = new Fixture(false);
+		TargetWidget target = com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator.INDICATOR;
+		Widget indicator = widget(650, 250, 60, 65);
+		when(indicator.getParent()).thenReturn(f.root);
+		when(f.widgets.getTargetWidget(target)).thenReturn(indicator);
+		assertTrue(f.free.anchorTargets().contains(target));
+		assertEquals("layout.wilderness", FreePositionController.anchorId(target));
+		f.free.anchorMove(target, new Point(100, 200));
+		f.free.apply();
+		assertEquals(new Rectangle(100, 200, 60, 65), f.free.anchorBounds(target));
+		f.restore();
+		indicator.setHidden(true);
+		clearInvocations(indicator);
+		f.free.apply();
+		assertFalse(f.free.bounds().containsKey(target));
+		verify(indicator, never()).setHidden(false);
+		verify(indicator, never()).setForcedPosition(anyInt(), anyInt());
+	}
+
 	private static final class Fixture
 	{
 		final Client client = mock(Client.class);

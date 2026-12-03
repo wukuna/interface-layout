@@ -196,13 +196,15 @@ final class LayoutControls
 		updates.add(() ->
 		{
 			com.interfacelayout.layout.orbs.OrbOrder selected = list.getSelectedValue();
-			model.clear();
 			List<com.interfacelayout.layout.orbs.OrbOrder> order = com.interfacelayout.layout.orbs.OrbOrder
 					.backToFront(current.get());
 			java.util.Collections.reverse(order);
+			if (java.util.Collections.list(model.elements()).equals(order))
+				return;
+			model.clear();
 			order.forEach(model::addElement);
 			if (selected != null)
-				list.setSelectedValue(selected, true);
+				list.setSelectedValue(selected, false);
 			else
 				list.setSelectedIndex(0);
 		});

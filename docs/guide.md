@@ -194,7 +194,7 @@ Use RuneLite's **Alt-right-click** to reset an element's position. Disable **Edi
 
 **Native minimap movement:** in Classic or Modern resizable mode, select **Orbs → Positioning → Free placement** and leave **Show minimap** checked. Alt-drag the minimap using RuneLite’s overlay movement controls. It can join the built-in **Anchors** or use **Custom UI Anchors**, with one active owner per control.
 
-The native minimap keeps its map content and navigation. Choose **Orbs → Minimap & compass → Frame**: **Native / resource pack** preserves the original surround and is the default; **Circular rim** uses the selected **Shared circular rim** for the map and compass. Set the rim to **None** for no custom border. The native surround moves with the map and retains its combined compass socket. The compass follows the minimap until you position it independently. Other orbs keep their own saved positions. This minimap frame does not require enabling the separate circular-orb number-tab option.
+The native minimap keeps its map content and navigation. Choose **Orbs → Minimap & compass → Frame**: **Native / resource pack** preserves the original surround and is the default; **Clean rims** uses the selected **Shared circular rim** for the map and compass. Set the rim to **None** for no custom border. The native surround moves with the map and retains its combined compass socket. The compass follows the minimap until you position it independently. Other orbs keep their own saved positions. This minimap frame does not require enabling the separate circular-orb number-tab option.
 
 Hiding and showing the map retains its saved position. Resetting the element clears its custom position; resetting the layout or disabling the plugin restores native layout behavior. Controls hidden by the game remain hidden. Fixed mode keeps its native constraints.
 
@@ -281,3 +281,6 @@ If a layout does not behave as expected, check for another enabled plugin that m
 Interface Layout is distributed under the [BSD-2-Clause license](../LICENSE). The license attributes all contributing authors. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for the original projects and adapted code.
 
 Moving menu tabs in classic resizable mode preserves inventory-panel click protection and restores the original widget settings when the layout is reset or disabled.
+
+**Orbs** also provides separate run-energy recovery/depletion switches, **Hide compass with minimap**, and horizontal/vertical offsets for the extra special-attack bar. The regular plugin settings offer a **Compass** keyboard-shortcut action in resizable modes. Prayer Flick and Regeneration Meter Enhanced follow repositioned orbs; disable our matching HP/special timer to use the external timer instead. Existing settings are retained.
+

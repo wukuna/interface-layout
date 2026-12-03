@@ -161,6 +161,8 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		JPanel map = controls.section(p, "Minimap & compass", true);
 		controls.toggle(map, "hideMinimap", "Show minimap", config::hideMinimap, true);
 		controls.toggle(map, "hideCompass", "Show compass", config::hideCompass, true);
+		controls.toggle(map, "hideCompassWithMinimap", "Hide compass with minimap", config::hideCompassWithMinimap, false);
+		controls.tooltip("hideCompassWithMinimap", "Links visibility without changing Show compass. A compass-only shortcut is also available in the plugin settings under Keyboard shortcut.");
 		controls.choice(map, "minimapShape", "Shape (Beta)", MinimapShape.values(), config::minimapShape);
 		controls.number(map, "minimapSize", "Size (%)", config::minimapSize, 75, 150);
 		controls.tooltip("minimapSize", "Changes the visible area at the same zoom. Resizable modes only. Square and custom sizes use a simple rim.");
@@ -218,7 +220,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		JPanel run = controls.section(p, "Run energy", false);
 		controls.toggle(run, "hideRun", "Show run energy orb", config::hideRun, true);
 		mirror(run, "mirrorRun", config::mirrorRun);
-		timer(run, "orbRunTimer", config::orbRunTimer, "runTimerStyle", InterfaceID.Orbs.ORB_RUNENERGY);
+		JPanel runTimer = timer(run, "orbRunTimer", config::orbRunTimer, "runTimerStyle", InterfaceID.Orbs.ORB_RUNENERGY);
+		controls.toggle(runTimer, "runRecoveryTimer", "Show recovery", config::runRecoveryTimer, false);
+		controls.toggle(runTimer, "runDepletionTimer", "Show depletion", config::runDepletionTimer, false);
 		controls.color(controls.when(run, () -> !config.disableOrbTimers() && config.orbRunTimer()), "runTimerColor", "Timer color", config::runTimerColor);
 		controls.tooltip("orbRunTimer",
 				"Gold progress toward the next energy percentage: fills while recovering, empties while draining. Pauses when energy does not change.");
@@ -239,6 +243,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 				config::hideExtraSpecialAttackBar, true);
 		controls.tooltip("hideExtraSpecialAttackBar",
 				"Show the additional special-attack meter below the orb, separate from its timer.");
+		JPanel specialBar = controls.when(specialExtras, () -> !config.hideExtraSpecialAttackBar());
+		controls.number(specialBar, "specialBarOffsetX", "Bar horizontal offset", config::specialBarOffsetX, -200, 200);
+		controls.number(specialBar, "specialBarOffsetY", "Bar vertical offset", config::specialBarOffsetY, -200, 200);
 		Map<String, JPanel> orbPages = new LinkedHashMap<>();
 		orbPages.put("Minimap & compass", map);
 		orbPages.put("Hitpoints", hp);
@@ -278,7 +285,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.toggle(editing, "editInterface", "Edit interface", config::editInterface, false);
 		controls.number(editing, "editGrid", "Grouping grid", config::editGrid, 1, 32);
 		controls.tooltip("editInterface",
-				"Alt-drag to move; Shift-drag to group tabs. Shift-right-click a free control to align it to an edge. Alt-drag releases alignment. Detach custom anchors before edge alignment; move the grave indicator while a grave is active.");
+				"Alt-drag to move; Shift-drag to group tabs. Shift-right-click a free control to align it to an edge. Alt-drag releases alignment. Detach custom anchors before edge alignment; move the grave or Wilderness indicator while it is visible.");
 		JPanel beta = controls.section(p, "Equipment · Beta", false);
 		controls.toggle(beta, "betaEquipmentPanel", "Enhanced equipment panel", config::betaEquipmentPanel, false);
 		JPanel equipment = controls.when(beta, config::betaEquipmentPanel);

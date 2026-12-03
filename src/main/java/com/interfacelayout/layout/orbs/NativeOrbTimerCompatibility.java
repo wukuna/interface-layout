@@ -19,7 +19,9 @@ final class NativeOrbTimerCompatibility
 {
 	private static final String REGEN = "net.runelite.client.plugins.regenmeter.RegenMeterOverlay";
 	private static final String DOSE = "net.runelite.client.plugins.prayer.PrayerDoseOverlay";
-	private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE);
+	private static final String FLICK = "net.runelite.client.plugins.prayer.PrayerFlickOverlay";
+	private static final String ENHANCED = "com.regenmeterenhanced.RegenMeterEnhancedOverlay";
+	private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE, FLICK, ENHANCED);
 	@Inject
 	Client client;
 	@Inject
@@ -92,7 +94,8 @@ final class NativeOrbTimerCompatibility
 		double y = prayer ? bounds.y - 1 : bounds.y + (bounds.height - 26) / 2.0;
 		double target = prayer ? circle.width + 2 : circle.width - 8;
 		for (Overlay overlay : owned.keySet())
-			if ((prayer ? DOSE : REGEN).equals(overlay.getClass().getName()))
+			if (prayer ? DOSE.equals(overlay.getClass().getName()) || FLICK.equals(overlay.getClass().getName())
+					: REGEN.equals(overlay.getClass().getName()) || ENHANCED.equals(overlay.getClass().getName()))
 			{
 				Graphics2D draw = (Graphics2D) graphics.create();
 				try

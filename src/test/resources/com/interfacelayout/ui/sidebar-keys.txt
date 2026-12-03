@@ -91,3 +91,8 @@ customOverlayColors
 minimapShape
 minimapSize
 showMinimapFrame
+hideCompassWithMinimap
+runRecoveryTimer
+runDepletionTimer
+specialBarOffsetX
+specialBarOffsetY

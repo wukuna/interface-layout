@@ -239,7 +239,8 @@ public class FreeOrbOverlayBridge
 			setSnappable(true);
 			OrbOrder orb = OrbOrder.forComponent(target.getComponentId());
 			String label = orb == null
-					? target instanceof com.interfacelayout.layout.orbs.widget.elements.Gravestone ? "Grave indicator"
+					? target instanceof com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator ? "Wilderness / PvP indicator"
+					: target instanceof com.interfacelayout.layout.orbs.widget.elements.Gravestone ? "Grave indicator"
 							: "Interface Layout"
 					: orb.toString();
 			if (orb != null)

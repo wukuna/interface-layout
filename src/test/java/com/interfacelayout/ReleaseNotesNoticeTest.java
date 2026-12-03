@@ -57,9 +57,9 @@ public class ReleaseNotesNoticeTest
 		verify(chat, times(1)).queue(messages.capture());
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
-		assertEquals(8, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("numeric infoboxes under each orb's settings"));
-		assertTrue(message.contains("Prayer reminders and saved layouts"));
+		assertEquals(4, message.split("<br>\\* ", -1).length - 1);
+		assertTrue(message.contains("separate run recovery/depletion switches"));
+		assertTrue(message.contains("saved settings are preserved"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

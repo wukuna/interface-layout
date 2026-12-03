@@ -885,7 +885,7 @@ public class OrbController
 
 	public boolean isCompassHidden()
 	{
-		return config.hideCompass();
+		return (config.hideCompass() || config.hideCompassWithMinimap() && config.hideMinimap());
 	}
 
 	public boolean isXpDropHidden()

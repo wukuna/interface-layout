@@ -172,10 +172,15 @@ final class CircularOrbArtwork
 		{
 			draw.scale(8, 8);
 			draw.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			band(draw, diameter, 0, 4, new Color(18, 23, 27));
-			band(draw, diameter, .75, 2, style == OrbRim.DARK_GREY ? new Color(82, 86, 90) : new Color(139, 146, 152));
-			band(draw, diameter, 2, 3, style == OrbRim.DARK_GREY ? new Color(38, 42, 46) : new Color(55, 61, 66));
-			band(draw, diameter, 3, 4, new Color(12, 16, 19));
+			if (style == OrbRim.THIN_BLACK)
+				band(draw, diameter, 0, 1, Color.BLACK);
+			else
+			{
+				band(draw, diameter, 0, 4, new Color(18, 23, 27));
+				band(draw, diameter, .75, 2, style == OrbRim.DARK_GREY ? new Color(82, 86, 90) : new Color(139, 146, 152));
+				band(draw, diameter, 2, 3, style == OrbRim.DARK_GREY ? new Color(38, 42, 46) : new Color(55, 61, 66));
+				band(draw, diameter, 3, 4, new Color(12, 16, 19));
+			}
 		}
 		finally
 		{

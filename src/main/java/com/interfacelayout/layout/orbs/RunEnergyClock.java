@@ -97,6 +97,11 @@ final class RunEnergyClock
 		return boost == 20 ? 30 : boost;
 	}
 
+	boolean visible(boolean recovery, boolean depletion)
+	{
+		return direction > 0 ? recovery : direction < 0 && depletion;
+	}
+
 	double progress(double fraction)
 	{
 		if (direction == 0 || energy <= 0 || energy >= 10000)

@@ -9,6 +9,7 @@ import com.interfacelayout.layout.orbs.widget.elements.Orbs;
 import com.interfacelayout.layout.orbs.widget.elements.Minimap;
 import com.interfacelayout.layout.orbs.widget.elements.Compass;
 import com.interfacelayout.layout.orbs.widget.elements.Gravestone;
+import com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator;
 import com.interfacelayout.layout.orbs.widget.layout.edit.EditManager;
 import com.interfacelayout.util.LayoutGeometry;
 import com.interfacelayout.util.WidgetBoundsExpander;
@@ -31,7 +32,7 @@ public class FreePositionController
 {
 	public static final List<TargetWidget> EXTRA_TARGETS = List.of(Compass.CLASSIC_COMPASS, Compass.MODERN_COMPASS,
 			Minimap.CLASSIC_MINIMAP_MASK, Minimap.MODERN_MINIMAP_MASK, Gravestone.FIXED, Gravestone.CLASSIC,
-			Gravestone.MODERN);
+			Gravestone.MODERN, WildernessIndicator.INDICATOR);
 	@Inject
 	private Client client;
 	@Inject
@@ -66,6 +67,8 @@ public class FreePositionController
 			return "layout.compass";
 		if (target instanceof Minimap)
 			return "layout.minimap";
+		if (target instanceof WildernessIndicator)
+			return "layout.wilderness";
 		if (target instanceof Gravestone)
 			return "layout.grave";
 		OrbOrder orb = OrbOrder.forComponent(target.getComponentId());
@@ -84,6 +87,7 @@ public class FreePositionController
 		result.add(compassTarget());
 		result.add(manager.isFixedMode() ? Gravestone.FIXED
 				: manager.isClassicResizable() ? Gravestone.CLASSIC : Gravestone.MODERN);
+		result.add(WildernessIndicator.INDICATOR);
 		return result;
 	}
 
@@ -116,7 +120,7 @@ public class FreePositionController
 			return "UNAVAILABLE";
 		if (manager.isFixedMode() && (target instanceof Compass || target instanceof Minimap))
 			return "UNAVAILABLE";
-		if (!targets().contains(target) || target instanceof Compass && config.hideCompass())
+		if (!targets().contains(target) || target instanceof Compass && (config.hideCompass() || config.hideCompassWithMinimap() && config.hideMinimap()))
 			return "HIDDEN";
 		if (target instanceof Orbs)
 		{
@@ -194,6 +198,7 @@ public class FreePositionController
 		if (!config.hideGravestone())
 			result.add(manager.isFixedMode() ? Gravestone.FIXED
 					: manager.isClassicResizable() ? Gravestone.CLASSIC : Gravestone.MODERN);
+		result.add(WildernessIndicator.INDICATOR);
 		return result;
 	}
 
@@ -228,7 +233,7 @@ public class FreePositionController
 		if (config.hideMinimap() && !manager.isFixedMode())
 			for (TargetWidget component : Minimap.COMPONENTS)
 				states.hide(widgets.getTargetWidget(component), true);
-		if (config.hideCompass())
+		if ((config.hideCompass() || config.hideCompassWithMinimap() && config.hideMinimap()))
 			for (TargetWidget component : Compass.values())
 				states.hide(widgets.getTargetWidget(component), true);
 		Map<TargetWidget, Point> positions = new LinkedHashMap<>();
@@ -271,7 +276,7 @@ public class FreePositionController
 		{
 			TargetWidget target = entry.getKey();
 			Rectangle nativeBounds = entry.getValue();
-			Rectangle visible = anchorOwned(target) ? visibleBounds(target, widgets.getTargetWidget(target))
+			Rectangle visible = anchorOwned(target) || isMinimap(target) ? visibleBounds(target, widgets.getTargetWidget(target))
 					: config.hideOrbTabs() && !config.editInterface()
 							&& OrbOrder.forComponent(target.getComponentId()) != null
 									? visibleBounds(target, widgets.getTargetWidget(target))
@@ -429,6 +434,16 @@ public class FreePositionController
 			}
 			return area;
 		}
+		if (isMinimap(target))
+		{
+			Rectangle visible = WidgetGeometry.bounds(widget);
+			if (config.showMinimapFrame() && config.orbRim() != InterfaceLayoutConfig.OrbRim.NONE)
+			{
+				int width = config.orbRim() == InterfaceLayoutConfig.OrbRim.THIN_BLACK ? 1 : 4;
+				visible.grow(width, width);
+			}
+			return visible;
+		}
 		if (target == Compass.CLASSIC_COMPASS || target == Compass.MODERN_COMPASS)
 			return config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.CIRCULAR
 					? CircularOrbArtwork.around(area)
@@ -448,7 +463,10 @@ public class FreePositionController
 			{
 				CircularSpecialMeter meter = CircularSpecialMeter.capture(widget, circle, tag ? 7 : 3, sprites);
 				if (meter != null)
+				{
+					meter.offset(config);
 					visible = visible.union(meter.bounds);
+				}
 			}
 			return visible;
 		}
@@ -472,7 +490,10 @@ public class FreePositionController
 				circle = CircularOrbInput.reflected(WidgetGeometry.bounds(widget), circle);
 			CircularSpecialMeter meter = CircularSpecialMeter.capture(widget, circle, 3, sprites);
 			if (meter != null)
+			{
+				meter.offset(config);
 				visible = visible.union(meter.bounds);
+			}
 		}
 		return visible;
 	}

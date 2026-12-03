@@ -43,6 +43,30 @@ public class CircularSpecialMeterTest
 	}
 
 	@Test
+	public void offsetsFollowMirroringAndRestoreWithoutChangingTheNativeBar()
+	{
+		setup();
+		for (boolean circles : new boolean[] { false, true })
+			for (boolean mirror : new boolean[] { false, true })
+			{
+				when(f.overlay.config.hideOrbTabs()).thenReturn(circles);
+				when(f.overlay.config.mirrorSpecial()).thenReturn(mirror);
+				when(f.overlay.config.specialBarOffsetX()).thenReturn(0);
+				when(f.overlay.config.specialBarOffsetY()).thenReturn(0);
+				f.refresh();
+				Rectangle base = colored(f.render());
+				assertFalse(base.isEmpty());
+				when(f.overlay.config.specialBarOffsetX()).thenReturn(-12);
+				when(f.overlay.config.specialBarOffsetY()).thenReturn(-40);
+				f.refresh();
+				base.translate(-12, -40);
+				assertEquals(base, colored(f.render()));
+				f.overlay.releaseForLayout();
+				assertFalse(meter.isHidden());
+			}
+	}
+
+	@Test
 	public void meterMovesBelowOrbAndTracksNativeFillWithoutChangingItsInput()
 	{
 		setup();

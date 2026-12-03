@@ -107,10 +107,12 @@ final class CircularMinimapFrame
 			Graphics2D draw = (Graphics2D) graphics.create();
 			try
 			{
-				Rectangle frame = MinimapViewport.frameBounds(bounds);
-				for (int inset = 0; inset < 4; inset++)
+				int width = rim == OrbRim.THIN_BLACK ? 1 : 4;
+				Rectangle frame = new Rectangle(bounds);
+				frame.grow(width, width);
+				for (int inset = 0; inset < width; inset++)
 				{
-					draw.setColor(inset == 1 ? rim == OrbRim.DARK_GREY ? new java.awt.Color(82, 86, 90)
+					draw.setColor(rim == OrbRim.THIN_BLACK ? java.awt.Color.BLACK : inset == 1 ? rim == OrbRim.DARK_GREY ? new java.awt.Color(82, 86, 90)
 							: new java.awt.Color(139, 146, 152) : new java.awt.Color(18, 23, 27));
 					draw.drawRect(frame.x + inset, frame.y + inset, frame.width - 1 - inset * 2,
 							frame.height - 1 - inset * 2);
@@ -122,6 +124,11 @@ final class CircularMinimapFrame
 			}
 		}
 		else
-			artwork.paint(graphics, CircularOrbArtwork.around(bounds), rim);
+		{
+			Rectangle frame = CircularOrbArtwork.around(bounds);
+			if (rim == OrbRim.THIN_BLACK)
+				frame.grow(-3, -3);
+			artwork.paint(graphics, frame, rim);
+		}
 	}
 }

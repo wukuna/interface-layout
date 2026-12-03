@@ -87,6 +87,12 @@ public final class CircularSpecialMeter
 		return true;
 	}
 
+	void offset(com.interfacelayout.InterfaceLayoutConfig config)
+	{
+		bounds.translate(Math.max(-200, Math.min(200, config.specialBarOffsetX())),
+				Math.max(-200, Math.min(200, config.specialBarOffsetY())));
+	}
+
 	void paint(Graphics2D graphics)
 	{
 		Graphics2D draw = (Graphics2D) graphics.create();

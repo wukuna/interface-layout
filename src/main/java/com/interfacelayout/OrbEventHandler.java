@@ -638,6 +638,7 @@ public class OrbEventHandler implements KeyListener
 				later(() -> manager.hideMinimapOnTabClose(config.hideMinimapWithSidePanel()));
 				break;
 
+			case "hideCompassWithMinimap":
 			case ConfigKeys.ORB_LAYOUT:
 			case ConfigKeys.MINIMAP:
 			case ConfigKeys.VERTICAL_Y_ADJUSTMENT:
@@ -749,6 +750,8 @@ public class OrbEventHandler implements KeyListener
 			return;
 		}
 
+		if (manager.isFixedMode() && config.toggleOption() == HotkeyOptions.COMPASS)
+			return;
 		if (config.toggleOption() == HotkeyOptions.MINIMAP_BUTTON
 				|| manager.isFixedMode() && config.toggleOption() != HotkeyOptions.EDIT_MODE)
 		{
@@ -758,6 +761,10 @@ public class OrbEventHandler implements KeyListener
 
 		switch (config.toggleOption())
 		{
+			case COMPASS:
+				later(() -> manager.saveConfig(ConfigKeys.COMPASS, !config.hideCompass()));
+				break;
+
 			case MINIMAP:
 				later(manager::onMinimapToggle);
 				break;

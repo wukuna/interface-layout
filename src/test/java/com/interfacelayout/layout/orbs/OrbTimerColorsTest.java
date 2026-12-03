@@ -31,6 +31,12 @@ public class OrbTimerColorsTest
 		when(config.specialTimerColor()).thenReturn(Color.MAGENTA);
 		var colorMethod = OrbTimers.class.getDeclaredMethod("color", int.class, InterfaceLayoutConfig.class);
 		colorMethod.setAccessible(true);
+		OrbTimers timers = new OrbTimers();
+		net.runelite.api.Client client = mock(net.runelite.api.Client.class);
+		when(client.getEnergy()).thenReturn(5020);
+		timers.tick(client, null, 0);
+		when(client.getEnergy()).thenReturn(5035);
+		timers.tick(client, null, 600_000_000L);
 		for (NativeTimerStyle style : NativeTimerStyle.values())
 		{
 			OrbTimerStyle selected = OrbTimerStyle.valueOf(style.name());
@@ -42,7 +48,7 @@ public class OrbTimerColorsTest
 					InterfaceID.Orbs.ORB_RUNENERGY, InterfaceID.Orbs.ORB_SPECENERGY })
 				for (boolean circle : new boolean[] { false, true })
 				{
-					Color color = (Color) colorMethod.invoke(null, component, config);
+					Color color = (Color) colorMethod.invoke(timers, component, config);
 					assertEquals(Color.MAGENTA, color);
 					BufferedImage image = new BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB);
 					Graphics2D g = image.createGraphics();

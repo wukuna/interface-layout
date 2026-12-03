@@ -19,17 +19,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-11-13-sidebar-and-beta-timers";
+	static final String RELEASE = "2026-12-03-orb-compatibility";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Open Menu Tabs, Orbs, Anchors and General in the sidebar; choose each orb below the Orbs tab.",
-			"New built-in anchors: create Free, Row, Column or Wrap layouts, or import your Custom UI Anchors setup.",
-			"Enable Edit anchors and use your RuneLite drag hotkey to attach compatible controls, overlays and infobox groups; drag outside to detach.",
-			"Move, resize, lock and reorder anchors and members, with Undo and optional shared templates.",
-			"Choose Normal, Free placement or Compact orbs, with four Beta timer styles and separate prayer amount and drain displays.",
-			"Add run-energy and prayer-regeneration meters, with optional numeric infoboxes under each orb's settings.",
-			"Prayer reminders and saved layouts are preserved; Beta minimap controls add shape, size and frame visibility.",
-			"Equipment previews group attack speed and bonuses; use RuneLite or custom overlay colors." };
+			"Fixed orb hover highlights, external timer alignment and Cinematic UI recovery.",
+			"Orbs adds separate run recovery/depletion switches, compass visibility controls and extra special-bar offsets.",
+			"Choose a Thin black rim or anchor the native Wilderness / PvP indicator.",
+			"Sidebar scrolling, minimap edge placement and your saved settings are preserved." };
 
 	@Inject
 	private Client client;

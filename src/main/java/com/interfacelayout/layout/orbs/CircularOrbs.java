@@ -46,6 +46,19 @@ public final class CircularOrbs extends Overlay
 	@Inject
 	ClientThread thread;
 	@Inject
+	net.runelite.client.eventbus.EventBus events;
+	final NativeFrameReset frameReset = new NativeFrameReset();
+
+	final class NativeFrameReset
+	{
+		@Subscribe(priority = 10)
+		public void onBeforeRender(BeforeRender event)
+		{
+			if (running)
+				restore();
+		}
+	}
+	@Inject
 	net.runelite.client.ui.DrawManager drawManager;
 	@Inject
 	InterfaceLayoutConfig config;
@@ -97,7 +110,7 @@ public final class CircularOrbs extends Overlay
 		@Override
 		public Dimension render(Graphics2D g)
 		{
-			if (running && (config.hideOrbTabs() || freeMinimap()))
+			if (running && (config.hideOrbTabs() || freeMinimap() || viewport != null && viewport.isApplied()))
 			{
 				Graphics2D map = (Graphics2D) g.create();
 				try
@@ -131,12 +144,16 @@ public final class CircularOrbs extends Overlay
 	{
 		running = true;
 		generation++;
+		if (events != null)
+			events.register(frameReset);
 		if (drawManager != null)
 			drawManager.registerEveryFrameListener(afterFrame);
 	}
 
 	public void stop()
 	{
+		if (events != null)
+			events.unregister(frameReset);
 		if (infoBoxes != null)
 			infoBoxes.clear();
 		if (drawManager != null)
@@ -361,7 +378,7 @@ public final class CircularOrbs extends Overlay
 				}
 			}
 		if (nativeTimerCompatibility != null)
-			nativeTimerCompatibility.refresh(visible && !config.editInterface());
+			nativeTimerCompatibility.refresh(visible && !config.editInterface() && !manager.isMinimapMinimized());
 		boolean enabled = visible && config.hideOrbTabs() && !config.editInterface();
 		boolean customViewport = viewport != null && viewport.isApplied();
 		Widget nativeMap = visible && (freeMinimap() || customViewport || !config.showMinimapFrame())
@@ -513,6 +530,7 @@ public final class CircularOrbs extends Overlay
 		CircularSpecialMeter meter = CircularSpecialMeter.capture(parent, host, gap, sprites);
 		if (meter == null)
 			return;
+		meter.offset(config);
 		coveredWidgets.add(meter.source);
 		meter.source.setHidden(true);
 		if (windows.stream().noneMatch(window -> window.intersects(host) || window.intersects(meter.bounds)))
@@ -555,7 +573,21 @@ public final class CircularOrbs extends Overlay
 							Collections.newSetFromMap(new IdentityHashMap<>()));
 			}
 		for (NativeView view : nativeViews)
-			input.nativeInput(view.parent, view.button, view.image.bounds, winner == view.parent.getId());
+		{
+			boolean hovered = !client.isMenuOpen() && winner == view.parent.getId();
+			Widget backing = client.getWidget(view.type.target.getBackingId());
+			if (backing != null && (backing.getSpriteId() == OrbConstants.Sprite.FRAME
+					|| backing.getSpriteId() == OrbConstants.Sprite.FRAME_HOVERED))
+			{
+				int sprite = hovered ? OrbConstants.Sprite.FRAME_HOVERED : OrbConstants.Sprite.FRAME;
+				if (backing.getSpriteId() != sprite)
+				{
+					backing.setSpriteId(sprite);
+					view.image.replaceFrame(sprites.getPadded(backing));
+				}
+			}
+			input.nativeInput(view.parent, view.button, view.image.bounds, hovered);
+		}
 		if (winner < 0 && (shield == null || !shield.hovered()) && !compass.hovered(mouse) || client.isMenuOpen())
 			return;
 		for (int id : new int[] { OrbConstants.Widgets.Fixed.MINIMAP_MASK, OrbConstants.Widgets.Classic.MINIMAP_MASK,

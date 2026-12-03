@@ -76,7 +76,7 @@ public final class HideOrbRegistry
 		register(ConfigKeys.MINIMAP_TOGGLE_BUTTON, config::hideMinimapToggle, "Button", Button.MINIMAP_BUTTON_CLASSIC,
 				Button.MINIMAP_BUTTON_MODERN, Button.MINIMAP_BUTTON_FIXED);
 
-		register(ConfigKeys.COMPASS, config::hideCompass, "Compass", Minimap.MODERN_MAP_MINIMAP,
+		register(ConfigKeys.COMPASS, () -> config.hideCompass() || config.hideCompassWithMinimap() && config.hideMinimap(), "Compass", Minimap.MODERN_MAP_MINIMAP,
 				Minimap.CLASSIC_MAP_MINIMAP);
 	}
 

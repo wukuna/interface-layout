@@ -12,11 +12,13 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 - **Build menu layouts:** keep native rows, start with vertical bars, or create custom groups and detached buttons.
 - **Scale overlay buttons:** adjust all menu buttons together from **25–200%**.
 - **Keep your artwork:** **Resource pack** is the default icon source, including custom spellbooks. **Faithful contours** is an optional style and a fallback for missing pack replacements.
-- **Position map controls:** move and anchor the native minimap, free orbs and compass in resizable modes.
-- **Use circular rims:** Silver or Dark grey frames, or no custom rim, with optional number-only, icon-only or combined circular-orb contents.
+- **Position map controls:** move and anchor the native minimap, free orbs, compass and native Wilderness / PvP indicator in resizable modes.
+- **Use circular rims:** Silver, Dark grey or Thin black frames, or no custom rim, with optional number-only, icon-only or combined circular-orb contents.
 - **Track orb timers:** Optional Beta meters for HP, run energy, special energy, prayer drain and prayer-potion regeneration. Choose separate numeric infoboxes for the next restoration, full recovery or depletion. The outer prayer potion-dose reminder stays separate.
 - **Save each display mode:** Fixed, Resizable Classic and Resizable Modern keep separate menu layouts.
 - **Control visibility:** hide individual tabs, map controls and decorative borders, with shortcuts and resets.
+
+**Orbs** also provides separate run-energy recovery/depletion switches, **Hide compass with minimap**, and horizontal/vertical offsets for the extra special-attack bar. The regular plugin settings offer a **Compass** keyboard-shortcut action in resizable modes. Prayer Flick and Regeneration Meter Enhanced follow repositioned orbs; disable our matching HP/special timer to use the external timer instead. Existing settings are retained.
 
 ## Getting started
 

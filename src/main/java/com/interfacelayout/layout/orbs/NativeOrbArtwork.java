@@ -26,6 +26,7 @@ final class NativeOrbArtwork
 	private final boolean mirrored;
 	private final Rectangle inset;
 	private final List<Part> parts = new ArrayList<>();
+	private Part frame;
 
 	private NativeOrbArtwork(Widget widget, BufferedImage backing, boolean mirrored, Rectangle inset)
 	{
@@ -64,14 +65,23 @@ final class NativeOrbArtwork
 			String text = widget.getType() == WidgetType.TEXT ? Text.removeTags(widget.getText()) : null;
 			if (image != null || text != null || widget.getType() == WidgetType.RECTANGLE)
 			{
-				parts.add(new Part(area, visible, image, text, widget.getTextColor(), widget.getOpacity(),
+				Part part = new Part(area, visible, image, text, widget.getTextColor(), widget.getOpacity(),
 						widget == frame && mirrored, widget.getXTextAlignment(), widget.getYTextAlignment(),
-						widget.getTextShadowed(), widget.isFilled()));
+						widget.getTextShadowed(), widget.isFilled());
+				parts.add(part);
+				if (widget == frame)
+					this.frame = part;
 				hide.accept(widget);
 			}
 		}
 		for (Widget child : CircularOrbLayers.children(widget))
 			capture(child, frame, button, visible, sprites, hide, visited);
+	}
+
+	void replaceFrame(BufferedImage image)
+	{
+		if (frame != null && image != null)
+			frame.image = image;
 	}
 
 	boolean contains(int x, int y)
@@ -135,7 +145,7 @@ final class NativeOrbArtwork
 	private static final class Part
 	{
 		final Rectangle bounds, clip;
-		final BufferedImage image;
+		BufferedImage image;
 		final String text;
 		final int color, opacity, xAlign, yAlign;
 		final boolean flip, shadow, filled;
