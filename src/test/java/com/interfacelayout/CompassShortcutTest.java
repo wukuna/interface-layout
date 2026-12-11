@@ -15,6 +15,25 @@ import static org.mockito.Mockito.*;
 public class CompassShortcutTest
 {
 	@Test
+	public void separateFrameSettingPreservesExistingChoicesAcrossProfiles()
+	{
+		for (boolean showMap : new boolean[] { true, false })
+		{
+			net.runelite.client.config.ConfigManager manager = mock(net.runelite.client.config.ConfigManager.class);
+			when(manager.getConfiguration("interfacelayout", "showMinimapFrame")).thenReturn(Boolean.toString(showMap));
+			InterfaceLayoutConfig config = RealConfigProxy.create(InterfaceLayoutConfig.class, manager);
+			assertEquals(showMap, config.showMinimapFrame());
+			assertTrue(config.showCompassFrame());
+			when(manager.getConfiguration("interfacelayout", "showCompassFrame")).thenReturn("false");
+			config = RealConfigProxy.create(InterfaceLayoutConfig.class, manager);
+			assertFalse(config.showCompassFrame());
+			assertEquals(showMap, config.showMinimapFrame());
+			verify(manager, never()).setConfiguration(anyString(), anyString(), any(Object.class));
+			verify(manager, never()).unsetConfiguration(anyString(), anyString());
+		}
+	}
+
+	@Test
 	public void compassShortcutOnlyChangesCompassVisibilityOnTheClientThread() throws Exception
 	{
 		OrbEventHandler handler = new OrbEventHandler();

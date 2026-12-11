@@ -16,7 +16,7 @@ final class CircularCompassFrame
 	private Widget compass, replacedFrame;
 	private Rectangle circle;
 	private int originalOpacity, compassOpacity;
-	private boolean customFrame;
+	private boolean customFrame, showFrame = true;
 	private final CompassLayer layer = new CompassLayer();
 	private final java.util.Set<Widget> covered = java.util.Collections
 			.newSetFromMap(new java.util.IdentityHashMap<>());
@@ -48,7 +48,13 @@ final class CircularCompassFrame
 
 	void refresh(Client client, OrbController manager, boolean customFrame, Widget minimap)
 	{
+		refresh(client, manager, customFrame, minimap, true);
+	}
+
+	void refresh(Client client, OrbController manager, boolean customFrame, Widget minimap, boolean showFrame)
+	{
 		this.customFrame = customFrame;
+		this.showFrame = showFrame;
 		if (manager.isCompassHidden() || manager.isMinimapMinimized())
 			return;
 		int id = manager.isFixedMode() ? InterfaceID.Toplevel.MAPCONTAINER_GRAPHIC5
@@ -79,7 +85,7 @@ final class CircularCompassFrame
 			return;
 		}
 		layer.refresh(client, widget, minimap);
-		if (!customFrame)
+		if (!customFrame && showFrame)
 			return;
 		Widget frame = manager.compassFrame;
 		if (frame != null && !frame.isHidden() && frame.getOpacity() < 255)
@@ -138,7 +144,7 @@ final class CircularCompassFrame
 
 	void paint(Graphics2D g, CircularOrbArtwork artwork, OrbRim style)
 	{
-		if (!customFrame || compass == null || circle == null || compass.isHidden())
+		if (!customFrame || !showFrame || compass == null || circle == null || compass.isHidden())
 			return;
 		Graphics2D draw = (Graphics2D) g.create();
 		try

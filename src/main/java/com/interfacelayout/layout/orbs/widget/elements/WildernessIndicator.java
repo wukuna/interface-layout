@@ -10,6 +10,9 @@ public enum WildernessIndicator implements TargetWidget
 {
 	INDICATOR(InterfaceID.PvpIcons.ICON_CONTAINER);
 
+	public static final java.util.List<Integer> LABELS = java.util.List.of( InterfaceID.PvpIcons.COMLEVELRANGE, InterfaceID.PvpIcons.WILDERNESSLEVEL,
+			InterfaceID.PvpIcons.SKULLDURATION, InterfaceID.PvpIcons.QUITTERWARNING, InterfaceID.PvpIcons.ATTACKSTYLE);
+
 	private final int component;
 
 	WildernessIndicator(int component)

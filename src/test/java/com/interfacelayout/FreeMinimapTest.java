@@ -278,6 +278,79 @@ public class FreeMinimapTest
 		verify(indicator, never()).setForcedPosition(anyInt(), anyInt());
 	}
 
+
+	@Test
+	public void togglingCleanFramesKeepsMapPixelsFixedAtEveryScreenEdgeAndInAnchors()
+	{
+		for (boolean classic : new boolean[] { false, true })
+			for (InterfaceLayoutConfig.OrbRim rim : InterfaceLayoutConfig.OrbRim.values())
+				for (Point position : new Point[] { new Point(0, 0), new Point(848, 0),
+						new Point(0, 548), new Point(848, 548), new Point(200, 200) })
+					for (boolean anchored : new boolean[] { false, true })
+					{
+						Fixture f = new Fixture(classic);
+						when(f.config.minimapFrame()).thenReturn(InterfaceLayoutConfig.MinimapFrame.CIRCULAR);
+						when(f.config.orbRim()).thenReturn(rim);
+						if (anchored)
+							f.free.anchorMove(f.mapTarget, position);
+						else
+							f.free.save(f.mapTarget, position);
+						Map<String, Object> saved = new HashMap<>(f.saved);
+						f.free.apply();
+						Point original = WidgetGeometry.location(f.map);
+						for (boolean shown : new boolean[] { false, true, false, true })
+						{
+							f.restore();
+							when(f.config.showMinimapFrame()).thenReturn(shown);
+							f.free.apply();
+							assertEquals(original, WidgetGeometry.location(f.map));
+							assertEquals(saved, f.saved);
+						}
+					}
+	}
+
+	@Test
+	public void wildernessLabelsMoveWithTheIconAndRestoreAfterNativeRebuilds()
+	{
+		Fixture f = new Fixture(false);
+		TargetWidget target = com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator.INDICATOR;
+		Widget icon = widget(650, 250, 40, 40);
+		Widget level = widget(640, 290, 60, 20);
+		Widget hiddenRange = widget(640, 315, 60, 20);
+		for (Widget part : new Widget[] { icon, level, hiddenRange })
+			when(part.getParent()).thenReturn(f.root);
+		when(f.widgets.getTargetWidget(target)).thenReturn(icon);
+		when(f.client.getWidget(net.runelite.api.gameval.InterfaceID.PvpIcons.WILDERNESSLEVEL)).thenReturn(level);
+		when(f.client.getWidget(net.runelite.api.gameval.InterfaceID.PvpIcons.COMLEVELRANGE)).thenReturn(hiddenRange);
+		hiddenRange.setHidden(true);
+		f.free.anchorMove(target, new Point(100, 200));
+		for (int rebuild = 0; rebuild < 3; rebuild++)
+		{
+			f.free.apply();
+			assertEquals(new Point(110, 200), WidgetGeometry.location(icon));
+			assertEquals(new Point(100, 240), WidgetGeometry.location(level));
+			assertEquals(new Rectangle(100, 200, 60, 60), f.free.anchorBounds(target));
+			assertTrue(hiddenRange.isHidden());
+			assertEquals(new Point(640, 315), WidgetGeometry.location(hiddenRange));
+			f.restore();
+			assertEquals(new Point(650, 250), WidgetGeometry.location(icon));
+			assertEquals(new Point(640, 290), WidgetGeometry.location(level));
+		}
+		f.free.anchorRelease(target, true);
+		f.free.apply();
+		assertEquals(new Point(-10, 40), new Point(
+				WidgetGeometry.location(level).x - WidgetGeometry.location(icon).x,
+				WidgetGeometry.location(level).y - WidgetGeometry.location(icon).y));
+		f.restore();
+		icon.setHidden(true);
+		level.setHidden(true);
+		clearInvocations(icon, level);
+		f.free.apply();
+		verify(icon, never()).setHidden(false);
+		verify(level, never()).setHidden(false);
+		verify(level, never()).setForcedPosition(anyInt(), anyInt());
+	}
+
 	private static final class Fixture
 	{
 		final Client client = mock(Client.class);

@@ -276,7 +276,7 @@ public class FreePositionController
 		{
 			TargetWidget target = entry.getKey();
 			Rectangle nativeBounds = entry.getValue();
-			Rectangle visible = anchorOwned(target) || isMinimap(target) ? visibleBounds(target, widgets.getTargetWidget(target))
+			Rectangle visible = anchorOwned(target) || isMinimap(target) || target instanceof WildernessIndicator ? visibleBounds(target, widgets.getTargetWidget(target))
 					: config.hideOrbTabs() && !config.editInterface()
 							&& OrbOrder.forComponent(target.getComponentId()) != null
 									? visibleBounds(target, widgets.getTargetWidget(target))
@@ -358,6 +358,16 @@ public class FreePositionController
 				point.translate(location.x - original.x, location.y - original.y);
 				surround.put(decoration, point);
 			}
+		if (target instanceof WildernessIndicator)
+			for (int id : WildernessIndicator.LABELS)
+			{
+				Widget label = client.getWidget(id);
+				if (label == null || label.isHidden())
+					continue;
+				Point point = WidgetGeometry.location(label);
+				point.translate(location.x - original.x, location.y - original.y);
+				surround.put(label, point);
+			}
 		moveWidget(widget, location);
 		surround.forEach(this::positionWidget);
 		if (related != null)
@@ -418,6 +428,13 @@ public class FreePositionController
 	private Rectangle visibleBounds(TargetWidget target, Widget widget)
 	{
 		Rectangle area = bounds(target, widget);
+		if (target instanceof WildernessIndicator)
+			for (int id : WildernessIndicator.LABELS)
+			{
+				Widget label = client.getWidget(id);
+				if (label != null && !label.isHidden())
+					area = area.union(WidgetGeometry.bounds(label));
+			}
 		if (isMinimap(target) && config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.NATIVE && config.showMinimapFrame()
 				&& config.minimapShape() == InterfaceLayoutConfig.MinimapShape.ROUND && config.minimapSize() == 100 && sprites != null)
 		{
@@ -436,13 +453,7 @@ public class FreePositionController
 		}
 		if (isMinimap(target))
 		{
-			Rectangle visible = WidgetGeometry.bounds(widget);
-			if (config.showMinimapFrame() && config.orbRim() != InterfaceLayoutConfig.OrbRim.NONE)
-			{
-				int width = config.orbRim() == InterfaceLayoutConfig.OrbRim.THIN_BLACK ? 1 : 4;
-				visible.grow(width, width);
-			}
-			return visible;
+			return WidgetGeometry.bounds(widget);
 		}
 		if (target == Compass.CLASSIC_COMPASS || target == Compass.MODERN_COMPASS)
 			return config.minimapFrame() == InterfaceLayoutConfig.MinimapFrame.CIRCULAR

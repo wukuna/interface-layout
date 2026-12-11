@@ -393,11 +393,11 @@ public final class CircularOrbs extends Overlay
 			minimap.refresh(client, manager, customMap, config.showMinimapFrame(),
 					customViewport && config.minimapShape() == InterfaceLayoutConfig.MinimapShape.SQUARE);
 		if (freeMap)
-			compass.refresh(client, manager, customMap, nativeMap);
+			compass.refresh(client, manager, customMap, nativeMap, config.showCompassFrame());
 		else
 			compass.clear(client);
 		if (visible && !freeMap)
-			compass.refresh(client, manager, enabled && config.hideMinimap());
+			compass.refresh(client, manager, enabled && config.hideMinimap(), null, config.showCompassFrame());
 		Widget spec = client.getWidget(InterfaceID.Orbs.ORB_SPECENERGY),
 				specBacking = client.getWidget(InterfaceID.Orbs.SPECENERGY_BACKING);
 		if (visible && config.hideExtraSpecialAttackBar() && spec != null)

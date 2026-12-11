@@ -524,6 +524,12 @@ public interface InterfaceLayoutConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(keyName = "showCompassFrame", name = "Show compass frame", description = "Show the separate compass frame. The compass socket in Native minimap artwork remains part of that artwork; choose Clean rims to remove it.", section = hideAndSwapUpdate, hidden = true)
+	default boolean showCompassFrame()
+	{
+		return true;
+	}
+
 	String layout = "layout";
 
 	@Range(min = 0, max = 200)

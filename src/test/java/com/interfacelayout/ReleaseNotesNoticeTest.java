@@ -58,7 +58,7 @@ public class ReleaseNotesNoticeTest
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
 		assertEquals(4, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("separate run recovery/depletion switches"));
+		assertTrue(message.contains("separate Show minimap frame"));
 		assertTrue(message.contains("saved settings are preserved"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));

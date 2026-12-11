@@ -166,7 +166,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.choice(map, "minimapShape", "Shape (Beta)", MinimapShape.values(), config::minimapShape);
 		controls.number(map, "minimapSize", "Size (%)", config::minimapSize, 75, 150);
 		controls.tooltip("minimapSize", "Changes the visible area at the same zoom. Resizable modes only. Square and custom sizes use a simple rim.");
-		controls.toggle(map, "showMinimapFrame", "Show frame", config::showMinimapFrame, false);
+		controls.toggle(map, "showMinimapFrame", "Show minimap frame", config::showMinimapFrame, false);
+		controls.toggle(map, "showCompassFrame", "Show compass frame", config::showCompassFrame, false);
+		controls.tooltip("showCompassFrame", "Controls the separate compass frame. Choose Clean rims to remove the compass socket built into Native minimap artwork.");
 		JPanel freeMap = controls.when(map, () -> settings.mode() == LayoutSettings.Mode.FREE);
 		controls.choice(freeMap, "minimapFrame", "Frame", MinimapFrame.values(), config::minimapFrame);
 		JPanel rims = controls.when(map, () -> config.minimapFrame() == MinimapFrame.CIRCULAR

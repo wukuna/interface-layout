@@ -109,7 +109,6 @@ final class CircularMinimapFrame
 			{
 				int width = rim == OrbRim.THIN_BLACK ? 1 : 4;
 				Rectangle frame = new Rectangle(bounds);
-				frame.grow(width, width);
 				for (int inset = 0; inset < width; inset++)
 				{
 					draw.setColor(rim == OrbRim.THIN_BLACK ? java.awt.Color.BLACK : inset == 1 ? rim == OrbRim.DARK_GREY ? new java.awt.Color(82, 86, 90)
@@ -125,10 +124,7 @@ final class CircularMinimapFrame
 		}
 		else
 		{
-			Rectangle frame = CircularOrbArtwork.around(bounds);
-			if (rim == OrbRim.THIN_BLACK)
-				frame.grow(-3, -3);
-			artwork.paint(graphics, frame, rim);
+			artwork.paint(graphics, bounds, rim);
 		}
 	}
 }

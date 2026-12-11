@@ -19,13 +19,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-12-03-orb-compatibility";
+	static final String RELEASE = "2026-12-11-map-frames";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Fixed orb hover highlights, external timer alignment and Cinematic UI recovery.",
-			"Orbs adds separate run recovery/depletion switches, compass visibility controls and extra special-bar offsets.",
-			"Choose a Thin black rim or anchor the native Wilderness / PvP indicator.",
-			"Sidebar scrolling, minimap edge placement and your saved settings are preserved." };
+			"Wilderness level text now moves with its icon.",
+			"Clean minimap frames no longer shift the map when toggled.",
+			"Orbs adds separate Show minimap frame and Show compass frame controls.",
+			"Your saved settings are preserved." };
 
 	@Inject
 	private Client client;

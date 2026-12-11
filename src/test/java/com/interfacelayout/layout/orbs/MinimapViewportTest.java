@@ -116,7 +116,7 @@ public class MinimapViewportTest
 	}
 
 	@Test
-	public void frameToggleAndRectangleDoNotPaintAcrossMapContentAndRespectBankOcclusion()
+	public void frameToggleKeepsTheRimInsideTheViewportAndRespectsBankOcclusion()
 	{
 		MinimapViewport viewport = viewport(false);
 		Widget map = viewport.client.getWidget(OrbConstants.Widgets.Modern.MINIMAP_MASK);
@@ -126,9 +126,11 @@ public class MinimapViewportTest
 		frame.refresh(viewport.client, viewport.manager, true, true, true);
 		assertTrue(nativeFrame.isHidden());
 		BufferedImage image = render(frame);
-		assertNotEquals(0, image.getRGB(46, 46));
-		assertNotEquals(0, image.getRGB(257, 197));
-		assertEquals(0, image.getRGB(50, 50));
+		assertEquals(0, image.getRGB(46, 46));
+		assertEquals(0, image.getRGB(257, 197));
+		assertNotEquals(0, image.getRGB(50, 50));
+		assertNotEquals(0, image.getRGB(253, 193));
+		assertEquals(0, image.getRGB(54, 54));
 		assertEquals(0, image.getRGB(150, 120));
 		frame.restore(viewport.client);
 		frame.refresh(viewport.client, viewport.manager, false, false, false);
