@@ -121,6 +121,8 @@ public class MenuStoneController
 	@Inject
 	private MenuOverlayState overlayState;
 	@Inject
+	private MenuTabHighlights highlights;
+	@Inject
 	private com.interfacelayout.util.LayoutPositionStore savedPositions;
 	private boolean temporarilyShown;
 	private int dragSourceGroup = -1, dragStone = -1;
@@ -144,6 +146,7 @@ public class MenuStoneController
 
 	public void resetSession()
 	{
+		highlights.clear();
 		resolvedPositions.clear();
 		dragStone = -1;
 		temporarilyShown = false;
@@ -225,6 +228,7 @@ public class MenuStoneController
 
 	public void restoreBackgrounds()
 	{
+		highlights.restore();
 		buttons.clear();
 		backgrounds.restore();
 	}
@@ -505,6 +509,7 @@ public class MenuStoneController
 		}
 		groupBounds = Map.copyOf(nextGroups);
 		stoneBounds = Map.copyOf(nextStones);
+		highlights.apply(stoneBounds, buttons.active());
 		gapBounds = List.copyOf(nextGaps);
 		stack = nextGroups.getOrDefault(0, new Rectangle());
 	}

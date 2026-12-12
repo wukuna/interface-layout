@@ -177,7 +177,7 @@ public class GameframeCoordinator
 
 	private boolean layoutScript(int id)
 	{
-		return id == Script.TOPLEVEL_REDRAW || id == Script.TOPLEVEL_SUBCHANGE || id == Script.PROC_TOPLEVEL_SUBCHANGE
+		return com.interfacelayout.layout.menu.MenuTabHighlights.layoutScript(id) || id == Script.TOPLEVEL_REDRAW || id == Script.TOPLEVEL_SUBCHANGE || id == Script.PROC_TOPLEVEL_SUBCHANGE
 				|| id == Script.TOPLEVEL_SIDE_CUSTOMIZE || id == Script.TOPLEVEL_RESIZE_CUSTOMIZE
 				|| id == Script.ORBS_UPDATE_STORE || id == Script.ORBS_UPDATE_ACTIVITY || id == Script.WORLD_MAP_UPDATE
 				|| id == Script.WIKI_ICON_INIT || id == Script.WIKI_ICON_UPDATE || id == Script.TOPLEVEL_SIDEBUTTON_OP;

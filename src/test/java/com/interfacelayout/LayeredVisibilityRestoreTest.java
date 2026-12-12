@@ -53,6 +53,18 @@ public class LayeredVisibilityRestoreTest
 		assertTrue(f.logout.isSelfHidden());
 	}
 
+	@Test
+	public void tabHighlightScriptsSeeNativeVisibilityBeforeOverlayButtonsAreHidden() throws Exception
+	{
+		for (int script : new int[] { 8475, 8479 })
+		{
+			Fixture f = new Fixture(false);
+			f.layoutStates.visibility(f.logout, true);
+			f.coordinator.onScriptPreFired(new ScriptPreFired(script));
+			assertFalse(f.logout.isSelfHidden());
+		}
+	}
+
 	private static final class Fixture
 	{
 		final Widget logout = mock(Widget.class);

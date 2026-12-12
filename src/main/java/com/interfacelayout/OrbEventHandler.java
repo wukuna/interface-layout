@@ -92,6 +92,8 @@ public class OrbEventHandler implements KeyListener
 	private com.interfacelayout.layout.menu.MenuStoneClickPriority stoneClickPriority;
 	@Inject
 	private com.interfacelayout.layout.menu.MenuButtonOverlay menuButtons;
+	@Inject
+	private com.interfacelayout.layout.menu.MenuTabHighlights tabHighlights;
 
 	@Inject
 	private Client client;
@@ -166,6 +168,7 @@ public class OrbEventHandler implements KeyListener
 		overlayManager.add(minimapOverlay);
 		overlayManager.add(menuButtons);
 		eventBus.register(menuButtons);
+		eventBus.register(tabHighlights);
 		overlayManager.add(interfaceEditor);
 		eventBus.register(gameframe);
 		stoneClickPriority.clear();
@@ -216,6 +219,7 @@ public class OrbEventHandler implements KeyListener
 		overlayManager.remove(minimapOverlay);
 		overlayManager.remove(menuButtons);
 		eventBus.unregister(menuButtons);
+		eventBus.unregister(tabHighlights);
 		overlayManager.remove(interfaceEditor);
 		eventBus.unregister(gameframe);
 		eventBus.unregister(stoneClickPriority);

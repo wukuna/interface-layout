@@ -615,6 +615,58 @@ public class MenuButtonOverlayTest
 		return pixels;
 	}
 
+	@Test
+	public void levelUpHighlightFollowsOverlayLayoutAndBankOcclusionInAllGameframes()
+	{
+		for (int mode = 0; mode < 3; mode++)
+		{
+			Fixture f = new Fixture(mode);
+			int containerId = mode == 0 ? InterfaceID.Toplevel.UI_HIGHLIGHTS
+					: mode == 1 ? InterfaceID.ToplevelOsrsStretch.UI_HIGHLIGHTS : InterfaceID.ToplevelPreEoc.UI_HIGHLIGHTS;
+			Widget container = f.widget(containerId, 0, 0, 1000, 700);
+			Widget halo = f.widget(containerId, 34, 1, 31, 34);
+			when(f.client.getWidget(containerId)).thenReturn(container);
+			when(container.getChild(2)).thenReturn(halo);
+			when(halo.getIndex()).thenReturn(2);
+			when(halo.getParent()).thenReturn(container);
+			when(halo.setWidthMode(anyInt())).thenReturn(halo);
+			when(halo.setHeightMode(anyInt())).thenReturn(halo);
+			doAnswer(i -> { when(halo.getWidth()).thenReturn(i.getArgument(0)); return halo; }).when(halo).setOriginalWidth(anyInt());
+			doAnswer(i -> { when(halo.getHeight()).thenReturn(i.getArgument(0)); return halo; }).when(halo).setOriginalHeight(anyInt());
+			when(f.icons[1].getIndex()).thenReturn(-1);
+			when(f.client.getScriptActiveWidget()).thenReturn(halo);
+			when(f.client.getScriptDotWidget()).thenReturn(f.icons[1]);
+			f.highlights.onScriptPostFired(new net.runelite.api.events.ScriptPostFired(8475));
+			f.apply();
+			Rectangle button = f.controller.stones().get(1);
+			assertTrue(com.interfacelayout.util.WidgetGeometry.bounds(halo).contains(button));
+			assertFalse(halo.isSelfHidden());
+			verify(halo, never()).setOpacity(anyInt());
+			f.hover(1);
+			f.overlay.onPostMenuSort(new PostMenuSort());
+			assertTrue(f.entries.stream().anyMatch(e -> e.getType() == MenuAction.CC_OP
+					&& e.getParam1() == f.stones[1].getId()));
+			f.controller.restoreBackgrounds();
+			f.states.restore();
+			Widget bank = WidgetGeometryTest.widget(button.x, button.y, button.width, button.height);
+			when(f.client.getWidget(InterfaceID.Bankmain.UNIVERSE)).thenReturn(bank);
+			f.apply();
+			assertTrue(halo.isSelfHidden());
+			f.controller.restoreBackgrounds();
+			f.states.restore();
+			when(f.client.getWidget(InterfaceID.Bankmain.UNIVERSE)).thenReturn(null);
+			when(f.config.hideSkillsStone()).thenReturn(true);
+			f.apply();
+			assertTrue(halo.isSelfHidden());
+			f.controller.restoreBackgrounds();
+			f.states.restore();
+			f.controller.resetSession();
+			assertFalse(halo.isSelfHidden());
+			verify(f.client, never()).runScript(anyInt(), any());
+			verifyNoInteractions(f.configs);
+		}
+	}
+
 	private static final class Fixture
 	{
 		final Client client = mock(Client.class);
@@ -624,6 +676,7 @@ public class MenuButtonOverlayTest
 		final EventBus events = mock(EventBus.class);
 		final MenuButtonOverlay overlay;
 		final MenuStoneController controller;
+		final com.interfacelayout.layout.menu.MenuTabHighlights highlights;
 		final Widget[] stones = new Widget[14], icons = new Widget[14];
 		final Map<Integer, SpritePixels> spriteOverrides = new HashMap<>(), widgetOverrides = new HashMap<>();
 		final List<MenuEntry> entries = new ArrayList<>();
@@ -709,6 +762,7 @@ public class MenuButtonOverlayTest
 			});
 			overlay = injector.getInstance(MenuButtonOverlay.class);
 			controller = injector.getInstance(MenuStoneController.class);
+			highlights = injector.getInstance(com.interfacelayout.layout.menu.MenuTabHighlights.class);
 		}
 
 		Widget widget(int id, int x, int y, int w, int h)
