@@ -62,6 +62,16 @@ The movement recording uses a local **TEST** build and an example setup. Other o
 
 ## Usage
 
+### Tab drawers
+
+Under **Menu Tabs → Display**, choose **Free position** and turn on **Use overlay menu buttons** and **Tab drawers**. Leave edit mode and right-click a tab in the group. Select **Make tab drawer**. Each drawer has its own arrow. Right-click it to change the opening direction or choose whether the drawer closes when you select a tab. **Clear tab drawer setting** restores the group. You can also clear a drawer from one of its expanded tabs.
+
+### Minimap and Wilderness controls
+
+With **Orbs → Free placement** in Resizable Modern, **Dock above closed tabs** temporarily moves the unanchored minimap and free controls above the tabs when you close the side panel. Anchored controls stay in place. Turn off the option to hide the minimap with the side panel to see this setting.
+
+Under **Other map controls**, enable **Separate Wilderness level** to move the level independently. While the indicator is visible, Alt-drag the skull or level and release the mouse before releasing Alt. **Hide Wilderness skull** keeps the level visible.
+
 ### Beta equipment panel
 
 Enable **General → Equipment · Beta → Enhanced equipment panel**, off by default. It places attack and defence bonuses, strength bonuses, magic damage, prayer, carried weight and the current spellbook beneath the equipment slots. The equipment tab's four native utility buttons become a small horizontal row at the bottom left, retaining their original actions. Actual equipment slots keep their native positions and sizes. Disabling the feature restores the original utility buttons.

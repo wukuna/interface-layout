@@ -3,6 +3,7 @@ package com.interfacelayout.layout.orbs;
 import com.interfacelayout.layout.orbs.widget.TargetWidget;
 import com.interfacelayout.layout.orbs.widget.layout.edit.EditManager;
 import com.interfacelayout.util.OverlayPlacement;
+import com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -74,6 +75,14 @@ public class FreeOrbOverlayBridge
 		return "INTERFACE_LAYOUT_ORB_" + mode + "_" + target.getComponentId() + "_" + target.getArrayId();
 	}
 
+	public boolean externallyAnchored(TargetWidget target)
+	{
+		ElementOverlay overlay = elements.get(name(target));
+		return overlay != null && placement.customAnchored(overlay)
+				&& overlays.anyMatch(candidate -> candidate.getClass().getName()
+						.equals("com.anchorplugin.AnchorCustomizerOverlay"));
+	}
+
 	public void sync()
 	{
 		if (!running)
@@ -99,21 +108,26 @@ public class FreeOrbOverlayBridge
 			}
 			overlay.layoutBounds = new Rectangle(bounds);
 			overlay.getBounds().setSize(bounds.getSize());
-			overlay.anchorOwnership(free.anchorOwned(target));
-			if (!free.anchorOwned(target) && !overlay.reset && placement.adopt(overlay, free.savedPosition(target)))
+			boolean controlled = free.anchorOwned(target) || free.docked(target);
+			overlay.anchorOwnership(controlled);
+			if (!controlled && !overlay.reset && placement.adopt(overlay, free.savedPosition(target)))
 			{
 				free.clearPosition(target);
 				overlay.lastApplied = null;
 				overlay.reset = false;
 			}
-			if (free.anchorOwned(target) || OverlayPlacement.usesLayout(overlay))
+			if (controlled || OverlayPlacement.usesLayout(overlay))
 				overlay.getBounds().setLocation(bounds.getLocation());
 		});
 
 		elements.values().forEach(overlay ->
 		{
 			if (!overlay.name.equals(name(overlay.target)) || !current.containsKey(overlay.target))
+			{
+				if (!free.anchorOwned(overlay.target))
+					overlay.anchorOwnership(false);
 				overlay.getBounds().setSize(0, 0);
+			}
 		});
 	}
 
@@ -236,10 +250,11 @@ public class FreeOrbOverlayBridge
 			setLayer(OverlayLayer.UNDER_WIDGETS);
 			setPriority(priority(target));
 			setMovable(true);
-			setSnappable(true);
+			setSnappable(!(target instanceof WildernessIndicator));
 			OrbOrder orb = OrbOrder.forComponent(target.getComponentId());
 			String label = orb == null
-					? target instanceof com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator ? "Wilderness / PvP indicator"
+					? target == WildernessIndicator.LEVEL ? "Wilderness level"
+					: target instanceof WildernessIndicator ? "Wilderness / PvP indicator"
 					: target instanceof com.interfacelayout.layout.orbs.widget.elements.Gravestone ? "Grave indicator"
 							: "Interface Layout"
 					: orb.toString();
@@ -272,7 +287,7 @@ public class FreeOrbOverlayBridge
 			if (!free.overlayBounds().containsKey(target))
 				return null;
 			Rectangle actual = layoutBounds;
-			if (free.anchorOwned(target))
+			if (free.anchorOwned(target) || free.docked(target))
 			{
 				anchorOwnership(true);
 				getBounds().setBounds(actual);

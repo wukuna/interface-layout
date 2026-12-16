@@ -19,13 +19,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-12-11-map-frames";
+	static final String RELEASE = "2026-12-15-tab-drawers";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Wilderness level text now moves with its icon.",
-			"Clean minimap frames no longer shift the map when toggled.",
-			"Orbs adds separate Show minimap frame and Show compass frame controls.",
-			"Your saved settings are preserved." };
+			"Enable Tab drawers in Menu Tabs, then right-click a tab to make a drawer.",
+			"Right-click the arrow to change direction or restore the group.",
+			"Orbs can dock the minimap above closed tabs in Modern mode.",
+			"Move the Wilderness level separately or hide its skull under Other map controls." };
 
 	@Inject
 	private Client client;

@@ -8,6 +8,7 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 
 ## What you can do
 
+- **Collapse tab groups.** In **Menu Tabs → Display**, choose **Free position** and enable **Use overlay menu buttons** and **Tab drawers**. Right-click a tab and choose **Make tab drawer**. Right-click the arrow to set the direction, choose whether to close after selection, or clear the drawer.
 - **Create anchor layouts:** group compatible controls, overlays and infoboxes in Free, Row, Column or Wrap containers, with import, drag-to-attach, locking and Undo.
 - **Build menu layouts:** keep native rows, start with vertical bars, or create custom groups and detached buttons.
 - **Scale overlay buttons:** adjust all menu buttons together from **25–200%**.

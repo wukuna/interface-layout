@@ -569,6 +569,12 @@ public interface InterfaceLayoutConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(keyName = "dockMapAboveTabs", name = "Dock above closed tabs", description = "Temporarily move an unanchored map and its orbs above closed tabs in Modern mode.", hidden = true)
+	default boolean dockMapAboveTabs()
+	{
+		return false;
+	}
+
 	@ConfigItem(keyName = ConfigKeys.HIDE_MINIMAP_WITH_SIDE_PANEL, name = "Hide preset with side panel", description = "Hide the minimap, compass and orbs with the side panel, with or without Hide minimap enabled (resizable-modern only).", section = layout, position = 7, hidden = true)
 	default boolean hideMinimapWithSidePanel()
 	{
@@ -797,6 +803,43 @@ public interface InterfaceLayoutConfig extends Config
 		return false;
 	}
 
+	enum DrawerDirection
+	{
+		UP(0, -1), DOWN(0, 1), LEFT(-1, 0), RIGHT(1, 0);
+
+		public final int dx, dy;
+
+		DrawerDirection(int dx, int dy)
+		{
+			this.dx = dx;
+			this.dy = dy;
+		}
+
+		@Override
+		public String toString()
+		{
+			return name().charAt(0) + name().substring(1).toLowerCase(java.util.Locale.ROOT);
+		}
+	}
+
+	@ConfigItem(keyName = "menuDrawers", name = "Tab drawers", description = "Right-click a group to make it a drawer.", hidden = true)
+	default boolean menuDrawers()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "drawerDirection", name = "Open toward", description = "Preferred direction for expanding tab drawers.", hidden = true)
+	default DrawerDirection drawerDirection()
+	{
+		return DrawerDirection.UP;
+	}
+
+	@ConfigItem(keyName = "collapseDrawer", name = "Close after selecting", description = "Close the drawer after selecting a tab.", hidden = true)
+	default boolean collapseDrawer()
+	{
+		return true;
+	}
+
 	enum MenuIconStyle
 	{
 		RESOURCE_PACK("Resource pack"), FAITHFUL_CONTOURS("Faithful contours");
@@ -980,6 +1023,18 @@ public interface InterfaceLayoutConfig extends Config
 
 	@ConfigItem(keyName = "hideStone13", name = "Music", description = "Hide this tab, its icon and background. Remaining tabs close the gap and keep their saved position.", section = individualStones, position = 13, hidden = true)
 	default boolean hideMusicStone()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "separateWildernessLevel", name = "Separate Wilderness level", description = "Move or anchor the level text independently in Free mode.", hidden = true)
+	default boolean separateWildernessLevel()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "hideWildernessSkull", name = "Hide Wilderness skull", description = "Hide the Wilderness icon while keeping level text visible.", hidden = true)
+	default boolean hideWildernessSkull()
 	{
 		return false;
 	}

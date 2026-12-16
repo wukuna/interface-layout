@@ -32,7 +32,7 @@ public class FreePositionController
 {
 	public static final List<TargetWidget> EXTRA_TARGETS = List.of(Compass.CLASSIC_COMPASS, Compass.MODERN_COMPASS,
 			Minimap.CLASSIC_MINIMAP_MASK, Minimap.MODERN_MINIMAP_MASK, Gravestone.FIXED, Gravestone.CLASSIC,
-			Gravestone.MODERN, WildernessIndicator.INDICATOR);
+			Gravestone.MODERN, WildernessIndicator.INDICATOR, WildernessIndicator.LEVEL);
 	@Inject
 	private Client client;
 	@Inject
@@ -59,6 +59,7 @@ public class FreePositionController
 	private final Map<TargetWidget, Rectangle> overlayBounds = new LinkedHashMap<>();
 	private final Map<TargetWidget, Point> overlayOffsets = new LinkedHashMap<>();
 
+	private final java.util.Set<TargetWidget> docked = new java.util.HashSet<>();
 	private final Map<String, Point> anchorPositions = new LinkedHashMap<>();
 
 	public static String anchorId(TargetWidget target)
@@ -67,7 +68,9 @@ public class FreePositionController
 			return "layout.compass";
 		if (target instanceof Minimap)
 			return "layout.minimap";
-		if (target instanceof WildernessIndicator)
+		if (target == WildernessIndicator.LEVEL)
+			return "layout.wilderness_level";
+		if (target == WildernessIndicator.INDICATOR)
 			return "layout.wilderness";
 		if (target instanceof Gravestone)
 			return "layout.grave";
@@ -88,6 +91,8 @@ public class FreePositionController
 		result.add(manager.isFixedMode() ? Gravestone.FIXED
 				: manager.isClassicResizable() ? Gravestone.CLASSIC : Gravestone.MODERN);
 		result.add(WildernessIndicator.INDICATOR);
+		if (config.separateWildernessLevel())
+			result.add(WildernessIndicator.LEVEL);
 		return result;
 	}
 
@@ -199,6 +204,8 @@ public class FreePositionController
 			result.add(manager.isFixedMode() ? Gravestone.FIXED
 					: manager.isClassicResizable() ? Gravestone.CLASSIC : Gravestone.MODERN);
 		result.add(WildernessIndicator.INDICATOR);
+		if (config.separateWildernessLevel())
+			result.add(WildernessIndicator.LEVEL);
 		return result;
 	}
 
@@ -226,6 +233,7 @@ public class FreePositionController
 
 	public void apply()
 	{
+		docked.clear();
 		overlayBounds.clear();
 		overlayOffsets.clear();
 		if (!enabled() || !manager.isLoggedIn() || manager.isMinimapMinimized())
@@ -236,6 +244,12 @@ public class FreePositionController
 		if ((config.hideCompass() || config.hideCompassWithMinimap() && config.hideMinimap()))
 			for (TargetWidget component : Compass.values())
 				states.hide(widgets.getTargetWidget(component), true);
+		if (config.hideWildernessSkull())
+		{
+			Widget level = client.getWidget(WildernessIndicator.LEVEL.getComponentId());
+			if (level != null && !level.isHidden())
+				states.hide(client.getWidget(net.runelite.api.gameval.InterfaceID.PvpIcons.PVP), true);
+		}
 		Map<TargetWidget, Point> positions = new LinkedHashMap<>();
 		boolean hasSavedPosition = false;
 
@@ -284,6 +298,80 @@ public class FreePositionController
 			overlayBounds.put(target, new Rectangle(visible));
 			overlayOffsets.put(target, new Point(nativeBounds.x - visible.x, nativeBounds.y - visible.y));
 		}
+	}
+
+	public boolean dockingEnabled()
+	{
+		return enabled() && config.dockMapAboveTabs() && manager.isLoggedIn() && !manager.isMinimapMinimized()
+				&& !manager.isFixedMode() && !manager.isClassicResizable() && manager.isSidePanelHidden()
+				&& !config.hideMinimapWithSidePanel() && !config.editInterface() && !config.hideMinimap();
+	}
+
+	boolean docked(TargetWidget target)
+	{
+		return docked.contains(target);
+	}
+
+	public void dockAboveTabs(Rectangle tabs, java.util.function.Predicate<TargetWidget> externallyAnchored)
+	{
+		if (!dockingEnabled())
+			return;
+		Map<TargetWidget, Rectangle> visible = new LinkedHashMap<>();
+		for (TargetWidget target : List.of(Minimap.MODERN_MINIMAP_MASK, Compass.MODERN_COMPASS,
+				Orbs.HP_ORB_CONTAINER, Orbs.PRAYER_ORB_CONTAINER, Orbs.RUN_ORB_CONTAINER, Orbs.SPEC_ORB_CONTAINER))
+		{
+			Widget widget = widgets.getTargetWidget(target);
+			if (widget == null || widget.isHidden())
+				continue;
+			if (anchorOwned(target) || externallyAnchored.test(target))
+				continue;
+			visible.put(target, visibleBounds(target, widget));
+		}
+		if (!visible.containsKey(Minimap.MODERN_MINIMAP_MASK))
+			return;
+		if (tabs == null || tabs.isEmpty())
+			tabs = nativeTabs();
+		Map<TargetWidget, Point> moves = MinimapDock.moves(visible, tabs, client.getCanvasWidth(), client.getCanvasHeight());
+		for (var move : moves.entrySet())
+		{
+			TargetWidget target = move.getKey();
+			Point delta = move.getValue();
+			shift(target, delta);
+			docked.add(target);
+			if (isMinimap(target))
+			{
+				for (TargetWidget part : Minimap.COMPONENTS)
+					if (part != target && part.getComponentId() >>> 16 == target.getComponentId() >>> 16)
+						shift(part, delta);
+			}
+			if (target == Compass.MODERN_COMPASS)
+				shift(Compass.MODERN_COMPASS_OPTIONS, delta);
+		}
+		if (!moves.isEmpty())
+			updateOverlayBounds();
+	}
+
+	private void shift(TargetWidget target, Point delta)
+	{
+		Widget widget = widgets.getTargetWidget(target);
+		if (widget == null || widget.isHidden())
+			return;
+		Point location = WidgetGeometry.location(widget);
+		location.translate(delta.x, delta.y);
+		positionWidget(widget, location);
+	}
+
+	private Rectangle nativeTabs()
+	{
+		Rectangle tabs = new Rectangle(0, 0, -1, -1);
+		for (int id : new int[] { net.runelite.api.gameval.InterfaceID.ToplevelPreEoc.SIDE_STATIC,
+				net.runelite.api.gameval.InterfaceID.ToplevelPreEoc.SIDE_MOVABLE })
+		{
+			Widget nativeTabs = client.getWidget(id);
+			if (nativeTabs != null && !nativeTabs.isHidden())
+				tabs.add(WidgetGeometry.bounds(nativeTabs));
+		}
+		return tabs;
 	}
 
 	public Map<TargetWidget, Rectangle> bounds()
@@ -358,9 +446,11 @@ public class FreePositionController
 				point.translate(location.x - original.x, location.y - original.y);
 				surround.put(decoration, point);
 			}
-		if (target instanceof WildernessIndicator)
+		if (target == WildernessIndicator.INDICATOR)
 			for (int id : WildernessIndicator.LABELS)
 			{
+				if (config.separateWildernessLevel() && id == WildernessIndicator.LEVEL.getComponentId())
+					continue;
 				Widget label = client.getWidget(id);
 				if (label == null || label.isHidden())
 					continue;
@@ -428,9 +518,11 @@ public class FreePositionController
 	private Rectangle visibleBounds(TargetWidget target, Widget widget)
 	{
 		Rectangle area = bounds(target, widget);
-		if (target instanceof WildernessIndicator)
+		if (target == WildernessIndicator.INDICATOR)
 			for (int id : WildernessIndicator.LABELS)
 			{
+				if (config.separateWildernessLevel() && id == WildernessIndicator.LEVEL.getComponentId())
+					continue;
 				Widget label = client.getWidget(id);
 				if (label != null && !label.isHidden())
 					area = area.union(WidgetGeometry.bounds(label));
@@ -531,6 +623,7 @@ public class FreePositionController
 
 	public void resetSession()
 	{
+		docked.clear();
 		resolvedPositions.clear();
 		overlayBounds.clear();
 		overlayOffsets.clear();

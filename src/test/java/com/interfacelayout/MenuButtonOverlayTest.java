@@ -85,6 +85,121 @@ public class MenuButtonOverlayTest
 	}
 
 	@Test
+	public void collapsedDrawerUsesTheFarEndOfTheSavedGroupAndKeepsItsDirection()
+	{
+		for (boolean horizontal : new boolean[] { true, false })
+		{
+			Fixture f = new Fixture(2);
+			when(f.config.menuGroupSize()).thenReturn(100);
+			when(f.config.menuLayout()).thenReturn(MenuStoneController.Layout.FREE_POSITION);
+			when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuHorizontal_"), eq(Boolean.class)))
+				.thenReturn(horizontal);
+			f.apply();
+			Rectangle original = f.controller.groups().get(0);
+			assertNotNull(original);
+			f.states.restore();
+			when(f.config.menuDrawers()).thenReturn(true);
+			when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuDrawer_"), eq(Boolean.class))).thenReturn(true);
+			when(f.config.drawerDirection()).thenReturn(horizontal ? InterfaceLayoutConfig.DrawerDirection.LEFT
+				: InterfaceLayoutConfig.DrawerDirection.UP);
+			f.apply();
+			Rectangle handle = f.controller.groups().get(0);
+			assertEquals(original.getMaxX(), handle.getMaxX(), 0);
+			assertEquals(original.getMaxY(), handle.getMaxY(), 0);
+			assertTrue(horizontal ? handle.width < original.width : handle.height < original.height);
+			when(f.client.getMouseCanvasPosition()).thenReturn(new Point(handle.x + 3, handle.y + 3));
+			f.overlay.onPostMenuSort(new PostMenuSort());
+			MenuEntry change = f.entries.stream().filter(e -> "Open toward Right".equals(e.getOption())).findFirst().get();
+			org.mockito.ArgumentCaptor<java.util.function.Consumer<MenuEntry>> click =
+				org.mockito.ArgumentCaptor.forClass(java.util.function.Consumer.class);
+			verify(change).onClick(click.capture());
+			click.getValue().accept(change);
+			verify(f.configs).setConfiguration(eq("interfacelayout"), endsWith("_0_0_direction"),
+				eq(InterfaceLayoutConfig.DrawerDirection.RIGHT));
+		}
+	}
+
+	@Test
+	public void drawerHandleOpensNativeTabsAndClosesOnlyOnSelection()
+	{
+		Fixture f = new Fixture(2);
+		when(f.config.menuLayout()).thenReturn(MenuStoneController.Layout.FREE_POSITION);
+		when(f.config.menuDrawers()).thenReturn(true);
+		when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuSeparateRows_"), eq(Boolean.class))).thenReturn(true);
+		when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuDrawer_"), eq(Boolean.class))).thenReturn(true);
+		f.apply();
+		Rectangle handle = f.controller.groups().get(0);
+		assertTrue(f.controller.stones().isEmpty());
+		when(f.client.getMouseCanvasPosition()).thenReturn(new Point(handle.x + 3, handle.y + 3));
+		f.overlay.onPostMenuSort(new PostMenuSort());
+		MenuEntry open = f.entries.get(f.entries.size() - 1);
+		assertEquals("Open drawer", open.getOption());
+		org.mockito.ArgumentCaptor<java.util.function.Consumer<MenuEntry>> click =
+				org.mockito.ArgumentCaptor.forClass(java.util.function.Consumer.class);
+		verify(open).onClick(click.capture());
+		click.getValue().accept(open);
+		f.states.restore();
+		f.apply();
+		assertEquals(handle, f.controller.groups().get(0));
+		assertEquals(14, f.controller.stones().size());
+		for (Rectangle area : f.controller.stones().values())
+		{
+			assertTrue(new Rectangle(0, 0, 1600, 1000).contains(area));
+			assertFalse(area.intersects(handle));
+		}
+		f.hover(3);
+		f.overlay.onPostMenuSort(new PostMenuSort());
+		MenuEntry action = f.entries.get(f.entries.size() - 1);
+		assertEquals(MenuAction.CC_OP, action.getType());
+		assertEquals(f.stones[3].getId(), action.getParam1());
+		f.overlay.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(action));
+		f.states.restore();
+		f.apply();
+		assertTrue(f.controller.stones().isEmpty());
+		verify(f.configs, never()).setConfiguration(anyString(), anyString(), any(Object.class));
+	}
+
+	@Test
+	public void drawerCanStayOpenAndBeClearedFromTheGroup()
+	{
+		Fixture f = new Fixture(2);
+		when(f.config.menuLayout()).thenReturn(MenuStoneController.Layout.FREE_POSITION);
+		when(f.config.menuDrawers()).thenReturn(true);
+		when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuDrawer_"), eq(Boolean.class))).thenReturn(true);
+		f.apply();
+		Rectangle arrow = f.controller.groups().get(0);
+		when(f.client.getMouseCanvasPosition()).thenReturn(new Point(arrow.x + 2, arrow.y + 2));
+		f.overlay.onPostMenuSort(new PostMenuSort());
+		clickEntry(f, "Keep open after selecting");
+		verify(f.configs).setConfiguration(eq("interfacelayout"), endsWith("_0_0_collapse"), eq(false));
+		when(f.configs.getConfiguration(eq("interfacelayout"), endsWith("_0_0_collapse"), eq(Boolean.class))).thenReturn(false);
+		clickEntry(f, "Open drawer");
+		f.states.restore();
+		f.apply();
+		f.hover(3);
+		f.overlay.onPostMenuSort(new PostMenuSort());
+		MenuEntry primary = f.entries.get(f.entries.size() - 1);
+		assertEquals(MenuAction.CC_OP, primary.getType());
+		f.overlay.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(primary));
+		f.states.restore();
+		f.apply();
+		assertFalse(f.controller.stones().isEmpty());
+		clickEntry(f, "Clear tab drawer setting");
+		for (String suffix : new String[] { "_0_0", "_0_0_direction", "_0_0_collapse" })
+			verify(f.configs).unsetConfiguration(eq("interfacelayout"), endsWith(suffix));
+		verify(f.configs, never()).unsetConfiguration(eq("interfacelayout"), eq("menuDrawers"));
+	}
+
+	private static void clickEntry(Fixture f, String label)
+	{
+		MenuEntry entry = f.entries.stream().filter(e -> label.equals(e.getOption())).findFirst().get();
+		org.mockito.ArgumentCaptor<java.util.function.Consumer<MenuEntry>> action =
+			org.mockito.ArgumentCaptor.forClass(java.util.function.Consumer.class);
+		verify(entry).onClick(action.capture());
+		action.getValue().accept(entry);
+	}
+
+	@Test
 	public void nativeOperationsRemainNativeAndRegisteredWidgetOptionsAreNotified()
 	{
 		Fixture f = new Fixture(2);

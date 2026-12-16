@@ -58,8 +58,8 @@ public class ReleaseNotesNoticeTest
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
 		assertEquals(4, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("separate Show minimap frame"));
-		assertTrue(message.contains("saved settings are preserved"));
+		assertTrue(message.contains("Tab drawers"));
+		assertTrue(message.contains("Wilderness level"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

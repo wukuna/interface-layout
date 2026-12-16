@@ -111,12 +111,13 @@ final class CircularCompassFrame
 	{
 		if (compass == null || compass.isHidden() || circle == null)
 			return;
+		Rectangle face = WidgetGeometry.bounds(compass);
 		java.awt.Shape clip = draw.getClip();
 		if (clip == null)
 			clip = new Rectangle(-65536, -65536, 131072, 131072);
 		java.awt.geom.Area visible = new java.awt.geom.Area(clip);
 		visible.subtract(new java.awt.geom.Area(
-				new java.awt.geom.Ellipse2D.Double(circle.x, circle.y, circle.width, circle.height)));
+				new java.awt.geom.Ellipse2D.Double(face.x, face.y, face.width, face.height)));
 		draw.setClip(visible);
 	}
 

@@ -139,6 +139,19 @@ public class MenuStoneController
 		return new Rectangle(stack);
 	}
 
+	public Rectangle dockBounds()
+	{
+		Rectangle dock = groupBounds.values().stream().filter(area -> area.width >= area.height)
+				.max(Comparator.comparingInt((Rectangle area) -> area.y + area.height)
+						.thenComparingInt(area -> area.x + area.width))
+				.map(Rectangle::new).orElseGet(this::bounds);
+		for (Rectangle row : groupBounds.values())
+			if (row.width >= row.height && row.x < dock.x + dock.width && row.x + row.width > dock.x
+					&& row.y <= dock.y && row.y + row.height + config.menuSpacing() + 4 >= dock.y)
+				dock.add(row);
+		return dock;
+	}
+
 	public void toggleShown()
 	{
 		temporarilyShown = !temporarilyShown;
@@ -147,6 +160,7 @@ public class MenuStoneController
 	public void resetSession()
 	{
 		highlights.clear();
+		buttons.drawers.close();
 		resolvedPositions.clear();
 		dragStone = -1;
 		temporarilyShown = false;
@@ -330,11 +344,24 @@ public class MenuStoneController
 			}
 			groups.computeIfAbsent(vertical ? group(i) : row, ignored -> new ArrayList<>()).add(entry);
 		}
+		java.util.Set<Integer> drawers = new java.util.HashSet<>();
+		if (buttons.active() && config.menuDrawers() && config.menuLayout() == Layout.FREE_POSITION && !config.editInterface())
+		{
+			for (var group : groups.entrySet())
+			{
+				String key = "menuDrawer_" + layoutMode() + "_" + group.getKey() + "_" + groupGeneration(group.getKey());
+				for (Entry entry : group.getValue())
+					if (buttons.drawers.register(configs, key, entry.index))
+						drawers.add(group.getKey());
+			}
+		}
 		Map<Integer, Rectangle> nextGroups = new LinkedHashMap<>(), nextStones = new LinkedHashMap<>();
 		List<Rectangle> nextGaps = new ArrayList<>();
 
 		for (Map.Entry<Integer, List<Entry>> group : groups.entrySet())
 		{
+			if (drawers.contains(group.getKey()))
+				continue;
 			boolean row = !vertical || horizontal(group.getKey());
 			int length = -config.menuSpacing(), cross = 0;
 			for (Entry entry : group.getValue())
@@ -436,6 +463,8 @@ public class MenuStoneController
 				width -= config.menuSpacing();
 			else
 				height -= config.menuSpacing();
+			if (drawers.contains(id) && placeDrawer(id, entries, width, height, nextGroups, nextStones))
+				continue;
 			if (width > client.getCanvasWidth() || height > client.getCanvasHeight())
 				continue;
 			Point origin = loadOrigin(id, width, height, vertical ? null : nativeOrigins.getOrDefault(id, new Point()));
@@ -512,6 +541,42 @@ public class MenuStoneController
 		highlights.apply(stoneBounds, buttons.active());
 		gapBounds = List.copyOf(nextGaps);
 		stack = nextGroups.getOrDefault(0, new Rectangle());
+	}
+
+	private boolean placeDrawer(int id, List<Entry> entries, int groupWidth, int groupHeight, Map<Integer, Rectangle> nextGroups,
+			Map<Integer, Rectangle> nextStones)
+	{
+		int width = entries.stream().mapToInt(entry -> entry.width).max().orElse(0);
+		int height = entries.stream().mapToInt(entry -> entry.height).max().orElse(0);
+		int first = entries.get(0).index;
+		var direction = buttons.drawers.direction(first, config.drawerDirection());
+		boolean trailing = !anchorOwned(id) && (direction.dx < 0 || direction.dy < 0);
+		int frameWidth = trailing ? Math.min(groupWidth, client.getCanvasWidth()) : width;
+		int frameHeight = trailing ? Math.min(groupHeight, client.getCanvasHeight()) : height;
+		Point origin = loadOrigin(id, frameWidth, frameHeight, null);
+		Rectangle handle = new Rectangle(origin.x + frameWidth - width, origin.y + frameHeight - height, width, height);
+		List<Rectangle> cells = new ArrayList<>();
+		for (int i = 0; i < entries.size(); i++)
+		{
+			Rectangle cell = MenuDrawers.cell(handle, i, entries.size(), direction, config.menuSpacing(),
+					client.getCanvasWidth(), client.getCanvasHeight());
+			if (cell == null)
+				return false;
+			cells.add(cell);
+		}
+		boolean open = !covered(handle) && buttons.drawers.place(first, handle, direction);
+		for (int i = 0; i < entries.size(); i++)
+		{
+			Entry entry = entries.get(i);
+			Rectangle cell = cells.get(i);
+			boolean hidden = !open || covered(cell);
+			buttons.place(entry.index, cell, hidden);
+			if (!hidden && entry.interactive)
+				nextStones.put(entry.index, cell);
+		}
+		nextGroups.put(id, trailing && resolvedPositions.containsKey(positionKey(id))
+			? new Rectangle(origin.x, origin.y, frameWidth, frameHeight) : handle);
+		return true;
 	}
 
 	private int rowBackground(int row)

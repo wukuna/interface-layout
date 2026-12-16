@@ -310,6 +310,35 @@ public class FreeMinimapTest
 	}
 
 	@Test
+	public void independentLevelAndSkullCanUseSeparateAnchorsAndRestore()
+	{
+		Fixture f = new Fixture(false);
+		TargetWidget icon = com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator.INDICATOR;
+		TargetWidget text = com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator.LEVEL;
+		Widget container = widget(650, 250, 40, 40);
+		Widget level = widget(640, 290, 60, 20);
+		Widget skull = widget(650, 250, 40, 40);
+		for (Widget part : new Widget[] { container, level, skull })
+			when(part.getParent()).thenReturn(f.root);
+		when(f.widgets.getTargetWidget(icon)).thenReturn(container);
+		when(f.widgets.getTargetWidget(text)).thenReturn(level);
+		when(f.client.getWidget(text.getComponentId())).thenReturn(level);
+		when(f.client.getWidget(net.runelite.api.gameval.InterfaceID.PvpIcons.PVP)).thenReturn(skull);
+		when(f.config.separateWildernessLevel()).thenReturn(true);
+		when(f.config.hideWildernessSkull()).thenReturn(true);
+		f.free.anchorMove(icon, new Point(100, 200));
+		f.free.anchorMove(text, new Point(300, 350));
+		f.free.apply();
+		assertTrue(skull.isHidden());
+		assertFalse(level.isHidden());
+		assertEquals(new Rectangle(100, 200, 40, 40), f.free.anchorBounds(icon));
+		assertEquals(new Rectangle(300, 350, 60, 20), f.free.anchorBounds(text));
+		f.restore();
+		assertFalse(skull.isHidden());
+		assertEquals(new Point(640, 290), WidgetGeometry.location(level));
+	}
+
+	@Test
 	public void wildernessLabelsMoveWithTheIconAndRestoreAfterNativeRebuilds()
 	{
 		Fixture f = new Fixture(false);

@@ -7,6 +7,9 @@ import com.interfacelayout.layout.orbs.FreePositionController;
 import com.interfacelayout.layout.orbs.OrbController;
 import com.interfacelayout.layout.orbs.widget.TargetWidget;
 import com.interfacelayout.layout.orbs.widget.elements.Orbs;
+import com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.ui.overlay.OverlayPosition;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -21,6 +24,90 @@ import static org.mockito.Mockito.*;
 
 public class FreeOrbOverlayBridgeTest
 {
+	@Test
+	public void wildernessLocationsSurviveReleaseHideAndNewOverlayManager() throws Exception
+	{
+		Map<String, Object> stored = new HashMap<>();
+		ConfigManager configs = mock(ConfigManager.class, call ->
+		{
+			Object[] args = call.getArguments();
+			if (args.length >= 2 && "runelite".equals(args[0]))
+			{
+				String key = (String) args[1];
+				switch (call.getMethod().getName())
+				{
+					case "getConfiguration":
+						return stored.get(key);
+					case "setConfiguration":
+						stored.put(key, args[2]);
+						return null;
+					case "unsetConfiguration":
+						stored.remove(key);
+						return null;
+				}
+			}
+			return RETURNS_DEFAULTS.answer(call);
+		});
+		Map<TargetWidget, Point> locations = Map.of(WildernessIndicator.INDICATOR, new Point(420, 310),
+			WildernessIndicator.LEVEL, new Point(620, 502));
+		for (TargetWidget target : locations.keySet())
+			stored.put("INTERFACE_LAYOUT_ORB_modern_" + target.getComponentId() + "_-1_preferredPosition", OverlayPosition.TOP_RIGHT);
+		for (int launch = 0; launch < 2; launch++)
+		{
+			var constructor = OverlayManager.class.getDeclaredConstructors()[0];
+			constructor.setAccessible(true);
+			Object[] args = java.util.Arrays.stream(constructor.getParameterTypes())
+				.map(type -> type == ConfigManager.class ? configs : mock(type)).toArray();
+			OverlayManager manager = (OverlayManager) constructor.newInstance(args);
+			FreePositionController free = mock(FreePositionController.class);
+			Map<TargetWidget, Rectangle> visible = new HashMap<>();
+			locations.keySet().forEach(target -> visible.put(target, new Rectangle(710, 445, 46, 24)));
+			when(free.overlayBounds()).thenReturn(visible);
+			var bridge = Guice.createInjector(new AbstractModule()
+			{
+				@Override
+				protected void configure()
+				{
+					bind(FreePositionController.class).toProvider(() -> free);
+					bind(OverlayManager.class).toProvider(() -> manager);
+					bind(net.runelite.api.Client.class).toInstance(client());
+					bind(ConfigManager.class).toInstance(configs);
+					bind(OrbController.class).toProvider(() -> mock(OrbController.class));
+				}
+			}).getInstance(FreeOrbOverlayBridge.class);
+			bridge.start(() -> {});
+			for (var entry : locations.entrySet())
+			{
+				TargetWidget target = entry.getKey();
+				Point destination = entry.getValue();
+				List<Overlay> matches = new ArrayList<>();
+				assertTrue(manager.anyMatch(o -> o.getName().contains("_" + target.getComponentId() + "_") && matches.add(o)));
+				Overlay overlay = matches.get(0);
+				assertFalse(overlay.isSnappable());
+				assertTrue(overlay.isMovable());
+				assertNull(overlay.getPreferredPosition());
+				if (launch == 0)
+				{
+					overlay.setPreferredLocation(new Point(destination));
+					manager.saveOverlay(overlay);
+				}
+				assertEquals(destination, overlay.getPreferredLocation());
+				Rectangle last = visible.remove(target);
+				bridge.sync();
+				assertTrue(overlay.getBounds().isEmpty());
+				visible.put(target, last);
+				bridge.sync();
+				overlay.getBounds().setLocation(overlay.getPreferredLocation());
+				overlay.render(null);
+				verify(free).applyOverlayPosition(target, destination);
+				assertEquals(destination, stored.get(overlay.getName() + "_preferredLocation"));
+				assertFalse(stored.containsKey(overlay.getName() + "_preferredPosition"));
+			}
+			bridge.stop();
+			assertFalse(manager.anyMatch(o -> true));
+		}
+	}
+
 	@Test
 	public void edgeMenuUsesOwnedPlacementAndLeavesCustomAnchorAssignmentsAlone()
 	{
@@ -208,6 +295,13 @@ public class FreeOrbOverlayBridgeTest
 				.findFirst().get();
 		assertTrue(hpOverlay.isMovable());
 		assertTrue(hpOverlay.isSnappable());
+		TargetWidget wilderness = com.interfacelayout.layout.orbs.widget.elements.WildernessIndicator.LEVEL;
+		visible.put(wilderness, new Rectangle(300, 400, 64, 28));
+		bridge.sync();
+		Overlay level = registered.stream().filter(o -> o.getName().contains("_" + wilderness.getComponentId() + "_"))
+			.findFirst().get();
+		assertTrue(level.isMovable());
+		assertFalse(level.isSnappable());
 		hpOverlay.setPreferredLocation(new Point(-100, -100));
 		hpOverlay.getBounds().setLocation(800, 500);
 		hpOverlay.render(null);
@@ -225,7 +319,7 @@ public class FreeOrbOverlayBridgeTest
 		assertNull(hpOverlay.render(null));
 		visible.put(hp, new Rectangle(600, 300, 50, 34));
 		bridge.sync();
-		assertEquals(2, registered.size());
+		assertEquals(3, registered.size());
 		assertFalse(hpOverlay.getBounds().isEmpty());
 		assertEquals(new Point(600, 300), hpOverlay.getPreferredLocation());
 		hpOverlay.setPreferredLocation(null);

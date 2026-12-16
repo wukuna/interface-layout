@@ -98,6 +98,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.choice(buttons, "menuOverlayIconStyle", "Icon artwork", MenuIconStyle.values(),
 				config::menuOverlayIconStyle);
 		controls.toggle(buttons, "menuKeepNativeIcons", "Keep native icon size", config::menuKeepNativeIcons, false);
+		JPanel drawers = controls.when(buttons, () -> config.menuLayout() == MenuStoneController.Layout.FREE_POSITION);
+		controls.toggle(drawers, "menuDrawers", "Tab drawers", config::menuDrawers, false);
+		controls.tooltip("menuDrawers", "Right-click a tab to make a drawer. Right-click its arrow to change or clear the group’s drawer settings.");
 		controls.toggle(display, "menuRestoreLogoutTab", "Restore logout tab (Modern only)", config::restoreLogoutTab, false);
 		controls.toggle(display, "allowClicksThroughGaps", "Allow clicks through menu gaps", config::allowClicksThroughGaps,
 				false);
@@ -186,6 +189,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 				false);
 		controls.tooltip("hideMinimapWithSidePanel",
 				"Hides the map and orbs with the side panel in resizable Modern mode.");
+		JPanel dock = controls.when(map, () -> settings.mode() == LayoutSettings.Mode.FREE && !config.hideMinimapWithSidePanel());
+		controls.toggle(dock, "dockMapAboveTabs", "Dock above closed tabs", config::dockMapAboveTabs, false);
+		controls.tooltip("dockMapAboveTabs", "Modern mode. Free controls dock with the minimap. Anchored controls stay put.");
 		JPanel hp = controls.section(p, "Hitpoints", false);
 		controls.toggle(hp, "hideHp", "Show hitpoints orb", config::hideHp, true);
 		mirror(hp, "mirrorHitpoints", config::mirrorHitpoints);
@@ -268,6 +274,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		});
 		JPanel more = controls.section(p, "More settings", false);
 		JPanel other = controls.section(more, "Other map controls", false);
+		JPanel wilderness = controls.when(other, () -> settings.mode() == LayoutSettings.Mode.FREE);
+		controls.toggle(wilderness, "separateWildernessLevel", "Separate Wilderness level", config::separateWildernessLevel, false);
+		controls.toggle(wilderness, "hideWildernessSkull", "Hide Wilderness skull", config::hideWildernessSkull, false);
 		controls.toggle(other, "hideGravestone", "Grave indicator", config::hideGravestone, true);
 		controls.toggle(other, "hideXp", "XP button", config::hideXp, true);
 		controls.toggle(other, "hideWorld", "World map", config::hideWorld, true);

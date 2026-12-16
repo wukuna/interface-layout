@@ -51,6 +51,31 @@ public class CircularCompassFrameTest
 	}
 
 	@Test
+	public void compassOnlyCoversTheMapFrameWhereItsFaceIsVisible()
+	{
+		Client client = mock(Client.class);
+		OrbController manager = mock(OrbController.class);
+		Widget compass = CircularOrbInputTest.widget(client, OrbConstants.Widgets.Modern.COMPASS, null, 100, 50, 35, 35);
+		when(compass.getContentType()).thenReturn(OrbConstants.Layout.MinimapOverlay.COMPASS_CONTENT);
+		for (boolean rim : new boolean[] { false, true })
+		{
+			CircularCompassFrame frame = new CircularCompassFrame();
+			frame.refresh(client, manager, true, null, rim);
+			BufferedImage image = new BufferedImage(160, 110, BufferedImage.TYPE_INT_ARGB);
+			java.awt.Graphics2D draw = image.createGraphics();
+			draw.setClip(90, 40, 60, 60);
+			frame.clipMinimap(draw);
+			draw.fillRect(0, 0, 160, 110);
+			draw.dispose();
+			assertNotEquals(0, image.getRGB(98, 67));
+			assertNotEquals(0, image.getRGB(117, 48));
+			assertEquals(0, image.getRGB(117, 67));
+			assertEquals(0, image.getRGB(89, 67));
+			frame.restore(client, manager);
+		}
+	}
+
+	@Test
 	public void restoresOwnedCompactFrameAndHonorsHiddenAndMinimizedStates()
 	{
 		Client client = mock(Client.class);

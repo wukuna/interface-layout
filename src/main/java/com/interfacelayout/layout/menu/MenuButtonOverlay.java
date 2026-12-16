@@ -75,6 +75,7 @@ public class MenuButtonOverlay extends Overlay
 	private MenuIconSprites iconSprites;
 	@Inject
 	private EventBus eventBus;
+	final MenuDrawers drawers = new MenuDrawers();
 	private final Map<Integer, Button> prepared = new HashMap<>();
 	private final List<Button> placed = new ArrayList<>();
 	private boolean active;
@@ -92,12 +93,14 @@ public class MenuButtonOverlay extends Overlay
 	{
 		active = false;
 		prepared.clear();
+		drawers.clear();
 		placed.clear();
 	}
 
 	public void stop()
 	{
 		clear();
+		drawers.close();
 		sprites.clear();
 		iconImages.clear();
 		iconSprites.clear();
@@ -117,6 +120,8 @@ public class MenuButtonOverlay extends Overlay
 	public void prepare(int[][] registry, int[] rows, boolean modern)
 	{
 		clear();
+		if (!config.menuDrawers() || config.menuLayout() != MenuStoneController.Layout.FREE_POSITION || !config.menuOverlayButtons())
+			drawers.close();
 		if (!config.menuOverlayButtons())
 		{
 			iconImages.clear();
@@ -195,6 +200,8 @@ public class MenuButtonOverlay extends Overlay
 		if (!current())
 			return null;
 		boolean keepNativeIcons = config.menuKeepNativeIcons();
+		if (config.menuDrawers())
+			placed.sort(java.util.Comparator.comparing(button -> drawers.expanded(button.index)));
 		net.runelite.api.Point mouse = client.getMouseCanvasPosition();
 		for (Button button : placed)
 		{
@@ -253,6 +260,7 @@ public class MenuButtonOverlay extends Overlay
 				graphics.drawRect(button.bounds.x, button.bounds.y, button.bounds.width - 1, button.bounds.height - 1);
 			}
 		}
+		drawers.paint(graphics);
 		return null;
 	}
 
@@ -324,20 +332,21 @@ public class MenuButtonOverlay extends Overlay
 		net.runelite.api.Point mouse = client.getMouseCanvasPosition();
 		if (mouse == null)
 			return;
-		for (Button button : placed)
+		Menu menu = client.getMenu();
+		if (menu == null || drawers.handleMenu(menu, mouse.getX(), mouse.getY(), config.collapseDrawer()))
+			return;
+		for (int i = placed.size() - 1; i >= 0; i--)
 		{
+			Button button = placed.get(i);
 			if (!button.bounds.contains(mouse.getX(), mouse.getY()) || !current(button))
 				continue;
 			String[] actions = button.stone.getActions();
 			if (actions == null || button.stone.getOnOpListener() == null)
 				return;
-			Menu menu = client.getMenu();
-			if (menu == null)
-				return;
-
 			for (MenuEntry entry : menu.getMenuEntries())
 				if (entry.getType() != MenuAction.CANCEL)
 					menu.removeMenuEntry(entry);
+			drawers.offer(menu, button.index);
 			for (int slot = Math.min(10, actions.length) - 1; slot >= 0; slot--)
 			{
 				if (actions[slot] == null || actions[slot].isBlank())
@@ -350,6 +359,20 @@ public class MenuButtonOverlay extends Overlay
 			}
 			return;
 		}
+	}
+
+	@Subscribe(priority = -50)
+	public void onMenuOptionClicked(net.runelite.api.events.MenuOptionClicked event)
+	{
+		if (!current() || event.isConsumed()
+				|| event.getMenuAction() != MenuAction.CC_OP && event.getMenuAction() != MenuAction.CC_OP_LOW_PRIORITY)
+			return;
+		for (Button button : placed)
+			if (event.getParam1() == button.stone.getId())
+			{
+				drawers.selected(button.index, config.collapseDrawer());
+				return;
+			}
 	}
 
 	private boolean foreignInterfaceMenu()
