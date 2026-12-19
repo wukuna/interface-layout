@@ -72,7 +72,7 @@ public class WidgetGeometryTest
 		verify(map, times(1)).setForcedPosition(0, 0);
 	}
 
-	static Widget widget(int x, int y, int width, int height)
+	public static Widget widget(int x, int y, int width, int height)
 	{
 		Widget widget = mock(Widget.class);
 		int[] position = { x, y };

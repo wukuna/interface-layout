@@ -22,10 +22,10 @@ final class ReleaseNotesNotice
 	static final String RELEASE = "2026-12-15-tab-drawers";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Save Small and Large layouts in General and optionally switch by game size.",
-			"Classic side panels now block clicks and camera zoom after world hops.",
-			"Enable Tab drawers in Menu Tabs, then right-click a tab to make a drawer.",
-			"Dock the minimap in Modern mode or move the Wilderness level separately."
+			"Anchor the side panel in Resizable Classic or Modern. Classic now blocks stray clicks and zoom.",
+			"Hide minimap icons and choose which landmarks to keep visible.",
+			"Save Small and Large layouts, enable Tab drawers or move the Wilderness level separately.",
+			"Dock the minimap above closed tabs in Modern mode."
 	};
 
 	@Inject

@@ -386,7 +386,8 @@ public final class AnchorCoordinator
 		return new Snapshot(session, layout, result, targets, store.error() == null ? message : store.error(),
 				store.canUndo(), revision, new Dimension(client.getCanvasWidth(), client.getCanvasHeight()),
 				inputAllowed(),
-				editing ? com.interfacelayout.util.InterfaceWindows.bounds(client) : Collections.emptyList(),
+				editing || result.targets.containsKey(SidePanelAnchor.ID)
+						? com.interfacelayout.util.InterfaceWindows.bounds(client) : Collections.emptyList(),
 				inputEpoch, scaled ? (double) real.width / surface.width : 1,
 				scaled ? (double) real.height / surface.height : 1);
 	}

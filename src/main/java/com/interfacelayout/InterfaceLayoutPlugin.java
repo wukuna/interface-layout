@@ -73,6 +73,8 @@ public class InterfaceLayoutPlugin extends Plugin
 	private com.interfacelayout.layout.orbs.SoulreaperOrbCompatibility soulreaperOrbs;
 	@Inject
 	private com.interfacelayout.ui.InterfaceLayoutSidebar sidebar;
+	@Inject
+	private com.interfacelayout.layout.orbs.MinimapIcons minimapIcons;
 
 	@Override
 	public void configure(Binder binder)
@@ -83,6 +85,8 @@ public class InterfaceLayoutPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		minimapIcons.start();
+		eventBus.register(minimapIcons);
 		anchors.start();
 		sidebar.start();
 		eventBus.register(sidebar);
@@ -111,6 +115,8 @@ public class InterfaceLayoutPlugin extends Plugin
 	@Override
 	protected void shutDown() throws Exception
 	{
+		eventBus.unregister(minimapIcons);
+		minimapIcons.stop();
 		externalAnchors.stop();
 		anchorTemplates.stop();
 		anchorEditor.stop();

@@ -15,6 +15,13 @@ hideActivity
 hideBottomMenu
 hideCompass
 hideCompassWithMinimap
+hideMinimapIcons
+excludeBank
+excludeWater
+excludeDungeon
+excludeQuest
+excludeDiary
+excludeAgility
 hideExtraSpecialAttackBar
 hideGravestone
 hideHp

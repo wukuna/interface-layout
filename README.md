@@ -9,7 +9,8 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 ## What you can do
 
 - **Collapse tab groups.** In **Menu Tabs → Display**, choose **Free position** and enable **Use overlay menu buttons** and **Tab drawers**. Right-click a tab and choose **Make tab drawer**. Right-click the arrow to set the direction, choose whether to close after selection, or clear the drawer.
-- **Create anchor layouts:** group compatible controls, overlays and infoboxes in Free, Row, Column or Wrap containers, with import, drag-to-attach, locking and Undo.
+- **Create anchor layouts** with controls, overlays and infoboxes in Free, Row, Column or Wrap containers. In either resizable mode you can also anchor the side panel that holds your inventory.
+- **Hide minimap icons** and choose which landmarks to keep, including banks, water sources, dungeons, quest starts, Achievement Diary taskmasters and agility icons.
 - **Build menu layouts:** keep native rows, start with vertical bars, or create custom groups and detached buttons.
 - **Scale overlay buttons:** adjust all menu buttons together from **25–200%**.
 - **Keep your artwork:** **Resource pack** is the default icon source, including custom spellbooks. **Faithful contours** is an optional style and a fallback for missing pack replacements.

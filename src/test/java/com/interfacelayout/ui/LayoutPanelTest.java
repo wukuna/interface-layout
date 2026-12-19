@@ -76,6 +76,30 @@ public class LayoutPanelTest
 	}
 
 	@Test
+	public void minimapIconExclusionsOnlyShowWhenFilteringAndKeepTheirValues() throws Exception
+	{
+		setup();
+		when(config.excludeBank()).thenReturn(true);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			InterfaceLayoutPanel panel = new InterfaceLayoutPanel(config, settings);
+			selectTab(panel, "Orbs");
+			expand(panel);
+			assertTrue(visible(control(panel, "hideMinimapIcons")));
+			for (boolean enabled : new boolean[] { false, true, false, true })
+			{
+				when(config.hideMinimapIcons()).thenReturn(enabled);
+				panel.refresh();
+				for (String key : List.of("excludeBank", "excludeWater", "excludeDungeon", "excludeQuest",
+						"excludeDiary", "excludeAgility"))
+					assertEquals(key, enabled, visible(control(panel, key)));
+				assertTrue(((JCheckBox) control(panel, "excludeBank")).isSelected());
+			}
+		});
+		assertTrue(pending.isEmpty());
+	}
+
+	@Test
 	public void sharedRimIsOnlyShownWithCircularMinimapFrame() throws Exception
 	{
 		setup();

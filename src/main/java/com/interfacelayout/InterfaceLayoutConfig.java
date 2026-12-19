@@ -643,6 +643,48 @@ public interface InterfaceLayoutConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(keyName = "hideMinimapIcons", name = "Hide minimap icons", description = "Hide landmarks only. Keeps dots, flags, and guidance arrows.", hidden = true)
+	default boolean hideMinimapIcons()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeBank", name = "Exclude bank", description = "Keep bank icons visible.", hidden = true)
+	default boolean excludeBank()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeWater", name = "Exclude water sources", description = "Keep water and stagnant water sources visible.", hidden = true)
+	default boolean excludeWater()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeDungeon", name = "Exclude dungeons", description = "Keep dungeon entrances visible.", hidden = true)
+	default boolean excludeDungeon()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeQuest", name = "Exclude quest icons", description = "Keep quest starts visible.", hidden = true)
+	default boolean excludeQuest()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeDiary", name = "Exclude achievement diary", description = "Keep Achievement Diary taskmasters visible.", hidden = true)
+	default boolean excludeDiary()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "excludeAgility", name = "Exclude agility icons", description = "Keep agility courses and shortcuts visible.", hidden = true)
+	default boolean excludeAgility()
+	{
+		return false;
+	}
+
 	@ConfigItem(keyName = "hideCompassWithMinimap", name = "Hide compass with minimap", description = "Hide the compass when Hide minimap is enabled. Keeps the separate compass setting.", hidden = true)
 	default boolean hideCompassWithMinimap()
 	{

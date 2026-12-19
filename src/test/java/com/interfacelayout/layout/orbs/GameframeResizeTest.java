@@ -20,6 +20,7 @@ import net.runelite.api.GameState;
 import net.runelite.api.events.BeforeRender;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.events.ProfileChanged;
+import net.runelite.client.ui.overlay.OverlayManager;
 import org.junit.Test;
 import static org.mockito.Mockito.*;
 
@@ -45,6 +46,7 @@ public class GameframeResizeTest
 			{
 				bind(Client.class).toInstance(client);
 				bind(ClientThread.class).toInstance(mock(ClientThread.class));
+				bind(OverlayManager.class).toInstance(mock(OverlayManager.class));
 				bind(MenuStoneController.class).toProvider(() -> menu);
 				bind(FreePositionController.class).toProvider(() -> free);
 				bind(MenuOverlayBridge.class).toProvider(() -> menuOverlays);

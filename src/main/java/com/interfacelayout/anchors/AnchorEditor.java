@@ -134,15 +134,31 @@ public final class AnchorEditor extends MouseAdapter
 	public synchronized MouseEvent mousePressed(MouseEvent event)
 	{
 		swallow = false;
-		if (!active || !held || !coordinator.editing() || event.isConsumed() || event.getButton() != MouseEvent.BUTTON1)
-			return event;
-		if (event.isShiftDown() && (config.dragHotkey().getModifiers() & java.awt.event.InputEvent.SHIFT_DOWN_MASK) == 0
-				&& config.dragHotkey().getKeyCode() != java.awt.event.KeyEvent.VK_SHIFT)
+		if (!active || !held || event.isConsumed())
 			return event;
 		AnchorCoordinator.Snapshot view = coordinator.snapshot();
 		if (!view.inputAllowed)
 			return event;
 		Point point = view.mousePoint(event);
+		Rectangle panel = view.geometry.targets.get(SidePanelAnchor.ID);
+		if (panel != null && panel.contains(point) && view.windows.stream().noneMatch(window -> window.contains(point)))
+		{
+			AnchorLayout.Anchor owner = AnchorMemberDrag.owner(view.layout, SidePanelAnchor.ID);
+			if (owner != null && (owner.locked || !coordinator.editing() || event.getButton() == MouseEvent.BUTTON3))
+			{
+				if (event.getButton() == MouseEvent.BUTTON1 || event.getButton() == MouseEvent.BUTTON3)
+				{
+					swallow = true;
+					event.consume();
+				}
+				return event;
+			}
+		}
+		if (!coordinator.editing() || event.getButton() != MouseEvent.BUTTON1)
+			return event;
+		if (event.isShiftDown() && (config.dragHotkey().getModifiers() & java.awt.event.InputEvent.SHIFT_DOWN_MASK) == 0
+				&& config.dragHotkey().getKeyCode() != java.awt.event.KeyEvent.VK_SHIFT)
+			return event;
 		member = null;
 		headerDrag = false;
 		List<AnchorLayout.Anchor> anchors = new ArrayList<>(view.layout.anchors);

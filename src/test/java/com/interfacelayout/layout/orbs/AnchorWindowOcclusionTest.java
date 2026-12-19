@@ -27,6 +27,7 @@ import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.ui.overlay.OverlayManager;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
@@ -121,6 +122,7 @@ public class AnchorWindowOcclusionTest
 				inject(shield, "client", client);
 				inject(shield, "config", config);
 				inject(adapter, "frame", frame);
+				inject(adapter, "sidePanel", new SidePanelAnchor(client, mock(OverlayManager.class)));
 				inject(adapter, "shield", shield);
 				inject(adapter, "events", events);
 				inject(adapter, "thread", thread);

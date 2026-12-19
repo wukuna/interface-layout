@@ -63,10 +63,11 @@ public class AnchorDragEditorTest
 	{
 		final Rectangle bounds = new Rectangle(50, 60, 34, 34);
 		String state = "VISIBLE";
+		String target = "layout.orb.prayer";
 
 		public String id()
 		{
-			return "layout.orb.prayer";
+			return target;
 		}
 
 		public String name()
@@ -241,6 +242,43 @@ public class AnchorDragEditorTest
 		verify(configs, times(1)).setConfiguration(eq("interfacelayout"), eq("anchorsV1"), any());
 		coordinator.undo();
 		flush();
+		assertTrue(store.snapshot().find(anchor).members.isEmpty());
+	}
+
+	@Test
+	public void panelDragsInAndOutAndRuneLiteCannotResetItWhileAttached()
+	{
+		control.target = SidePanelAnchor.ID;
+		control.bounds.setSize(204, 275);
+		frame();
+		press();
+		drag(255, 255);
+		release(255, 255);
+		flush();
+		frame();
+		assertEquals(SidePanelAnchor.ID, store.snapshot().find(anchor).members.get(0).target);
+		coordinator.editing(false);
+		frame();
+		assertTrue(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 270, 270)).isConsumed());
+		assertFalse(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 80, 80)).isConsumed());
+		hotkey.hotkeyReleased();
+		assertFalse(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 270, 270)).isConsumed());
+		hotkey.hotkeyPressed();
+		coordinator.editing(true);
+		coordinator.edit(layout -> layout.find(anchor).locked = true);
+		flush();
+		frame();
+		assertTrue(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 270, 270)).isConsumed());
+		assertNull(coordinator.memberPreview());
+		coordinator.edit(layout -> layout.find(anchor).locked = false);
+		flush();
+		frame();
+		assertTrue(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 270, 270)).isConsumed());
+		drag(700, 420);
+		release(700, 420);
+		flush();
+		frame();
+		assertTrue(control.kept);
 		assertTrue(store.snapshot().find(anchor).members.isEmpty());
 	}
 

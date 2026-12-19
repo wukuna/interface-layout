@@ -6,6 +6,7 @@ import java.awt.Point;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.Collection;
+import net.runelite.api.Client;
 import net.runelite.client.ui.overlay.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -51,14 +52,23 @@ public class AnchorOverlayLeaseTest
 		}
 	}
 
-	private OverlayManager manager() throws Exception
+	static OverlayManager manager(Client client) throws Exception
 	{
 		Constructor<?> constructor = OverlayManager.class.getDeclaredConstructors()[0];
 		constructor.setAccessible(true);
 		Class<?>[] types = constructor.getParameterTypes();
 		Object[] args = new Object[types.length];
 		for (int i = 0; i < args.length; i++)
-			args[i] = mock(types[i]);
+		{
+			args[i] = types[i] == Client.class ? client : mock(types[i]);
+			if (args[i] instanceof Overlay)
+			{
+				Overlay overlay = (Overlay) args[i];
+				when(overlay.getLayer()).thenReturn(OverlayLayer.ABOVE_SCENE);
+				when(overlay.getPosition()).thenReturn(OverlayPosition.DYNAMIC);
+				when(overlay.getName()).thenReturn(types[i].getSimpleName());
+			}
+		}
 		return (OverlayManager) constructor.newInstance(args);
 	}
 
@@ -72,7 +82,7 @@ public class AnchorOverlayLeaseTest
 	@Test
 	public void repeatedOwnedMovesPreserveLayersSizesAndOtherOverlayValidation() throws Exception
 	{
-		OverlayManager manager = manager();
+		OverlayManager manager = manager(mock(Client.class));
 		Control a = new Control(), b = new Control();
 		manager.add(a);
 		manager.add(b);
@@ -99,7 +109,7 @@ public class AnchorOverlayLeaseTest
 	@Test
 	public void profilePreparationRestoresMovabilityBeforeRuneLiteLoadsNewPreferences() throws Exception
 	{
-		OverlayManager manager = manager();
+		OverlayManager manager = manager(mock(Client.class));
 		Control overlay = new Control();
 		manager.add(overlay);
 		overlay.setPreferredLocation(new Point(10, 20));

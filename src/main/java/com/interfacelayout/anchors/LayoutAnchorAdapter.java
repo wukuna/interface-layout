@@ -30,6 +30,8 @@ public final class LayoutAnchorAdapter implements AnchorParticipant.Provider
 	@Inject
 	private GameframeCoordinator frame;
 	@Inject
+	private SidePanelAnchor sidePanel;
+	@Inject
 	private ShieldSpecialOrb shield;
 	@Inject
 	private EventBus events;
@@ -80,6 +82,8 @@ public final class LayoutAnchorAdapter implements AnchorParticipant.Provider
 		});
 		result.addAll(menus.values());
 		result.add(shieldTarget);
+		if (sidePanel.discover())
+			result.add(sidePanel);
 		return result;
 	}
 
@@ -102,6 +106,7 @@ public final class LayoutAnchorAdapter implements AnchorParticipant.Provider
 	@Override
 	public void reset()
 	{
+		sidePanel.reset();
 		menus.clear();
 		orbs.clear();
 	}

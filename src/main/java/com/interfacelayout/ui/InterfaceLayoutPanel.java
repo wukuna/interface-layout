@@ -168,6 +168,16 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.toggle(map, "hideCompass", "Show compass", config::hideCompass, true);
 		controls.toggle(map, "hideCompassWithMinimap", "Hide compass with minimap", config::hideCompassWithMinimap, false);
 		controls.tooltip("hideCompassWithMinimap", "Links visibility without changing Show compass. A compass-only shortcut is also available in the plugin settings under Keyboard shortcut.");
+		controls.toggle(map, "hideMinimapIcons", "Hide minimap icons", config::hideMinimapIcons, false);
+		controls.tooltip("hideMinimapIcons", "Hide landmarks only. Keeps dots, flags, and guidance arrows.");
+		JPanel icons = controls.when(map, config::hideMinimapIcons);
+		controls.toggle(icons, "excludeBank", "Exclude bank", config::excludeBank, false);
+		controls.toggle(icons, "excludeWater", "Exclude water sources", config::excludeWater, false);
+		controls.toggle(icons, "excludeDungeon", "Exclude dungeons", config::excludeDungeon, false);
+		controls.toggle(icons, "excludeQuest", "Exclude quest icons", config::excludeQuest, false);
+		controls.toggle(icons, "excludeDiary", "Exclude achievement diary", config::excludeDiary, false);
+		controls.toggle(icons, "excludeAgility", "Exclude agility icons", config::excludeAgility, false);
+		controls.tooltip("excludeAgility", "Keep agility courses and shortcuts visible.");
 		controls.choice(map, "minimapShape", "Shape (Beta)", MinimapShape.values(), config::minimapShape);
 		controls.number(map, "minimapSize", "Size (%)", config::minimapSize, 75, 150);
 		controls.tooltip("minimapSize", "Changes the visible area at the same zoom. Resizable modes only. Square and custom sizes use a simple rim.");

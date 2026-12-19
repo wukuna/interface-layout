@@ -12,7 +12,7 @@ public final class OverlayLease
 	private final OverlayPosition position;
 	private final OverlayPosition originalPosition;
 	private final java.util.function.BiConsumer<Boolean, Boolean> mobility;
-	private final boolean movable, snappable;
+	private final boolean movable, snappable, nativeWidget;
 	private final net.runelite.client.ui.overlay.OverlayManager routes;
 	private volatile boolean invalidated;
 
@@ -33,6 +33,7 @@ public final class OverlayLease
 		this.routes = routes;
 		this.mobility = mobility;
 		originalPosition = overlay.getPosition();
+		nativeWidget = originalPosition == OverlayPosition.DYNAMIC && mobility == null;
 		location = overlay.getPreferredLocation() == null ? null : new Point(overlay.getPreferredLocation());
 		position = overlay.getPreferredPosition();
 		movable = overlay.isMovable();
@@ -41,13 +42,19 @@ public final class OverlayLease
 		hold();
 	}
 
+	boolean active()
+	{
+		return !invalidated;
+	}
+
 	public void hold()
 	{
 		if (invalidated)
 			return;
 		boolean changed = overlay.isMovable() || overlay.getPosition() != OverlayPosition.DYNAMIC
 				|| overlay.getPreferredPosition() != OverlayPosition.DYNAMIC || overlay.getPreferredLocation() != null;
-		overlay.setPosition(OverlayPosition.DYNAMIC);
+		if (!nativeWidget)
+			overlay.setPosition(OverlayPosition.DYNAMIC);
 		overlay.setPreferredPosition(OverlayPosition.DYNAMIC);
 		overlay.setPreferredLocation(null);
 		if (changed)
@@ -56,6 +63,8 @@ public final class OverlayLease
 
 	public void move(Point point)
 	{
+		if (invalidated)
+			return;
 		hold();
 		overlay.getBounds().setLocation(point);
 	}
@@ -78,11 +87,18 @@ public final class OverlayLease
 			if (size != null)
 				overlay.setPreferredSize(size);
 		}
-		overlay.setPosition(originalPosition);
+		if (!nativeWidget)
+			overlay.setPosition(originalPosition);
 		if (mobility != null)
 			mobility.accept(movable, snappable);
 		overlay.setPreferredLocation(keep && manager != null ? current : location);
 		overlay.setPreferredPosition(keep ? null : position);
+		if (nativeWidget)
+		{
+			overlay.revalidate();
+			if (keep && manager != null)
+				manager.saveOverlay(overlay);
+		}
 		refreshRoutes(routes);
 	}
 

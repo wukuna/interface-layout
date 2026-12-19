@@ -68,6 +68,8 @@ Under **Menu Tabs → Display**, choose **Free position** and turn on **Use over
 
 ### Minimap and Wilderness controls
 
+Under **Orbs → Minimap & compass**, turn on **Hide minimap icons**. Check an **Exclude** option to keep that category visible. You can keep banks, water sources, dungeons, quest starts, Achievement Diary taskmasters and agility icons. Dots, destination flags and guidance arrows stay visible.
+
 With **Orbs → Free placement** in Resizable Modern, **Dock above closed tabs** temporarily moves the unanchored minimap and free controls above the tabs when you close the side panel. Anchored controls stay in place. Turn off the option to hide the minimap with the side panel to see this setting.
 
 Under **Other map controls**, enable **Separate Wilderness level** to move the level independently. While the indicator is visible, Alt-drag the skull or level and release the mouse before releasing Alt. **Hide Wilderness skull** keeps the level visible.
@@ -249,6 +251,8 @@ Legacy Compact Orbs and Menu Stones Hider settings are imported once per RuneLit
 Disable other plugins that move or hide the same controls before using Interface Layout. Declared conflicts include **Compact Orbs**, **Menu Stones Hider**, **Fixed Resizable Hybrid**, **Orb Hider**, **Minimap Hider**, **Movable Orbs** and **Custom Game Tabs**. Custom Game Tabs and Interface Layout both own the menu-tab surfaces; use one at a time.
 
 ### Built-in anchors and Custom UI Anchors
+
+In Resizable Classic or Resizable Modern, open your inventory and enable **Edit anchors**. Hold your RuneLite drag key (usually Alt) and drag the inventory panel into an anchor. Switching tabs keeps the whole side panel there. Drag it outside the anchor to detach it.
 
 Use **Anchors** to create Free, Row, Column or Wrap containers, import an existing Custom UI Anchors setup, and arrange compatible controls. **Edit anchors** plus the RuneLite drag hotkey enables drag-to-attach and dragging outside to detach. Ordinary movable overlays and infobox groups do not require prior selection in Other overlays. Enable, lock, spacing and size changes apply immediately; text inputs use normal commit behavior. Undo restores the previous edit.
 

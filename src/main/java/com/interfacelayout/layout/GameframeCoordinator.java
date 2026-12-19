@@ -1,5 +1,6 @@
 package com.interfacelayout.layout;
 
+import com.interfacelayout.anchors.SidePanelAnchor;
 import com.interfacelayout.layout.orbs.OrbConstants.Script;
 import com.interfacelayout.layout.orbs.OrbController;
 import com.interfacelayout.layout.edit.InterfaceEditor;
@@ -35,6 +36,8 @@ public class GameframeCoordinator
 	private WidgetBoundsExpander expander;
 	@Inject
 	private MenuStoneController menu;
+	@Inject
+	private SidePanelAnchor sidePanel;
 	@Inject
 	private com.interfacelayout.layout.menu.MenuOverlayBridge menuOverlays;
 	@Inject
@@ -117,7 +120,11 @@ public class GameframeCoordinator
 		if (canvasWidth <= 0 || canvasHeight <= 0)
 			return;
 		restore();
+		if (sidePanel != null)
+			sidePanel.beforeMenuLayout();
 		menu.apply();
+		if (sidePanel != null)
+			sidePanel.afterMenuLayout();
 		if (minimapViewport != null)
 			minimapViewport.apply();
 		free.apply();
