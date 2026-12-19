@@ -327,9 +327,8 @@ public final class AnchorCoordinator
 			applyDrag(draft, preview);
 			lastDrag = preview;
 		}
-		AnchorGeometry.Result result = geometry.solve(
-				preview != null && preview.session.equals(session) && draft != null ? draft : layout, targets,
-				new Dimension(client.getCanvasWidth(), client.getCanvasHeight()));
+		AnchorLayout current = preview != null && preview.session.equals(session) && draft != null ? draft : layout;
+		AnchorGeometry.Result result = solve(current, targets);
 		applyPlacements(result);
 		if (!result.targets.isEmpty())
 			send("settle", Map.of("request", request));
@@ -338,6 +337,12 @@ public final class AnchorCoordinator
 		memberPreview = member != null && member.valid(view)
 				? new MemberPreview(member, member.plan(view, store.snapshot()))
 				: null;
+	}
+
+	private AnchorGeometry.Result solve(AnchorLayout current, Map<String, AnchorGeometry.Target> targets)
+	{
+		return geometry.solve(current, targets, new Dimension(client.getCanvasWidth(), client.getCanvasHeight()),
+				PlayerAnchor.capture(client, current));
 	}
 
 	private Map<String, AnchorGeometry.Target> measureTargets()
@@ -458,9 +463,7 @@ public final class AnchorCoordinator
 					|| store.error() != null)
 				return;
 			Map<String, AnchorGeometry.Target> targets = measureTargets();
-			Snapshot current = capture(
-					geometry.solve(layout, targets, new Dimension(client.getCanvasWidth(), client.getCanvasHeight())),
-					targets);
+			Snapshot current = capture(solve(layout, targets), targets);
 			AnchorLayout next = store.snapshot();
 			AnchorMemberDrag.Drop drop = value.plan(current, next);
 			if (drop != null)
@@ -488,8 +491,10 @@ public final class AnchorCoordinator
 	private void applyDrag(AnchorLayout layout, Drag drag)
 	{
 		AnchorLayout.Anchor anchor = layout.find(drag.id);
-		if (anchor == null || anchor.locked)
+		if (anchor == null || anchor.locked || anchor.playerRelative && view.geometry.player == null)
 			return;
+		AnchorLayout.Reference pin = anchor.pin();
+		int x = anchor.offsetX(), y = anchor.offsetY();
 		if (drag.initial != null)
 		{
 			if (drag.resize)
@@ -507,38 +512,31 @@ public final class AnchorCoordinator
 				anchor.width = Math.max(20, Math.min(16384, drag.initial.width + minX + drag.dx));
 				anchor.height = Math.max(20, Math.min(16384, drag.initial.height + minY + drag.dy));
 			}
-			AnchorGeometry.Result resolved = geometry.solve(layout, view.targets, view.canvas);
-			Rectangle bounds = resolved.anchors.get(anchor.id), reference = new Rectangle(view.canvas);
-			if (bounds == null)
+			AnchorGeometry.Result resolved = geometry.solve(layout, view.targets, view.canvas, view.geometry.player);
+			Rectangle bounds = resolved.anchors.get(anchor.id);
+			Rectangle reference = resolved.reference(anchor, view.targets, view.canvas);
+			if (bounds == null || reference == null)
 				return;
-			if (!anchor.parent.isEmpty())
-			{
-				AnchorGeometry.Target parent = view.targets.get(anchor.parent);
-				if (parent == null)
-					return;
-				reference = resolved.targets.getOrDefault(anchor.parent, parent.bounds);
-			}
-			anchor.x = drag.initial.x + (drag.resize ? 0 : drag.dx) - reference.x
-					- (int) Math.round((reference.width - bounds.width) * anchor.reference.x);
-			anchor.y = drag.initial.y + (drag.resize ? 0 : drag.dy) - reference.y
-					- (int) Math.round((reference.height - bounds.height) * anchor.reference.y);
+			x = drag.initial.x + (drag.resize ? 0 : drag.dx) - reference.x
+					- (int) Math.round((reference.width - bounds.width) * pin.x);
+			y = drag.initial.y + (drag.resize ? 0 : drag.dy) - reference.y
+					- (int) Math.round((reference.height - bounds.height) * pin.y);
 		}
 		else if (drag.resize)
 		{
 			int width = Math.max(20, Math.min(16384, anchor.width + drag.dx)),
 					height = Math.max(20, Math.min(16384, anchor.height + drag.dy));
-			anchor.x += (int) Math.round((width - anchor.width) * anchor.reference.x);
-			anchor.y += (int) Math.round((height - anchor.height) * anchor.reference.y);
+			x += (int) Math.round((width - anchor.width) * pin.x);
+			y += (int) Math.round((height - anchor.height) * pin.y);
 			anchor.width = width;
 			anchor.height = height;
 		}
 		else
 		{
-			anchor.x += drag.dx;
-			anchor.y += drag.dy;
+			x += drag.dx;
+			y += drag.dy;
 		}
-		anchor.x = Math.max(-32768, Math.min(32768, anchor.x));
-		anchor.y = Math.max(-32768, Math.min(32768, anchor.y));
+		anchor.setOffset(Math.max(-32768, Math.min(32768, x)), Math.max(-32768, Math.min(32768, y)));
 	}
 
 	public void edit(Consumer<AnchorLayout> change)
@@ -562,8 +560,7 @@ public final class AnchorCoordinator
 			copy.id = UUID.randomUUID().toString();
 			copy.name = source.name.substring(0, Math.min(53, source.name.length())) + " copy";
 			copy.members.clear();
-			copy.x = Math.min(32768, copy.x + 12);
-			copy.y = Math.min(32768, copy.y + 12);
+			copy.setOffset(Math.min(32768, copy.offsetX() + 12), Math.min(32768, copy.offsetY() + 12));
 			next.anchors.add(copy);
 		});
 	}

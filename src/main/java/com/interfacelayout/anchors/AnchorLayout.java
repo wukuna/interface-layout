@@ -43,6 +43,24 @@ public final class AnchorLayout
 		}
 	}
 
+	public enum PlayerSide
+	{
+		RIGHT(Reference.LEFT), LEFT(Reference.RIGHT), ABOVE(Reference.BOTTOM), BELOW(Reference.TOP);
+
+		final Reference pin;
+
+		PlayerSide(Reference pin)
+		{
+			this.pin = pin;
+		}
+
+		@Override
+		public String toString()
+		{
+			return name().charAt(0) + name().substring(1).toLowerCase(java.util.Locale.ROOT);
+		}
+	}
+
 	public static final class Anchor
 	{
 		public String id = UUID.randomUUID().toString();
@@ -51,6 +69,9 @@ public final class AnchorLayout
 		public boolean locked;
 		public String parent = "";
 		public Reference reference = Reference.TOP_LEFT;
+		public boolean playerRelative;
+		public PlayerSide playerSide = PlayerSide.RIGHT;
+		public int playerX, playerY;
 		public int x = 30, y = 30, width = 240, height = 100;
 		public int padding = 4, gap = 4;
 		public Arrangement arrangement = Arrangement.FREE;
@@ -60,6 +81,35 @@ public final class AnchorLayout
 		public int backgroundColor = 0x8023262b;
 		public int borderColor = 0xff64788c;
 		public List<Member> members = new ArrayList<>();
+
+		Reference pin()
+		{
+			return playerRelative ? playerSide.pin : reference;
+		}
+
+		int offsetX()
+		{
+			return playerRelative ? playerX : x;
+		}
+
+		int offsetY()
+		{
+			return playerRelative ? playerY : y;
+		}
+
+		void setOffset(int dx, int dy)
+		{
+			if (playerRelative)
+			{
+				playerX = dx;
+				playerY = dy;
+			}
+			else
+			{
+				x = dx;
+				y = dy;
+			}
+		}
 
 		@Override
 		public String toString()
@@ -98,6 +148,8 @@ public final class AnchorLayout
 			require(anchor.reference != null && anchor.arrangement != null && anchor.alignment != null,
 					"Invalid arrangement");
 			require(offset(anchor.x) && offset(anchor.y), "Anchor offset is too large");
+			require(anchor.playerSide != null && offset(anchor.playerX) && offset(anchor.playerY),
+					"Invalid player position");
 			require(size(anchor.width) && size(anchor.height), "Anchor size must be 1–16384");
 			require(anchor.padding >= 0 && anchor.padding <= 100 && anchor.gap >= 0 && anchor.gap <= 100,
 					"Use spacing from 0 to 100");

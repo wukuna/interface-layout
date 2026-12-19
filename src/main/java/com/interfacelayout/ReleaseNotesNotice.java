@@ -22,7 +22,7 @@ final class ReleaseNotesNotice
 	static final String RELEASE = "2026-12-15-tab-drawers";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Anchor the side panel in Resizable Classic or Modern. Classic now blocks stray clicks and zoom.",
+			"Anchors can follow your character. Anchor the side panel in Classic or Modern. Classic blocks stray clicks and zoom.",
 			"Hide minimap icons and choose which landmarks to keep visible.",
 			"Save Small and Large layouts, enable Tab drawers or move the Wilderness level separately.",
 			"Dock the minimap above closed tabs in Modern mode."

@@ -7,7 +7,10 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import net.runelite.api.Client;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.RuneLiteConfig;
+import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.ui.overlay.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -128,13 +131,18 @@ public class ExternalAnchorAdapterTest
 		verify(config, never()).setConfiguration(anyString(), anyString(), any());
 	}
 
-	@Test
-	public void nativeInfoboxGroupsCanBeDiscoveredAndPlacedDuringEditingWithoutOptIn() throws Exception
+	static Overlay timerGroup(Client client, RuneLiteConfig config, EventBus events) throws Exception
 	{
 		var constructor = net.runelite.client.ui.overlay.infobox.InfoBoxOverlay.class.getDeclaredConstructors()[0];
 		constructor.setAccessible(true);
-		Overlay group = (Overlay) constructor.newInstance(null, null, null, null, null, "Timers",
+		return (Overlay) constructor.newInstance(null, null, client, config, events, "Timers",
 				net.runelite.client.ui.overlay.components.ComponentOrientation.HORIZONTAL);
+	}
+
+	@Test
+	public void nativeInfoboxGroupsCanBeDiscoveredAndPlacedDuringEditingWithoutOptIn() throws Exception
+	{
+		Overlay group = timerGroup(null, null, null);
 		OverlayManager manager = manager();
 		manager.add(group);
 		ConfigManager config = mock(ConfigManager.class);

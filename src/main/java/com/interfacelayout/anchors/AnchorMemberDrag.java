@@ -177,7 +177,8 @@ final class AnchorMemberDrag
 			try
 			{
 				next.validate();
-				AnchorGeometry.Result placement = new AnchorGeometry().solve(next, view.targets, view.canvas);
+				AnchorGeometry.Result placement = new AnchorGeometry().solve(next, view.targets, view.canvas,
+						view.geometry.player);
 				Rectangle resolved = placement.targets.get(target);
 				return resolved == null ? null
 						: new Drop(anchor.id, anchor.name, resolved, placement.anchors.get(anchor.id));

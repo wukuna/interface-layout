@@ -979,6 +979,183 @@ public class AnchorDragEditorTest
 		assertEquals(new Point(270, 280), control.bounds.getLocation());
 	}
 
+	@Test
+	public void timerGroupFollowsPlayerWhileAnotherAnchorStaysPutAndRestoresAfterDetach() throws Exception
+	{
+		projectPlayer();
+		var timer = ExternalAnchorAdapterTest.timerGroup(client, settings, events);
+		timer.setPreferredLocation(new Point(50, 125));
+		timer.getBounds().setBounds(50, 125, 36, 36);
+		when(overlays.anyMatch(any())).thenAnswer(call ->
+				((java.util.function.Predicate<net.runelite.client.ui.overlay.Overlay>) call.getArgument(0)).test(timer));
+		ExternalAnchorAdapter external = injector.getInstance(ExternalAnchorAdapter.class);
+		external.start();
+		try
+		{
+			AnchorLayout.Anchor follow = new AnchorLayout.Anchor();
+			follow.playerRelative = true;
+			follow.width = 40;
+			follow.height = 40;
+			follow.padding = 2;
+			follow.arrangement = AnchorLayout.Arrangement.ROW;
+			coordinator.edit(next -> next.anchors.add(follow));
+			flush();
+			frame();
+			Rectangle original = new Rectangle(coordinator.snapshot().geometry.anchors.get(anchor));
+			assertTrue(mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 56, 130)).isConsumed());
+			drag(550, 340);
+			frame();
+			assertEquals(new Point(538, 332), coordinator.memberPreview().drop.member.getLocation());
+			release(550, 340);
+			flush();
+			frame();
+			assertEquals(new Point(538, 332), timer.getBounds().getLocation());
+			coordinator.editing(false);
+			timer.getBounds().setSize(112, 36);
+			when(client.getCameraX()).thenReturn(6272);
+			frame();
+			assertEquals(new Point(602, 332), timer.getBounds().getLocation());
+			assertEquals(original, coordinator.snapshot().geometry.anchors.get(anchor));
+			assertEquals(116, coordinator.snapshot().geometry.anchors.get(follow.id).width);
+			coordinator.edit(next -> next.find(follow.id).enabled = false);
+			flush();
+			frame();
+			assertEquals(new Point(50, 125), timer.getPreferredLocation());
+			coordinator.edit(next -> next.find(follow.id).enabled = true);
+			flush();
+			frame();
+			assertEquals(new Point(602, 332), timer.getBounds().getLocation());
+			coordinator.detach(store.snapshot().find(follow.id).members.get(0).target);
+			flush();
+			frame();
+			assertTrue(store.snapshot().find(follow.id).members.isEmpty());
+			assertEquals(new Point(602, 332), timer.getPreferredLocation());
+		}
+		finally
+		{
+			external.stop();
+		}
+	}
+
+	private void projectPlayer()
+	{
+		net.runelite.api.Player local = mock(net.runelite.api.Player.class);
+		net.runelite.api.WorldView world = mock(net.runelite.api.WorldView.class);
+		when(local.getWorldView()).thenReturn(world);
+		var location = new net.runelite.api.coords.LocalPoint(6400, 6400, world);
+		when(local.getLocalLocation()).thenReturn(location);
+		when(local.getLogicalHeight()).thenReturn(200);
+		when(client.getLocalPlayer()).thenReturn(local);
+		when(client.getWorldView(net.runelite.api.WorldView.TOPLEVEL)).thenReturn(world);
+		when(world.getSizeX()).thenReturn(104);
+		when(world.getSizeY()).thenReturn(104);
+		when(world.getTileSettings()).thenReturn(new byte[4][104][104]);
+		when(world.getTileHeights()).thenReturn(new int[4][105][105]);
+		when(client.getTopLevelWorldView()).thenReturn(world);
+		when(client.getViewportWidth()).thenReturn(1000);
+		when(client.getViewportHeight()).thenReturn(700);
+		when(client.getScale()).thenReturn(512);
+		when(client.getCameraX()).thenReturn(6400);
+		when(client.getCameraY()).thenReturn(5376);
+		when(client.getCameraZ()).thenReturn(-100);
+	}
+
+	@Test
+	public void playerCheckboxSwitchesOffsetsAndRecoversTheScreenAnchor() throws Exception
+	{
+		AnchorPanel panel = panel();
+		Rectangle original = new Rectangle(coordinator.snapshot().geometry.anchors.get(anchor));
+		verify(client, never()).getLocalPlayer();
+		projectPlayer();
+		SwingUtilities.invokeAndWait(() -> check(panel, "Position player relative").doClick());
+		flush();
+		frame();
+		refresh(panel);
+		assertTrue(store.snapshot().find(anchor).playerRelative);
+		assertEquals(new Rectangle(536, 300, 240, 100), coordinator.snapshot().geometry.anchors.get(anchor));
+		SwingUtilities.invokeAndWait(() ->
+		{
+			assertEquals(0, spinner(panel, "anchorX").getValue());
+			spinner(panel, "anchorX").setValue(-8);
+			spinner(panel, "anchorY").setValue(21);
+		});
+		flush();
+		frame();
+		refresh(panel);
+		assertEquals(new Rectangle(528, 321, 240, 100), coordinator.snapshot().geometry.anchors.get(anchor));
+		SwingUtilities.invokeAndWait(() -> check(panel, "Position player relative").doClick());
+		flush();
+		frame();
+		refresh(panel);
+		assertEquals(original, coordinator.snapshot().geometry.anchors.get(anchor));
+		assertEquals(-8, store.snapshot().find(anchor).playerX);
+		assertEquals(21, store.snapshot().find(anchor).playerY);
+	}
+
+	@Test
+	public void movingTheCameraTracksTheMemberWithoutWritingSettingsOrLosingTheBoxOnHop()
+	{
+		projectPlayer();
+		coordinator.edit(next -> next.find(anchor).playerRelative = true);
+		flush();
+		frame();
+		press();
+		drag(551, 320);
+		frame();
+		assertNotNull(coordinator.memberPreview());
+		release(551, 320);
+		flush();
+		frame();
+		assertEquals(new Point(546, 315), control.bounds.getLocation());
+		long revision = store.revision();
+		clearInvocations(configs);
+		when(client.getCameraX()).thenReturn(6272);
+		frame();
+		assertEquals(new Point(610, 315), control.bounds.getLocation());
+		when(client.getGameState()).thenReturn(GameState.LOADING);
+		frame();
+		assertTrue(coordinator.snapshot().geometry.targets.isEmpty());
+		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
+		var world = client.getTopLevelWorldView();
+		when(client.getTopLevelWorldView()).thenReturn(null);
+		frame();
+		assertTrue(coordinator.snapshot().geometry.targets.isEmpty());
+		when(client.getTopLevelWorldView()).thenReturn(world);
+		frame();
+		assertEquals(new Point(610, 315), control.bounds.getLocation());
+		assertEquals(revision, store.revision());
+		verify(configs, never()).setConfiguration(anyString(), anyString(), any());
+	}
+
+	@Test
+	public void playerDragAndResizePreserveCanvasOffsetsAcrossStretchAndLock()
+	{
+		projectPlayer();
+		coordinator.edit(next ->
+		{
+			AnchorLayout.Anchor a = next.find(anchor);
+			a.playerRelative = true;
+			a.playerSide = AnchorLayout.PlayerSide.ABOVE;
+		});
+		flush();
+		frame();
+		moveAndResize(anchor);
+		AnchorLayout.Anchor moved = store.snapshot().find(anchor);
+		assertEquals(200, moved.x);
+		assertEquals(200, moved.y);
+		Rectangle box = coordinator.snapshot().geometry.anchors.get(anchor);
+		coordinator.edit(next -> next.find(anchor).locked = true);
+		flush();
+		when(client.isStretchedEnabled()).thenReturn(true);
+		when(client.getRealDimensions()).thenReturn(new java.awt.Dimension(1000, 700));
+		when(client.getStretchedDimensions()).thenReturn(new java.awt.Dimension(1500, 1050));
+		frame();
+		assertEquals(box, coordinator.snapshot().geometry.anchors.get(anchor));
+		when(client.getCameraX()).thenReturn(6272);
+		frame();
+		assertEquals(box.x + 64, coordinator.snapshot().geometry.anchors.get(anchor).x);
+	}
+
 	private void moveAndResize(String id)
 	{
 		frame();

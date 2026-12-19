@@ -252,6 +252,8 @@ Disable other plugins that move or hide the same controls before using Interface
 
 ### Built-in anchors and Custom UI Anchors
 
+To keep timers beside your character, select an anchor and check **Position player relative**. Pick **Right**, **Left**, **Above** or **Below** under **Player side**. With **Edit anchors** on, hold your drag key (usually Alt) and drag the timer group into the anchor. Drag its header or adjust **Player offset X / Y** to fine-tune the position. Uncheck the option to restore that anchor’s previous parent and screen position. The anchor keeps its members and size.
+
 In Resizable Classic or Resizable Modern, open your inventory and enable **Edit anchors**. Hold your RuneLite drag key (usually Alt) and drag the inventory panel into an anchor. Switching tabs keeps the whole side panel there. Drag it outside the anchor to detach it.
 
 Use **Anchors** to create Free, Row, Column or Wrap containers, import an existing Custom UI Anchors setup, and arrange compatible controls. **Edit anchors** plus the RuneLite drag hotkey enables drag-to-attach and dragging outside to detach. Ordinary movable overlays and infobox groups do not require prior selection in Other overlays. Enable, lock, spacing and size changes apply immediately; text inputs use normal commit behavior. Undo restores the previous edit.

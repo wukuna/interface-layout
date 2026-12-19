@@ -41,6 +41,35 @@ public class AnchorLayoutStoreTest
 	}
 
 	@Test
+	public void oldAnchorsOptInIndividuallyAndKeepBothPositionsAcrossReloadAndUndo()
+	{
+		String legacy = "{\"version\":1,\"anchors\":[{\"id\":\"one\",\"x\":150,\"y\":80,\"parent\":\"bank\"},{\"id\":\"two\"}]}";
+		values.put("interfacelayout/anchorsV1", legacy);
+		store.load();
+		assertEquals(legacy, values.get("interfacelayout/anchorsV1"));
+		assertFalse(store.snapshot().find("one").playerRelative);
+		store.edit(layout ->
+		{
+			AnchorLayout.Anchor a = layout.find("one");
+			a.playerRelative = true;
+			a.playerSide = AnchorLayout.PlayerSide.BELOW;
+			a.setOffset(-41, 22);
+		});
+		String export = store.exportLayout();
+		store.load();
+		assertEquals(export, store.exportLayout());
+		assertFalse(store.snapshot().find("two").playerRelative);
+		assertEquals(-41, store.snapshot().find("one").offsetX());
+		assertEquals(AnchorLayout.PlayerSide.BELOW, store.snapshot().find("one").playerSide);
+		store.edit(layout -> layout.find("one").playerRelative = false);
+		assertEquals(150, store.snapshot().find("one").offsetX());
+		assertEquals(80, store.snapshot().find("one").offsetY());
+		assertEquals("bank", store.snapshot().find("one").parent);
+		store.undo();
+		assertEquals(export, store.exportLayout());
+	}
+
+	@Test
 	public void initialLoadAndReadsWriteNothing()
 	{
 		assertTrue(store.snapshot().anchors.isEmpty());

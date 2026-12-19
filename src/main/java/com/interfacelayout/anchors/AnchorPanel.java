@@ -130,7 +130,7 @@ public final class AnchorPanel extends JPanel
 		Anchor anchor = list.getSelectedValue();
 		String key = session + "/"
 				+ (anchor == null ? ""
-						: anchor.id + "/" + anchor.parent + "/" + anchor.arrangement + "/"
+						: anchor.id + "/" + anchor.parent + "/" + anchor.playerRelative + "/" + anchor.arrangement + "/"
 								+ anchor.members.stream().map(m -> m.target + ":" + m.reserveHidden)
 										.collect(java.util.stream.Collectors.joining("|")))
 				+ coordinator.snapshot().targets.keySet();
@@ -176,9 +176,22 @@ public final class AnchorPanel extends JPanel
 		field(details, "Name", name);
 		JCheckBox enabled = new JCheckBox("Enabled", anchor.enabled), locked = new JCheckBox("Locked", anchor.locked);
 		details.add(row(enabled, locked));
+		JCheckBox player = new JCheckBox("Position player relative", anchor.playerRelative);
+		player.setToolTipText("Follow your character. Uncheck to restore the saved parent and position.");
+		details.add(player);
+		player.addActionListener(event ->
+		{
+			boolean value = player.isSelected();
+			edit.accept(a -> a.playerRelative = value);
+		});
+		JComboBox<PlayerSide> side = new JComboBox<>(PlayerSide.values());
+		side.setSelectedItem(anchor.playerSide);
+		if (anchor.playerRelative)
+			field(details, "Player side", side);
 		JComboBox<Reference> reference = new JComboBox<>(Reference.values());
 		reference.setSelectedItem(anchor.reference);
-		field(details, "Relative to", reference);
+		if (!anchor.playerRelative)
+			field(details, "Relative to", reference);
 		JComboBox<String> parent = new JComboBox<>();
 		parent.addItem("Canvas");
 		List<String> parents = new ArrayList<>();
@@ -194,10 +207,11 @@ public final class AnchorPanel extends JPanel
 			parents.add(anchor.parent);
 		}
 		parent.setSelectedIndex(parents.indexOf(anchor.parent));
-		field(details, "Parent", parent);
-		JSpinner x = number(anchor.x, -32768, 32768), y = number(anchor.y, -32768, 32768),
+		if (!anchor.playerRelative)
+			field(details, "Parent", parent);
+		JSpinner x = number(anchor.offsetX(), -32768, 32768), y = number(anchor.offsetY(), -32768, 32768),
 				w = number(anchor.width, 1, 16384), h = number(anchor.height, 1, 16384);
-		field(details, "X / Y", row(x, y));
+		field(details, anchor.playerRelative ? "Player offset X / Y" : "X / Y", row(x, y));
 		field(details, "Width / height", row(w, h));
 		JComboBox<Arrangement> arrangement = new JComboBox<>(Arrangement.values());
 		arrangement.setSelectedItem(anchor.arrangement);
@@ -244,6 +258,11 @@ public final class AnchorPanel extends JPanel
 			boolean value = locked.isSelected();
 			edit.accept(a -> a.locked = value);
 		});
+		side.addActionListener(event ->
+		{
+			PlayerSide value = (PlayerSide) side.getSelectedItem();
+			edit.accept(a -> a.playerSide = value);
+		});
 		reference.addActionListener(event ->
 		{
 			Reference value = (Reference) reference.getSelectedItem();
@@ -275,8 +294,16 @@ public final class AnchorPanel extends JPanel
 			boolean value = border.isSelected();
 			edit.accept(a -> a.border = value);
 		});
-		changed(x, "anchorX", value -> edit.accept(a -> a.x = value));
-		changed(y, "anchorY", value -> edit.accept(a -> a.y = value));
+		changed(x, "anchorX", value -> edit.accept(a ->
+		{
+			if (a.playerRelative == anchor.playerRelative)
+				a.setOffset(value, a.offsetY());
+		}));
+		changed(y, "anchorY", value -> edit.accept(a ->
+		{
+			if (a.playerRelative == anchor.playerRelative)
+				a.setOffset(a.offsetX(), value);
+		}));
 		changed(w, "anchorWidth", value -> edit.accept(a -> a.width = value));
 		changed(h, "anchorHeight", value -> edit.accept(a -> a.height = value));
 		changed(padding, "anchorPadding", value -> edit.accept(a -> a.padding = value));
@@ -287,12 +314,14 @@ public final class AnchorPanel extends JPanel
 				name.setText(a.name);
 			enabled.setSelected(a.enabled);
 			locked.setSelected(a.locked);
+			player.setSelected(a.playerRelative);
+			side.setSelectedItem(a.playerSide);
 			reference.setSelectedItem(a.reference);
 			parent.setSelectedIndex(parents.indexOf(a.parent));
 			arrangement.setSelectedItem(a.arrangement);
 			alignment.setSelectedItem(a.alignment);
-			update(x, a.x);
-			update(y, a.y);
+			update(x, a.offsetX());
+			update(y, a.offsetY());
 			update(w, a.width);
 			update(h, a.height);
 			update(padding, a.padding);

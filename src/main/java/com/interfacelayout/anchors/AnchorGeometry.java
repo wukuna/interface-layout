@@ -57,9 +57,32 @@ public final class AnchorGeometry
 
 	public static final class Result
 	{
+		final PlayerAnchor player;
 		public final Map<String, Rectangle> anchors = new LinkedHashMap<>();
 		public final Map<String, Rectangle> targets = new LinkedHashMap<>();
 		public final List<String> overflow = new ArrayList<>();
+
+		public Result()
+		{
+			this(null);
+		}
+
+		Result(PlayerAnchor player)
+		{
+			this.player = player;
+		}
+
+		Rectangle reference(Anchor anchor, Map<String, Target> measured, Dimension canvas)
+		{
+			if (anchor.playerRelative)
+				return player == null ? null : player.origin(anchor.playerSide);
+			if (anchor.parent.isEmpty())
+				return new Rectangle(canvas);
+			Target parent = measured.get(anchor.parent);
+			if (parent == null || parent.state != State.VISIBLE && parent.state != State.OCCLUDED)
+				return null;
+			return targets.getOrDefault(anchor.parent, parent.bounds);
+		}
 	}
 
 	private static final class Cell
@@ -80,8 +103,13 @@ public final class AnchorGeometry
 
 	public Result solve(AnchorLayout layout, Map<String, Target> targets, Dimension canvas)
 	{
+		return solve(layout, targets, canvas, null);
+	}
+
+	Result solve(AnchorLayout layout, Map<String, Target> targets, Dimension canvas, PlayerAnchor player)
+	{
 		layout.validate();
-		Result result = new Result();
+		Result result = new Result(player);
 		if (canvas.width <= 0 || canvas.height <= 0)
 			return result;
 		Map<String, Anchor> ownership = new LinkedHashMap<>();
@@ -100,17 +128,11 @@ public final class AnchorGeometry
 					iterator.remove();
 					continue;
 				}
-				Rectangle reference = new Rectangle(canvas);
-				if (!anchor.parent.isEmpty())
-				{
-					Anchor owner = ownership.get(anchor.parent);
-					Target parent = targets.get(anchor.parent);
-					if (owner != null && !result.targets.containsKey(anchor.parent))
-						continue;
-					if (parent == null || parent.state != State.VISIBLE && parent.state != State.OCCLUDED)
-						continue;
-					reference = result.targets.getOrDefault(anchor.parent, parent.bounds);
-				}
+				if (!anchor.playerRelative && ownership.containsKey(anchor.parent) && !result.targets.containsKey(anchor.parent))
+					continue;
+				Rectangle reference = result.reference(anchor, targets, canvas);
+				if (reference == null)
+					continue;
 				place(anchor, targets, reference, canvas, result);
 				iterator.remove();
 				progress = true;
@@ -188,10 +210,12 @@ public final class AnchorGeometry
 				cell.position.x = anchor.padding
 						+ align(width - 2 * anchor.padding - cell.size.width, anchor.alignment);
 		}
-		int originX = reference.x + (int) Math.round((reference.width - width) * anchor.reference.x) + anchor.x;
-		int originY = reference.y + (int) Math.round((reference.height - height) * anchor.reference.y) + anchor.y;
-		originX = Math.max(0, Math.min(Math.max(0, canvas.width - width), originX));
-		originY = Math.max(0, Math.min(Math.max(0, canvas.height - height), originY));
+		Reference pin = anchor.pin();
+		int originX = reference.x + (int) Math.round((reference.width - width) * pin.x) + anchor.offsetX();
+		int originY = reference.y + (int) Math.round((reference.height - height) * pin.y) + anchor.offsetY();
+		Rectangle area = anchor.playerRelative ? result.player.viewport.intersection(new Rectangle(canvas)) : new Rectangle(canvas);
+		originX = Math.max(area.x, Math.min(area.x + area.width - width, originX));
+		originY = Math.max(area.y, Math.min(area.y + area.height - height, originY));
 		Rectangle bounds = new Rectangle(originX, originY, width, height);
 		result.anchors.put(anchor.id, bounds);
 		for (Cell cell : cells)

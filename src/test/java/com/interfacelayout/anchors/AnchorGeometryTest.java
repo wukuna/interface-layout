@@ -41,6 +41,85 @@ public class AnchorGeometryTest
 	}
 
 	@Test
+	public void playerSidesUseProjectedHeadAndFeetWithIndependentScreenCoordinates()
+	{
+		Dimension canvas = new Dimension(1000, 700);
+		PlayerAnchor player = new PlayerAnchor(new Rectangle(canvas), new net.runelite.api.Point(400, 260),
+				new net.runelite.api.Point(400, 340));
+		Rectangle screen = geometry.solve(layout, targets, canvas).anchors.get(anchor.id);
+		anchor.playerRelative = true;
+		anchor.playerX = 2;
+		anchor.playerY = -3;
+		assertEquals(new Rectangle(438, 247, 200, 100),
+				geometry.solve(layout, targets, canvas, player).anchors.get(anchor.id));
+		anchor.playerSide = PlayerSide.LEFT;
+		assertEquals(new Rectangle(166, 247, 200, 100),
+				geometry.solve(layout, targets, canvas, player).anchors.get(anchor.id));
+		anchor.playerSide = PlayerSide.ABOVE;
+		assertEquals(new Rectangle(302, 141, 200, 100),
+				geometry.solve(layout, targets, canvas, player).anchors.get(anchor.id));
+		anchor.playerSide = PlayerSide.BELOW;
+		assertEquals(new Rectangle(302, 353, 200, 100),
+				geometry.solve(layout, targets, canvas, player).anchors.get(anchor.id));
+		anchor.playerRelative = false;
+		assertEquals(screen, geometry.solve(layout, targets, canvas, player).anchors.get(anchor.id));
+	}
+
+	@Test
+	public void playerClampingFollowsViewportChangesAndNeverMovesScreenAnchors()
+	{
+		Anchor fixed = new Anchor();
+		layout.anchors.add(fixed);
+		anchor.playerRelative = true;
+		anchor.playerX = 170;
+		anchor.playerY = 120;
+		Dimension canvas = new Dimension(1000, 700);
+		for (Rectangle viewport : new Rectangle[] { new Rectangle(4, 4, 512, 334), new Rectangle(0, 0, 790, 535),
+				new Rectangle(canvas), new Rectangle(4, 4, 512, 334) })
+		{
+			PlayerAnchor player = new PlayerAnchor(viewport, new net.runelite.api.Point(400, 250),
+					new net.runelite.api.Point(400, 330));
+			Result result = geometry.solve(layout, targets, canvas, player);
+			Rectangle box = result.anchors.get(anchor.id);
+			assertTrue(viewport.contains(box));
+			assertEquals(Math.min(606, viewport.x + viewport.width - 200), box.x);
+			assertEquals(Math.min(360, viewport.y + viewport.height - 100), box.y);
+			assertEquals(new Rectangle(30, 30, 240, 100), result.anchors.get(fixed.id));
+		}
+		assertEquals(170, anchor.playerX);
+		assertEquals(120, anchor.playerY);
+		assertEquals(-20, anchor.x);
+		assertEquals(-30, anchor.y);
+	}
+
+	@Test
+	public void playerOverridesParentOnlyWhileEnabledAndChildrenFollowTheLiveTarget()
+	{
+		Dimension canvas = new Dimension(1000, 700);
+		anchor.parent = "screen";
+		targets.put("screen", new Target("screen", "screen", new Rectangle(100, 100, 400, 300),
+				State.VISIBLE, true, false));
+		Rectangle screen = geometry.solve(layout, targets, canvas).anchors.get(anchor.id);
+		Anchor child = new Anchor();
+		child.parent = "layout.orb.prayer";
+		child.x = 1;
+		child.y = 4;
+		layout.anchors.add(0, child);
+		anchor.playerRelative = true;
+		assertTrue(geometry.solve(layout, targets, canvas, null).anchors.isEmpty());
+		for (int delta : new int[] { 0, 35, -35 })
+		{
+			PlayerAnchor player = new PlayerAnchor(new Rectangle(canvas), new net.runelite.api.Point(400 + delta, 260),
+					new net.runelite.api.Point(400 + delta, 340));
+			Result result = geometry.solve(layout, targets, canvas, player);
+			assertEquals(437 + delta, result.anchors.get(child.id).x);
+			assertEquals(254, result.anchors.get(child.id).y);
+		}
+		anchor.playerRelative = false;
+		assertEquals(screen, geometry.solve(layout, targets, canvas).anchors.get(anchor.id));
+	}
+
+	@Test
 	public void repeatedClampingNeverRewritesSavedCanvasIntent()
 	{
 		Dimension large = new Dimension(1400, 900), small = new Dimension(160, 90);
