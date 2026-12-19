@@ -524,7 +524,8 @@ public class OrbEventHandler implements KeyListener
 			});
 			return;
 		}
-		if (group.equals(GROUP_NAME) && (key.equals("showSidePanel") || key.equals("editorLastCompactLayout")
+		if (group.equals(GROUP_NAME) && (com.interfacelayout.ui.SavedLayouts.isSetting(key)
+				|| key.equals("showSidePanel") || key.equals("editorLastCompactLayout")
 				|| key.endsWith("InfoBox") || key.equals("orbRunTimer") || key.equals("orbPrayerRegenerationTimer")
 				|| key.equals("runTimerStyle") || key.equals("disableOrbTimers") || key.equals("nativeOrbTimerStyle")
 				|| key.equals("hitpointsTimerStyle") || key.equals("prayerTimerStyle")

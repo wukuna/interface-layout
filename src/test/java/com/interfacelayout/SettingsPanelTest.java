@@ -37,6 +37,27 @@ public class SettingsPanelTest
 	}
 
 	@Test
+	public void savingSlotsAndChangingSizeLimitsDoNotEndAnEdit() throws Exception
+	{
+		OrbEventHandler handler = new OrbEventHandler();
+		OrbController manager = mock(OrbController.class);
+		manager.active = true;
+		manager.isEditingLayout = true;
+		ClientThread thread = mock(ClientThread.class);
+		inject(handler, "manager", manager);
+		inject(handler, "clientThread", thread);
+		for (String key : new String[] { "savedSmallV1", "savedLargeV1", "savedPreviousV1",
+				"switchLayoutBySize", "smallLayoutWidth", "smallLayoutHeight" })
+		{
+			ConfigChanged event = new ConfigChanged();
+			event.setGroup("interfacelayout");
+			event.setKey(key);
+			handler.onConfigChanged(event);
+		}
+		verifyNoInteractions(thread);
+	}
+
+	@Test
 	public void orbVisibilityKeepsItsKeysAndMovesOutOfTheNativeSettings() throws Exception
 	{
 		for (String method : new String[] { "hideCompass", "hideHp", "hidePray", "hideRun", "hideSpec", "hideXp",

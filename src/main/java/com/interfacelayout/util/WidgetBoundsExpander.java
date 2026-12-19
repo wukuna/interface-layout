@@ -23,9 +23,40 @@ public class WidgetBoundsExpander
 	private WidgetStateStore states;
 	private final Map<Widget, Boolean> expanded = new IdentityHashMap<>();
 
+	private Widget sidePanel;
+	private boolean blockedClicks;
+	private boolean blockedScroll;
+
 	public void clear()
 	{
 		expanded.clear();
+		releaseSidePanel();
+	}
+
+	private void releaseSidePanel()
+	{
+		if (sidePanel != null)
+		{
+			sidePanel.setNoClickThrough(blockedClicks);
+			sidePanel.setNoScrollThrough(blockedScroll);
+			sidePanel = null;
+		}
+	}
+
+	public void protectSidePanel(Widget panel)
+	{
+		if (panel == null || panel.getType() != WidgetType.LAYER || panel.getWidth() <= 0
+				|| panel.getHeight() <= 0 || panel.getWidth() >= client.getCanvasWidth())
+			return;
+		if (panel != sidePanel)
+		{
+			releaseSidePanel();
+			sidePanel = panel;
+			blockedClicks = panel.getNoClickThrough();
+			blockedScroll = panel.getNoScrollThrough();
+		}
+		panel.setNoClickThrough(true);
+		panel.setNoScrollThrough(true);
 	}
 
 	public boolean isExpanded(int componentId)

@@ -31,6 +31,8 @@ public final class LayoutSettings
 	}
 
 	@Inject
+	SavedLayouts layouts;
+	@Inject
 	ConfigManager configs;
 	@Inject
 	ClientThread thread;
@@ -92,6 +94,21 @@ public final class LayoutSettings
 			if (active && token == generation && current != null && current.getId() == profile)
 				configs.setConfiguration(GROUP_NAME, key, value);
 		});
+	}
+
+	boolean saved(String key)
+	{
+		return configs.getConfiguration(GROUP_NAME, key) != null;
+	}
+
+	boolean automaticLayouts()
+	{
+		return Boolean.parseBoolean(configs.getConfiguration(GROUP_NAME, SavedLayouts.AUTO));
+	}
+
+	int threshold(String key)
+	{
+		return SavedLayouts.threshold(configs, key);
 	}
 
 	public void set(String key, Object value)

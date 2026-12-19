@@ -270,6 +270,8 @@ public class MenuStoneController
 		windowBounds = List.of();
 		if (!orbs.isLoggedIn() || temporarilyShown)
 			return;
+		if (orbs.isClassicResizable())
+			expander.protectSidePanel(client.getWidget(InterfaceID.ToplevelOsrsStretch.SIDE_CONTAINER));
 		windowBounds = InterfaceWindows.bounds(client);
 		hideDecoration(InterfaceID.ToplevelOsrsStretch.SIDE_MENU_GRAPHIC1, config.hideLeftBar());
 		hideDecoration(InterfaceID.ToplevelOsrsStretch.SIDE_MENU_GRAPHIC2, config.hideRightBar());

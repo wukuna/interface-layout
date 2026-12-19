@@ -252,7 +252,7 @@ public class GameframeCoordinator
 	@Subscribe(priority = -2)
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (!event.getGroup().equals("interfacelayout"))
+		if (!event.getGroup().equals("interfacelayout") || com.interfacelayout.ui.SavedLayouts.isSetting(event.getKey()))
 			return;
 		if (event.getKey().equals("editInterface") || event.getKey().equals("menuLayout")
 				|| event.getKey().equals("menuOverlayButtons") || event.getKey().equals("menuGroupSize")

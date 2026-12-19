@@ -64,6 +64,69 @@ public class InventoryClickProtectionTest
 		verify(f.inventory, never()).setNoClickThrough(true);
 	}
 
+	@Test
+	public void classicPanelKeepsClicksAndScrollingAfterAWidgetRebuild()
+	{
+		Fixture f = new Fixture(false);
+		f.expander.protectSidePanel(f.inventory);
+		f.expander.allowCanvasPosition(f.tab);
+		assertTrue(f.inventory.getNoClickThrough());
+		verify(f.inventory).setNoScrollThrough(true);
+		assertFalse(f.side.getNoClickThrough());
+		f.states.restore();
+		f.expander.clear();
+		assertFalse(f.inventory.getNoClickThrough());
+		verify(f.inventory).setNoScrollThrough(false);
+		Widget replacement = WidgetGeometryTest.widget(790, 300, 190, 261);
+		f.expander.protectSidePanel(replacement);
+		verify(replacement).setNoClickThrough(true);
+		verify(replacement).setNoScrollThrough(true);
+		f.expander.protectSidePanel(f.root);
+		verify(f.root, never()).setNoClickThrough(true);
+		verify(f.root, never()).setNoScrollThrough(true);
+	}
+
+	@Test
+	public void inputGuardDoesNotUndoAnIndependentPanelMove()
+	{
+		Fixture f = new Fixture(false);
+		f.expander.protectSidePanel(f.inventory);
+		f.inventory.setForcedPosition(25, 80);
+		f.states.restore();
+		f.expander.clear();
+		assertEquals(new Point(815, 330), WidgetGeometry.location(f.inventory));
+		verify(f.inventory, never()).setOriginalWidth(anyInt());
+		verify(f.inventory, never()).revalidate();
+		assertFalse(f.inventory.getNoClickThrough());
+		verify(f.inventory).setNoScrollThrough(false);
+	}
+
+	@Test
+	public void ordinaryWidgetMovementDoesNotOwnScrollBlocking()
+	{
+		Fixture f = new Fixture(false);
+		f.expander.allowCanvasPosition(f.tab);
+		f.row.setNoScrollThrough(true);
+		f.states.restore();
+		f.expander.clear();
+		verify(f.row, never()).setNoScrollThrough(false);
+		verify(f.tab, never()).setNoScrollThrough(anyBoolean());
+	}
+
+	@Test
+	public void panelProtectionKeepsNativeFlagsWhenAlreadySet()
+	{
+		Fixture f = new Fixture(false);
+		f.inventory.setNoClickThrough(true);
+		when(f.inventory.getNoScrollThrough()).thenReturn(true);
+		f.expander.protectSidePanel(f.inventory);
+		f.expander.protectSidePanel(f.inventory);
+		f.states.restore();
+		f.expander.clear();
+		assertTrue(f.inventory.getNoClickThrough());
+		verify(f.inventory, never()).setNoScrollThrough(false);
+	}
+
 	private static final class Fixture
 	{
 		final WidgetStateStore states = new WidgetStateStore();

@@ -63,6 +63,13 @@ public final class InterfaceLayoutSidebar
 	}
 
 	@Subscribe
+	public void onGameTick(net.runelite.api.events.GameTick event)
+	{
+		if (active)
+			settings.layouts.checkSize();
+	}
+
+	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
 		if (GROUP_NAME.equals(event.getGroup()))

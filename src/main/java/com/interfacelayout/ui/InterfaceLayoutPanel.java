@@ -14,6 +14,8 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import net.runelite.client.ui.PluginPanel;
 
 public final class InterfaceLayoutPanel extends PluginPanel
@@ -290,6 +292,43 @@ public final class InterfaceLayoutPanel extends PluginPanel
 				"The front orb receives clicks where orbs overlap. Icons, numbers and timers move together.");
 	}
 
+	private void saveLayout(String key, String name)
+	{
+		if (settings.saved(key) && JOptionPane.showConfirmDialog(this, "Replace the saved " + name + " layout?",
+				"Interface Layout", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
+			return;
+		settings.apply(() -> layoutResult(settings.layouts.save(key)));
+	}
+
+	private void layoutResult(String error)
+	{
+		if (error != null)
+			SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(this, error, "Interface Layout",
+					JOptionPane.WARNING_MESSAGE));
+	}
+
+	private void savedLayouts(JPanel page)
+	{
+		JPanel layouts = controls.section(page, "Saved layouts", false);
+		controls.button(layouts, "Save current as Small", () -> saveLayout(SavedLayouts.SMALL, "Small"));
+		controls.button(layouts, "Save current as Large", () -> saveLayout(SavedLayouts.LARGE, "Large"));
+		loadButton(layouts, SavedLayouts.SMALL, "Load Small");
+		loadButton(layouts, SavedLayouts.LARGE, "Load Large");
+		loadButton(layouts, SavedLayouts.PREVIOUS, "Restore previous layout");
+		JPanel modes = controls.when(layouts, () -> settings.saved(SavedLayouts.SMALL) && settings.saved(SavedLayouts.LARGE));
+		controls.toggle(modes, SavedLayouts.AUTO, "Switch by game size", settings::automaticLayouts, false);
+		controls.tooltip(SavedLayouts.AUTO, "Use Small at or below either limit. Set a limit to 0 to ignore it. Loading manually turns switching off. Save edits before resizing.");
+		JPanel limits = controls.when(modes, settings::automaticLayouts);
+		controls.number(limits, SavedLayouts.WIDTH, "Small width (px)", () -> settings.threshold(SavedLayouts.WIDTH), 0, 16384);
+		controls.number(limits, SavedLayouts.HEIGHT, "Small height (px)", () -> settings.threshold(SavedLayouts.HEIGHT), 0, 16384);
+	}
+
+	private void loadButton(JPanel layouts, String key, String name)
+	{
+		controls.button(controls.when(layouts, () -> settings.saved(key)), name,
+				() -> settings.apply(() -> layoutResult(settings.layouts.load(key, false))));
+	}
+
 	private void generalPage(JPanel p)
 	{
 		JPanel editing = controls.section(p, "Editing", true);
@@ -297,6 +336,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.number(editing, "editGrid", "Grouping grid", config::editGrid, 1, 32);
 		controls.tooltip("editInterface",
 				"Alt-drag to move; Shift-drag to group tabs. Shift-right-click a free control to align it to an edge. Alt-drag releases alignment. Detach custom anchors before edge alignment; move the grave or Wilderness indicator while it is visible.");
+		savedLayouts(p);
 		JPanel beta = controls.section(p, "Equipment · Beta", false);
 		controls.toggle(beta, "betaEquipmentPanel", "Enhanced equipment panel", config::betaEquipmentPanel, false);
 		JPanel equipment = controls.when(beta, config::betaEquipmentPanel);
