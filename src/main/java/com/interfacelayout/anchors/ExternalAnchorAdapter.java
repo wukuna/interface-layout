@@ -220,7 +220,7 @@ public final class ExternalAnchorAdapter implements AnchorParticipant.Provider
 		private final String id;
 		private final Overlay overlay;
 		private OverlayLease lease;
-		private Rectangle last = new Rectangle(0, 0, 100, 30);
+		private Rectangle last = new Rectangle();
 
 		Target(String id, Overlay overlay)
 		{

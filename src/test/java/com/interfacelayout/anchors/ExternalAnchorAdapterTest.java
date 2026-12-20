@@ -5,6 +5,7 @@ import fixtures.OrdinaryOverlay;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import net.runelite.api.Client;
@@ -49,6 +50,55 @@ public class ExternalAnchorAdapterTest
 		inject(adapter, "configs", config);
 		inject(adapter, "coordinator", new AnchorCoordinator());
 		return adapter;
+	}
+
+	@Test
+	public void wrappedMinimapKeepsItsRowBeforeOpponentOverlayFirstAppears() throws Exception
+	{
+		OverlayManager manager = manager();
+		ConfigManager config = mock(ConfigManager.class);
+		OrdinaryOverlay overlay = new OrdinaryOverlay();
+		manager.add(overlay);
+		overlay.getBounds().setSize(0, 0);
+		when(config.getConfiguration("interfacelayout", "anchorExternalOverlaysV1"))
+				.thenReturn("[\"" + id(overlay) + "\"]");
+		var target = adapter(manager, config).targets().iterator().next();
+		AnchorLayout layout = new AnchorLayout();
+		AnchorLayout.Anchor anchor = new AnchorLayout.Anchor();
+		anchor.arrangement = AnchorLayout.Arrangement.WRAP;
+		anchor.reference = AnchorLayout.Reference.BOTTOM_RIGHT;
+		anchor.width = 202;
+		anchor.height = 439;
+		anchor.x = -31;
+		anchor.y = -60;
+		anchor.locked = true;
+		layout.anchors.add(anchor);
+		AnchorLayout.Member opponent = new AnchorLayout.Member();
+		opponent.target = target.id();
+		opponent.width = 195;
+		opponent.height = 38;
+		anchor.members.add(opponent);
+		AnchorLayout.Member map = new AnchorLayout.Member();
+		map.target = "layout.minimap";
+		map.width = 193;
+		map.height = 136;
+		anchor.members.add(map);
+		var minimap = new AnchorGeometry.Target(map.target, "Minimap", new Rectangle(193, 136),
+				AnchorGeometry.State.VISIBLE, true, false);
+		AnchorGeometry geometry = new AnchorGeometry();
+		for (int height : new int[] { 0, 38, 0, 38 })
+		{
+			overlay.getBounds().setSize(height == 0 ? 0 : 195, height);
+			var external = new AnchorGeometry.Target(target.id(), target.name(), target.bounds(),
+					AnchorGeometry.State.valueOf(target.state()), true, false);
+			var result = geometry.solve(layout, java.util.Map.of(target.id(), external, map.target, minimap),
+					new Dimension(1000, 700));
+			assertEquals(new Rectangle(770, 247, 193, 136), result.targets.get(map.target));
+		}
+		overlay.getBounds().setSize(195, 54);
+		assertEquals(54, target.bounds().height);
+		overlay.getBounds().setSize(0, 0);
+		assertEquals(54, target.bounds().height);
 	}
 
 	@Test
