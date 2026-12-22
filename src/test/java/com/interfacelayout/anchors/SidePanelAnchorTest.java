@@ -48,6 +48,15 @@ public class SidePanelAnchorTest
 			panel.release(false);
 	}
 
+	@Test
+	public void skipsInterfaceLookupBeforeLogin()
+	{
+		when(client.getGameState()).thenReturn(GameState.STARTING);
+		panel.beforeMenuLayout();
+		verify(client, never()).getTopLevelInterfaceId();
+		assertFalse(panel.available());
+	}
+
 	private Widget open(boolean classic)
 	{
 		int id = classic ? InterfaceID.ToplevelOsrsStretch.SIDE_MENU : InterfaceID.ToplevelPreEoc.SIDE_CONTAINER;

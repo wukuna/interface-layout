@@ -139,6 +139,16 @@ public class MenuStoneController
 		return new Rectangle(stack);
 	}
 
+	public boolean dockingBlocked()
+	{
+		if (temporarilyShown || !windowBounds.isEmpty())
+			return true;
+		var windows = client.getComponentTable();
+		return windows != null && (windows.get(InterfaceID.ToplevelPreEoc.MAINMODAL) != null
+				|| windows.get(InterfaceID.ToplevelPreEoc.SIDEMODAL) != null
+				|| windows.get(InterfaceID.ToplevelPreEoc.FLOATER) != null);
+	}
+
 	public Rectangle dockBounds()
 	{
 		Rectangle dock = groupBounds.values().stream().filter(area -> area.width >= area.height)

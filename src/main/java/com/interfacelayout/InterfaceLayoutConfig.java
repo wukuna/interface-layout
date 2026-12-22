@@ -569,10 +569,30 @@ public interface InterfaceLayoutConfig extends Config
 		return false;
 	}
 
-	@ConfigItem(keyName = "dockMapAboveTabs", name = "Dock above closed tabs", description = "Temporarily move an unanchored map and its orbs above closed tabs in Modern mode.", hidden = true)
+	@ConfigItem(keyName = "dockMapAboveTabs", name = "Dock above closed tabs", description = "Move visible map controls above closed tabs in Resizable Modern.", hidden = true)
 	default boolean dockMapAboveTabs()
 	{
 		return false;
+	}
+
+	@ConfigItem(keyName = "dockAnchored", name = "Include anchored controls", description = "Temporarily dock map controls assigned to Interface Layout anchors.", hidden = true)
+	default boolean dockAnchored()
+	{
+		return false;
+	}
+
+	@Range(min = -500, max = 500)
+	@ConfigItem(keyName = "dockOffsetX", name = "Dock horizontal offset", description = "Move the dock left or right from the tab edge.", hidden = true)
+	default int dockOffsetX()
+	{
+		return 0;
+	}
+
+	@Range(min = 0, max = 500)
+	@ConfigItem(keyName = "dockGap", name = "Dock gap", description = "Pixels between the dock and the tabs.", hidden = true)
+	default int dockGap()
+	{
+		return 4;
 	}
 
 	@ConfigItem(keyName = ConfigKeys.HIDE_MINIMAP_WITH_SIDE_PANEL, name = "Hide preset with side panel", description = "Hide the minimap, compass and orbs with the side panel, with or without Hide minimap enabled (resizable-modern only).", section = layout, position = 7, hidden = true)

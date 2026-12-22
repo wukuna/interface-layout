@@ -128,7 +128,7 @@ public class GameframeCoordinator
 		if (minimapViewport != null)
 			minimapViewport.apply();
 		free.apply();
-		if (free.dockingEnabled())
+		if (free.dockingEnabled() && !menu.dockingBlocked())
 			free.dockAboveTabs(menu.dockBounds(), freeOverlays::externallyAnchored);
 		minimapClicks.apply();
 		menuOverlays.sync();

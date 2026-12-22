@@ -4,7 +4,10 @@ betaEquipmentReducedTooltips
 customOverlayColors
 disableOrbTimers
 disableReordering
+dockAnchored
+dockGap
 dockMapAboveTabs
+dockOffsetX
 editGrid
 editInterface
 enableLogoutXOverlay

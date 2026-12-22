@@ -70,7 +70,9 @@ Under **Menu Tabs → Display**, choose **Free position** and turn on **Use over
 
 Under **Orbs → Minimap & compass**, turn on **Hide minimap icons**. Check an **Exclude** option to keep that category visible. You can keep banks, water sources, dungeons, quest starts, Achievement Diary taskmasters and agility icons. Dots, destination flags and guidance arrows stay visible.
 
-With **Orbs → Free placement** in Resizable Modern, **Dock above closed tabs** temporarily moves the unanchored minimap and free controls above the tabs when you close the side panel. Anchored controls stay in place. Turn off the option to hide the minimap with the side panel to see this setting.
+In Resizable Modern, choose **Orbs → Free placement**. Under **Minimap & compass**, turn off **Hide with side panel** and enable **Dock above closed tabs**. Closing the side panel moves the visible controls above the tabs, even when the minimap is hidden. Reopen a tab to restore your layout.
+
+Use **Horizontal offset (px)** to move the dock left or right. Set **Gap from tabs (px)** to zero for a flush fit. **Include anchored controls** temporarily moves controls assigned to Interface Layout anchors. External anchors keep their positions. Docking pauses during editing and while the bank or another main interface is open.
 
 Under **Other map controls**, enable **Separate Wilderness level** to move the level independently. While the indicator is visible, Alt-drag the skull or level and release the mouse before releasing Alt. **Hide Wilderness skull** keeps the level visible.
 

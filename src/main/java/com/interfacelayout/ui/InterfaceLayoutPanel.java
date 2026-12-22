@@ -203,7 +203,12 @@ public final class InterfaceLayoutPanel extends PluginPanel
 				"Hides the map and orbs with the side panel in resizable Modern mode.");
 		JPanel dock = controls.when(map, () -> settings.mode() == LayoutSettings.Mode.FREE && !config.hideMinimapWithSidePanel());
 		controls.toggle(dock, "dockMapAboveTabs", "Dock above closed tabs", config::dockMapAboveTabs, false);
-		controls.tooltip("dockMapAboveTabs", "Modern mode. Free controls dock with the minimap. Anchored controls stay put.");
+		controls.tooltip("dockMapAboveTabs", "Resizable Modern. Visible orbs can dock even with the map hidden. Pauses while a bank or other window is open.");
+		JPanel placement = controls.when(dock, config::dockMapAboveTabs);
+		controls.toggle(placement, "dockAnchored", "Include anchored controls", config::dockAnchored, false);
+		controls.tooltip("dockAnchored", "Temporarily moves controls in Interface Layout anchors. Reopen a tab to restore them.");
+		controls.number(placement, "dockOffsetX", "Horizontal offset (px)", config::dockOffsetX, -500, 500);
+		controls.number(placement, "dockGap", "Gap from tabs (px)", config::dockGap, 0, 500);
 		JPanel hp = controls.section(p, "Hitpoints", false);
 		controls.toggle(hp, "hideHp", "Show hitpoints orb", config::hideHp, true);
 		mirror(hp, "mirrorHitpoints", config::mirrorHitpoints);

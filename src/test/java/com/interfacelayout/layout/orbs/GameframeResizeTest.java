@@ -74,6 +74,13 @@ public class GameframeResizeTest
 		verify(free, times(3)).apply();
 		verify(menuOverlays, times(3)).sync();
 		verify(freeOverlays, times(3)).sync();
+		when(free.dockingEnabled()).thenReturn(true);
+		when(menu.dockingBlocked()).thenReturn(true);
+		frame.onBeforeRender(new BeforeRender());
+		verify(free, never()).dockAboveTabs(any(), any());
+		when(menu.dockingBlocked()).thenReturn(false);
+		frame.onBeforeRender(new BeforeRender());
+		verify(free).dockAboveTabs(any(), any());
 		frame.onProfileChanged(mock(ProfileChanged.class));
 		verify(menu).resetSession();
 		verify(menuOverlays).profileChanged();
@@ -81,10 +88,10 @@ public class GameframeResizeTest
 		when(client.getCanvasWidth()).thenReturn(0);
 		when(client.getCanvasHeight()).thenReturn(0);
 		frame.onBeforeRender(new BeforeRender());
-		verify(free, times(3)).apply();
+		verify(free, times(5)).apply();
 		when(client.getCanvasWidth()).thenReturn(5120);
 		when(client.getCanvasHeight()).thenReturn(1440);
 		frame.onBeforeRender(new BeforeRender());
-		verify(free, times(4)).apply();
+		verify(free, times(6)).apply();
 	}
 }

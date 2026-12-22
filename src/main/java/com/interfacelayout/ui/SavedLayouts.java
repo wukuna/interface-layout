@@ -32,6 +32,7 @@ public final class SavedLayouts
 			"hideOrbTabs", "orbContent", "orbRim", "scaleOrbText", "hideMinimap", "hideCompass",
 			"hideCompassWithMinimap", "minimapSize", "minimapShape", "minimapFrame", "showCompassFrame",
 			"showMinimapFrame", "minimapButtonPlacement", "hideMinimapButton", "dockMapAboveTabs",
+			"dockAnchored", "dockOffsetX", "dockGap",
 			"hideMinimapWithSidePanel", "verticalAnchor", "horizontalAnchor", "verticalYAdjustment",
 			"hideHp", "hidePrayer", "hideRun", "hideSpec", "hideXp", "hideActivity", "hideWorld", "hideWiki",
 			"hideLogoutX", "hideStore", "hideTopMenu", "hideBottomMenu", "hideLeftBar", "hideRightBar",

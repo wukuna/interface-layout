@@ -100,6 +100,37 @@ public class LayoutPanelTest
 	}
 
 	@Test
+	public void dockingControlsFollowVisibilityWithoutRewritingSettings() throws Exception
+	{
+		setup();
+		when(config.layout()).thenReturn(OrbLayout.FREE_POSITION);
+		when(config.hideMinimap()).thenReturn(true);
+		when(config.dockGap()).thenReturn(0);
+		when(config.dockOffsetX()).thenReturn(-12);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			InterfaceLayoutPanel panel = new InterfaceLayoutPanel(config, settings);
+			selectTab(panel, "Orbs");
+			expand(panel);
+			assertTrue(visible(control(panel, "dockMapAboveTabs")));
+			for (boolean enabled : new boolean[] { false, true, false, true })
+			{
+				when(config.dockMapAboveTabs()).thenReturn(enabled);
+				panel.refresh();
+				for (String key : List.of("dockAnchored", "dockGap", "dockOffsetX"))
+					assertEquals(key, enabled, visible(control(panel, key)));
+			}
+			assertEquals(-12, ((javax.swing.JSpinner) control(panel, "dockOffsetX")).getValue());
+			assertEquals(0, ((javax.swing.JSpinner) control(panel, "dockGap")).getValue());
+			when(config.hideMinimapWithSidePanel()).thenReturn(true);
+			panel.refresh();
+			assertFalse(visible(control(panel, "dockMapAboveTabs")));
+			assertFalse(visible(control(panel, "dockGap")));
+		});
+		assertTrue(pending.isEmpty());
+	}
+
+	@Test
 	public void sharedRimIsOnlyShownWithCircularMinimapFrame() throws Exception
 	{
 		setup();

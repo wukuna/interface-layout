@@ -128,6 +128,129 @@ public class MinimapDockingTest
 		assertEquals(f.original, f.positions());
 	}
 
+	@Test
+	public void hiddenMapLeavesVisibleOrbsAvailableForDocking()
+	{
+		Fixture f = new Fixture();
+		when(f.manager.isSidePanelHidden()).thenReturn(true);
+		when(f.config.hideMinimap()).thenReturn(true);
+		when(f.config.hideCompassWithMinimap()).thenReturn(true);
+		f.free.apply();
+		f.free.dockAboveTabs(f.tabs, t -> false);
+		assertTrue(f.free.docked(Orbs.HP_ORB_CONTAINER));
+		assertFalse(f.free.docked(Minimap.MODERN_MINIMAP_MASK));
+		assertFalse(f.free.docked(Compass.MODERN_COMPASS));
+		f.states.restore();
+		when(f.manager.isSidePanelHidden()).thenReturn(false);
+		f.free.apply();
+		assertEquals(f.original, f.positions());
+	}
+
+	@Test
+	public void dockTracksTabEdgeAndGapWithoutDriftOrSaving()
+	{
+		Fixture f = new Fixture();
+		when(f.manager.isSidePanelHidden()).thenReturn(true);
+		when(f.config.dockGap()).thenReturn(0);
+		when(f.config.dockOffsetX()).thenReturn(1);
+		for (int width : new int[] { 1000, 765, 1920, 5120, 1000 })
+		{
+			f.states.restore();
+			when(f.client.getCanvasWidth()).thenReturn(width);
+			f.tabs.x = width - f.tabs.width - 1;
+			f.free.apply();
+			f.free.dockAboveTabs(f.tabs, t -> false);
+			Rectangle area = new Rectangle(0, 0, -1, -1);
+			f.widgets.keySet().forEach(target -> area.add(f.free.anchorBounds(target)));
+			assertEquals(width, area.x + area.width);
+			assertEquals(f.tabs.y, area.y + area.height);
+		}
+		verify(f.configs, never()).setConfiguration(anyString(), anyString(), any(Object.class));
+	}
+
+	@Test
+	public void temporaryAnchorOptInRestoresTheOriginalAssignmentAndSkipsExternalOwners()
+	{
+		Fixture f = new Fixture();
+		var map = Minimap.MODERN_MINIMAP_MASK;
+		var hp = Orbs.HP_ORB_CONTAINER;
+		var prayer = Orbs.PRAYER_ORB_CONTAINER;
+		f.free.anchorMove(map, new Point(50, 80));
+		f.free.anchorMove(hp, new Point(230, 70));
+		when(f.manager.isSidePanelHidden()).thenReturn(true);
+		f.free.apply();
+		Map<TargetWidget, Point> start = f.positions();
+		f.free.dockAboveTabs(f.tabs, t -> false);
+		assertEquals(start, f.positions());
+		when(f.config.dockAnchored()).thenReturn(true);
+		when(f.config.dockGap()).thenReturn(16);
+		when(f.config.dockOffsetX()).thenReturn(-12);
+		f.free.dockAboveTabs(f.tabs, t -> t == prayer);
+		assertEquals(start.get(prayer), f.positions().get(prayer));
+		assertTrue(f.free.docked(map));
+		assertTrue(f.free.docked(hp));
+		assertTrue(f.free.anchorOwned(map));
+		assertEquals(f.tabs.x + f.tabs.width - 12, f.free.anchorBounds(map).getMaxX(), 0);
+		when(f.manager.isSidePanelHidden()).thenReturn(false);
+		f.states.restore();
+		f.free.apply();
+		assertEquals(start, f.positions());
+		assertTrue(f.free.anchorOwned(hp));
+		assertFalse(f.free.docked(map));
+	}
+
+	@Test
+	public void scatteredHiddenMapOrbsPackAndRestoreWithoutOverlaps()
+	{
+		Fixture f = new Fixture();
+		when(f.manager.isSidePanelHidden()).thenReturn(true);
+		when(f.config.hideMinimap()).thenReturn(true);
+		when(f.config.hideCompassWithMinimap()).thenReturn(true);
+		when(f.config.dockGap()).thenReturn(9);
+		f.widgets.get(Orbs.HP_ORB_CONTAINER).setOriginalX(0);
+		f.free.apply();
+		f.free.dockAboveTabs(f.tabs, t -> false);
+		Rectangle last = null;
+		for (Orbs target : new Orbs[] { Orbs.HP_ORB_CONTAINER, Orbs.PRAYER_ORB_CONTAINER, Orbs.RUN_ORB_CONTAINER,
+				Orbs.SPEC_ORB_CONTAINER })
+		{
+			Rectangle area = f.free.anchorBounds(target);
+			assertEquals(f.tabs.y - 9, area.y + area.height);
+			if (last != null)
+				assertTrue(last.x + last.width <= area.x);
+			last = area;
+		}
+		assertEquals(f.tabs.x + f.tabs.width, last.x + last.width);
+		when(f.manager.isFixedMode()).thenReturn(true);
+		assertFalse(f.free.dockingEnabled());
+		when(f.manager.isFixedMode()).thenReturn(false);
+		when(f.manager.isClassicResizable()).thenReturn(true);
+		assertFalse(f.free.dockingEnabled());
+		when(f.manager.isClassicResizable()).thenReturn(false);
+		when(f.config.hideMinimapWithSidePanel()).thenReturn(true);
+		assertFalse(f.free.dockingEnabled());
+	}
+
+	@Test
+	public void hiddenMapPacksAcrossRowsAndKeepsTheVerticalTabStripClear()
+	{
+		Map<TargetWidget, Rectangle> visible = new LinkedHashMap<>();
+		visible.put(Orbs.HP_ORB_CONTAINER, new Rectangle(0, 0, 52, 32));
+		visible.put(Orbs.PRAYER_ORB_CONTAINER, new Rectangle(70, 420, 52, 32));
+		visible.put(Orbs.RUN_ORB_CONTAINER, new Rectangle(10, 480, 52, 32));
+		Rectangle strip = new Rectangle(122, 0, 28, 350);
+		Map<TargetWidget, Point> moves = MinimapDock.moves(visible, strip, 150, 500, 0, 3);
+		assertEquals(3, moves.size());
+		for (var entry : moves.entrySet())
+		{
+			Rectangle area = new Rectangle(visible.get(entry.getKey()));
+			area.translate(entry.getValue().x, entry.getValue().y);
+			assertTrue(new Rectangle(0, 0, 119, 350).contains(area));
+		}
+		assertTrue(MinimapDock.moves(visible, strip, 0, 500, 0, 3).isEmpty());
+		assertTrue(MinimapDock.moves(Map.of(), strip, 150, 500, 0, 3).isEmpty());
+	}
+
 	private static class Fixture
 	{
 		final Client client = mock(Client.class);

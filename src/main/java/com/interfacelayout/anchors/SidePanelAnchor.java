@@ -38,11 +38,16 @@ public final class SidePanelAnchor implements AnchorParticipant.Target
 
 	public void beforeMenuLayout()
 	{
+		if (client.getGameState() != GameState.LOGGED_IN)
+		{
+			panel = null;
+			return;
+		}
 		int root = client.getTopLevelInterfaceId();
 		int id = root == InterfaceID.TOPLEVEL_OSRS_STRETCH ? InterfaceID.ToplevelOsrsStretch.SIDE_MENU
 				: root == InterfaceID.TOPLEVEL_PRE_EOC ? InterfaceID.ToplevelPreEoc.SIDE_CONTAINER : -1;
 		panel = id == -1 ? null : client.getWidget(id);
-		if (panel == null || panel.isHidden() || client.getGameState() != GameState.LOGGED_IN)
+		if (panel == null || panel.isHidden())
 			return;
 		if (ownsClassicPanel())
 		{

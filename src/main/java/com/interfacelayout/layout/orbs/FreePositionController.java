@@ -304,7 +304,7 @@ public class FreePositionController
 	{
 		return enabled() && config.dockMapAboveTabs() && manager.isLoggedIn() && !manager.isMinimapMinimized()
 				&& !manager.isFixedMode() && !manager.isClassicResizable() && manager.isSidePanelHidden()
-				&& !config.hideMinimapWithSidePanel() && !config.editInterface() && !config.hideMinimap();
+				&& !config.hideMinimapWithSidePanel() && !config.editInterface();
 	}
 
 	boolean docked(TargetWidget target)
@@ -323,15 +323,18 @@ public class FreePositionController
 			Widget widget = widgets.getTargetWidget(target);
 			if (widget == null || widget.isHidden())
 				continue;
-			if (anchorOwned(target) || externallyAnchored.test(target))
+			if ((anchorOwned(target) && !config.dockAnchored()) || externallyAnchored.test(target))
 				continue;
-			visible.put(target, visibleBounds(target, widget));
+			Rectangle bounds = visibleBounds(target, widget);
+			if (!bounds.isEmpty())
+				visible.put(target, bounds);
 		}
-		if (!visible.containsKey(Minimap.MODERN_MINIMAP_MASK))
+		if (visible.isEmpty() || (!config.hideMinimap() && !visible.containsKey(Minimap.MODERN_MINIMAP_MASK)))
 			return;
 		if (tabs == null || tabs.isEmpty())
 			tabs = nativeTabs();
-		Map<TargetWidget, Point> moves = MinimapDock.moves(visible, tabs, client.getCanvasWidth(), client.getCanvasHeight());
+		Map<TargetWidget, Point> moves = MinimapDock.moves(visible, tabs, client.getCanvasWidth(), client.getCanvasHeight(),
+				config.dockOffsetX(), config.dockGap());
 		for (var move : moves.entrySet())
 		{
 			TargetWidget target = move.getKey();

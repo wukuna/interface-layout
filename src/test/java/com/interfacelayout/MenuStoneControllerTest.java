@@ -22,6 +22,34 @@ import static org.mockito.Mockito.*;
 public class MenuStoneControllerTest
 {
 	@Test
+	public void bankAndModalWindowsBlockDockingUntilClosed()
+	{
+		Client client = mock(Client.class);
+		OrbController mode = mock(OrbController.class);
+		when(mode.isLoggedIn()).thenReturn(true);
+		when(client.getCanvasWidth()).thenReturn(1024);
+		when(client.getCanvasHeight()).thenReturn(768);
+		MenuStoneController menu = controller(client, mock(InterfaceLayoutConfig.class, CALLS_REAL_METHODS),
+				new WidgetStateStore(), mode, mock(ConfigManager.class));
+		Widget bank = WidgetGeometryTest.widget(20, 80, 500, 380);
+		when(client.getWidget(net.runelite.api.gameval.InterfaceID.Bankmain.UNIVERSE)).thenReturn(bank);
+		menu.apply();
+		assertTrue(menu.dockingBlocked());
+		when(bank.isHidden()).thenReturn(true);
+		menu.apply();
+		assertFalse(menu.dockingBlocked());
+		net.runelite.api.HashTable<net.runelite.api.WidgetNode> table = mock(net.runelite.api.HashTable.class);
+		when(client.getComponentTable()).thenReturn(table);
+		var modal = mock(net.runelite.api.WidgetNode.class);
+		when(table.get(net.runelite.api.gameval.InterfaceID.ToplevelPreEoc.MAINMODAL)).thenReturn(modal);
+		assertTrue(menu.dockingBlocked());
+		when(table.get(net.runelite.api.gameval.InterfaceID.ToplevelPreEoc.MAINMODAL)).thenReturn(null);
+		assertFalse(menu.dockingBlocked());
+		when(table.get(net.runelite.api.gameval.InterfaceID.ToplevelPreEoc.FLOATER)).thenReturn(modal);
+		assertTrue(menu.dockingBlocked());
+	}
+
+	@Test
 	public void anchorGroupIdentitiesFollowMembersAcrossModesWithoutDuplicatingClaims()
 	{
 		Client client = mock(Client.class);
