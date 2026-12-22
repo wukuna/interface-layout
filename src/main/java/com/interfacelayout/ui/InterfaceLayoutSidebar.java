@@ -44,7 +44,7 @@ public final class InterfaceLayoutSidebar
 		settings.start();
 		panel = new InterfaceLayoutPanel(config, settings);
 		panel.addAnchors(anchors, transfers, templates, external);
-		navigation = NavigationButton.builder().tooltip("Interface Layout").icon(icon()).priority(7).panel(panel)
+		navigation = NavigationButton.builder().tooltip("Interface Layout").icon(icon()).priority(8).panel(panel)
 				.build();
 		refresh();
 	}
