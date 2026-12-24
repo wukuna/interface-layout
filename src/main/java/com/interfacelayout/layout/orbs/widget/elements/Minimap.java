@@ -32,7 +32,6 @@ import com.interfacelayout.layout.orbs.OrbConstants.Layout.Original;
 import com.interfacelayout.layout.orbs.OrbConstants.Layout.Vertical;
 import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Classic;
 import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Modern;
-import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Orb;
 import com.interfacelayout.util.SetValue;
 import com.interfacelayout.util.ValueKey;
 import static com.interfacelayout.util.ValueKey.HEIGHT;
@@ -44,54 +43,22 @@ import com.interfacelayout.layout.orbs.widget.TargetWidget;
 import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetSizeMode;
 
 @Getter
 @RequiredArgsConstructor
 public enum Minimap implements TargetWidget
 {
+	CLASSIC_MAP_CONTAINER(Classic.MAP_CONTAINER, mapContainer()),
+	CLASSIC_MAP_MINIMAP(Classic.COMPASS_PARENT, compassParent()),
+	CLASSIC_ORBS_CONTAINER(Classic.ORBS, orbsContainer()),
 
-	CLASSIC_MAP_CONTAINER(Classic.MAP_CONTAINER, Map.of(WIDTH,
-			new SetValue(Original.MAP_CONTAINER_WIDTH, Vertical.MAP_CONTAINER_WIDTH, Horizontal.MAP_CONTAINER_WIDTH,
-					HorizontalWide.MAP_CONTAINER_WIDTH, HorizontalWide.MAP_CONTAINER_WIDTH),
-			HEIGHT,
-			new SetValue(Original.MAP_CONTAINER_HEIGHT, Vertical.MAP_CONTAINER_HEIGHT, Horizontal.MAP_CONTAINER_HEIGHT,
-					HorizontalWide.MAP_CONTAINER_HEIGHT, Original.MAP_CONTAINER_HEIGHT))),
+	MODERN_MAP_CONTAINER(Modern.MAP_CONTAINER, mapContainer()),
+	MODERN_MAP_MINIMAP(Modern.COMPASS_PARENT, compassParent()),
+	MODERN_ORBS_CONTAINER(Modern.ORBS, orbsContainer()),
 
-	CLASSIC_MAP_MINIMAP(Classic.COMPASS_PARENT,
-			Map.of(X, new SetValue(0, Vertical.COMPASS_X, Horizontal.COMPASS_X, HorizontalWide.COMPASS_X), Y,
-					new SetValue(0, Vertical.COMPASS_Y, Horizontal.COMPASS_Y, HorizontalWide.COMPASS_Y), WIDTH,
-					new SetValue(0, OrbConstants.Layout.COMPASS_FRAME_SIZE), HEIGHT,
-					new SetValue(Original.MAP_CONTAINER_HEIGHT - 28, OrbConstants.Layout.COMPASS_FRAME_SIZE),
-					WIDTH_MODE, new SetValue(WidgetSizeMode.MINUS, WidgetSizeMode.ABSOLUTE))),
-	CLASSIC_ORBS_CONTAINER(Classic.ORBS, Map.of(X, new SetValue(0), Y, new SetValue(10, 0), WIDTH,
-			new SetValue(Original.ORBS_CONTAINER_WIDTH, Vertical.MAP_CONTAINER_WIDTH, Horizontal.MAP_CONTAINER_WIDTH,
-					HorizontalWide.MAP_CONTAINER_WIDTH, HorizontalWide.MAP_CONTAINER_WIDTH),
-			HEIGHT,
-			new SetValue(Original.ORBS_CONTAINER_HEIGHT, Vertical.MAP_CONTAINER_HEIGHT, Horizontal.MAP_CONTAINER_HEIGHT,
-					HorizontalWide.MAP_CONTAINER_HEIGHT, Original.MAP_CONTAINER_HEIGHT))),
-
-	MODERN_MAP_CONTAINER(Modern.MAP_CONTAINER, Map.of(WIDTH,
-			new SetValue(Original.MAP_CONTAINER_WIDTH, Vertical.MAP_CONTAINER_WIDTH, Horizontal.MAP_CONTAINER_WIDTH,
-					HorizontalWide.MAP_CONTAINER_WIDTH, HorizontalWide.MAP_CONTAINER_WIDTH),
-			HEIGHT,
-			new SetValue(Original.MAP_CONTAINER_HEIGHT, Vertical.MAP_CONTAINER_HEIGHT, Horizontal.MAP_CONTAINER_HEIGHT,
-					HorizontalWide.MAP_CONTAINER_HEIGHT, Original.MAP_CONTAINER_HEIGHT))),
-
-	MODERN_MAP_MINIMAP(Modern.COMPASS_PARENT,
-			Map.of(X, new SetValue(0, Vertical.COMPASS_X, Horizontal.COMPASS_X, HorizontalWide.COMPASS_X), Y,
-					new SetValue(0, Vertical.COMPASS_Y, Horizontal.COMPASS_Y, HorizontalWide.COMPASS_Y), WIDTH,
-					new SetValue(0, OrbConstants.Layout.COMPASS_FRAME_SIZE), HEIGHT,
-					new SetValue(Original.MAP_CONTAINER_HEIGHT - 28, OrbConstants.Layout.COMPASS_FRAME_SIZE),
-					WIDTH_MODE, new SetValue(WidgetSizeMode.MINUS, WidgetSizeMode.ABSOLUTE))),
-	MODERN_ORBS_CONTAINER(Modern.ORBS, Map.of(X, new SetValue(0), Y, new SetValue(10, 0), WIDTH,
-			new SetValue(Original.ORBS_CONTAINER_WIDTH, Vertical.MAP_CONTAINER_WIDTH, Horizontal.MAP_CONTAINER_WIDTH,
-					HorizontalWide.MAP_CONTAINER_WIDTH, HorizontalWide.MAP_CONTAINER_WIDTH),
-			HEIGHT,
-			new SetValue(Original.ORBS_CONTAINER_HEIGHT, Vertical.MAP_CONTAINER_HEIGHT, Horizontal.MAP_CONTAINER_HEIGHT,
-					HorizontalWide.MAP_CONTAINER_HEIGHT, Original.MAP_CONTAINER_HEIGHT))),
-
-	ORBS_UNIVERSE(Orb.UNIVERSE),
+	ORBS_UNIVERSE(InterfaceID.Orbs.UNIVERSE),
 
 	CLASSIC_NO_CLICK_0(Classic.MAP_NOCLICK_0), CLASSIC_NO_CLICK_1(Classic.MAP_NOCLICK_1),
 	CLASSIC_NO_CLICK_2(Classic.MAP_NOCLICK_2), CLASSIC_NO_CLICK_3(Classic.MAP_NOCLICK_3),
@@ -119,6 +86,40 @@ public enum Minimap implements TargetWidget
 			MODERN_NO_CLICK_1, CLASSIC_NO_CLICK_2, MODERN_NO_CLICK_2, CLASSIC_NO_CLICK_3, MODERN_NO_CLICK_3,
 			CLASSIC_NO_CLICK_4, MODERN_NO_CLICK_4, CLASSIC_NO_CLICK_5, MODERN_NO_CLICK_5, CLASSIC_MINIMAP,
 			MODERN_MINIMAP, CLASSIC_MINIMAP_MASK, MODERN_MINIMAP_MASK };
+
+	private static SetValue containerWidth(int original)
+	{
+		return new SetValue(original, Vertical.MAP_CONTAINER_WIDTH, Horizontal.MAP_CONTAINER_WIDTH,
+				HorizontalWide.MAP_CONTAINER_WIDTH, HorizontalWide.MAP_CONTAINER_WIDTH);
+	}
+
+	private static SetValue containerHeight(int original)
+	{
+		return new SetValue(original, Vertical.MAP_CONTAINER_HEIGHT, Horizontal.MAP_CONTAINER_HEIGHT,
+				HorizontalWide.MAP_CONTAINER_HEIGHT, Original.MAP_CONTAINER_HEIGHT);
+	}
+
+	private static Map<ValueKey, SetValue> mapContainer()
+	{
+		return Map.of(WIDTH, containerWidth(Original.MAP_CONTAINER_WIDTH),
+				HEIGHT, containerHeight(Original.MAP_CONTAINER_HEIGHT));
+	}
+
+	private static Map<ValueKey, SetValue> orbsContainer()
+	{
+		return Map.of(X, new SetValue(0), Y, new SetValue(10, 0),
+				WIDTH, containerWidth(Original.ORBS_CONTAINER_WIDTH),
+				HEIGHT, containerHeight(Original.ORBS_CONTAINER_HEIGHT));
+	}
+
+	private static Map<ValueKey, SetValue> compassParent()
+	{
+		return Map.of(X, new SetValue(0, Vertical.COMPASS_X, Horizontal.COMPASS_X, HorizontalWide.COMPASS_X),
+				Y, new SetValue(0, Vertical.COMPASS_Y, Horizontal.COMPASS_Y, HorizontalWide.COMPASS_Y),
+				WIDTH, new SetValue(0, OrbConstants.Layout.COMPASS_FRAME_SIZE),
+				HEIGHT, new SetValue(Original.MAP_CONTAINER_HEIGHT - 28, OrbConstants.Layout.COMPASS_FRAME_SIZE),
+				WIDTH_MODE, new SetValue(WidgetSizeMode.MINUS, WidgetSizeMode.ABSOLUTE));
+	}
 
 	@Override
 	public boolean isCompass()

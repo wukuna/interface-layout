@@ -38,7 +38,6 @@ import com.interfacelayout.layout.orbs.OrbConstants.Script;
 import com.interfacelayout.layout.orbs.OrbConstants.VarClient;
 import com.interfacelayout.layout.orbs.OrbConstants.Varbit;
 import com.interfacelayout.layout.orbs.OrbConstants.Widgets;
-import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Orb;
 import com.interfacelayout.layout.orbs.widget.WidgetManager;
 import com.interfacelayout.layout.orbs.widget.elements.Compass;
 import com.interfacelayout.layout.orbs.widget.elements.Orbs;
@@ -64,6 +63,7 @@ import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.VarClientIntChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -439,7 +439,7 @@ public class OrbEventHandler implements KeyListener
 		int id = event.getGroupId();
 		switch (id)
 		{
-			case Orb.UNIVERSE >> 16:
+			case InterfaceID.Orbs.UNIVERSE >> 16:
 				manager.update(Script.FORCE_UPDATE);
 				manager.hideAllOrbsByConfig();
 				break;

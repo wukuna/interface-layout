@@ -44,26 +44,18 @@ import net.runelite.api.widgets.WidgetSizeMode;
 @RequiredArgsConstructor
 public enum Compass implements TargetWidget
 {
-	CLASSIC_COMPASS(Classic.COMPASS,
-			Map.of(X, new SetValue(Original.COMPASS_X, 0), Y, new SetValue(Original.COMPASS_Y, 0), X_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
-	CLASSIC_COMPASS_OPTIONS(Classic.COMPASS_OPTIONS,
-			Map.of(X, new SetValue(Original.COMPASS_OP_X, 0), Y, new SetValue(Original.COMPASS_OP_Y, 0),
-					X_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
-
-	MODERN_COMPASS(Modern.COMPASS,
-			Map.of(X, new SetValue(Original.COMPASS_X, 0), Y, new SetValue(Original.COMPASS_Y, 0), X_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS))),
-	MODERN_COMPASS_OPTIONS(Modern.COMPASS_OPTIONS,
-			Map.of(X, new SetValue(Original.COMPASS_OP_X, 0), Y, new SetValue(Original.COMPASS_OP_Y, 0),
-					X_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS), Y_POSITION_MODE,
-					new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS)));
+	CLASSIC_COMPASS(Classic.COMPASS, position(Original.COMPASS_X, Original.COMPASS_Y)),
+	CLASSIC_COMPASS_OPTIONS(Classic.COMPASS_OPTIONS, position(Original.COMPASS_OP_X, Original.COMPASS_OP_Y)),
+	MODERN_COMPASS(Modern.COMPASS, position(Original.COMPASS_X, Original.COMPASS_Y)),
+	MODERN_COMPASS_OPTIONS(Modern.COMPASS_OPTIONS, position(Original.COMPASS_OP_X, Original.COMPASS_OP_Y));
 
 	private final int componentId;
-
 	private final Map<ValueKey, SetValue> valueMap;
 
+	private static Map<ValueKey, SetValue> position(int x, int y)
+	{
+		return Map.of(X, new SetValue(x, 0), Y, new SetValue(y, 0),
+				X_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS),
+				Y_POSITION_MODE, new SetValue(WidgetSizeMode.ABSOLUTE, WidgetSizeMode.MINUS));
+	}
 }

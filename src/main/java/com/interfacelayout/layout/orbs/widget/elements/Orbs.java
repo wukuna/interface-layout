@@ -25,13 +25,9 @@
 
 package com.interfacelayout.layout.orbs.widget.elements;
 
-import com.interfacelayout.layout.orbs.OrbConstants.Layout.Horizontal;
-import com.interfacelayout.layout.orbs.OrbConstants.Layout.HorizontalWide;
 import com.interfacelayout.layout.orbs.OrbConstants.Layout.Original;
-import com.interfacelayout.layout.orbs.OrbConstants.Layout.Vertical;
 import com.interfacelayout.layout.orbs.OrbConstants.Script;
 import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Modern;
-import com.interfacelayout.layout.orbs.OrbConstants.Widgets.Orb;
 import com.interfacelayout.util.SetValue;
 import com.interfacelayout.util.ValueKey;
 import static com.interfacelayout.util.ValueKey.HEIGHT;
@@ -43,103 +39,65 @@ import com.interfacelayout.layout.orbs.widget.TargetWidget;
 import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetPositionMode;
 
 @Getter
 @RequiredArgsConstructor
 public enum Orbs implements TargetWidget
 {
-	XP_DROPS_CONTAINER(Orb.XP_DROPS, -1, -1, -1, -1, -1, -1, -1, Map.of(X,
-			new SetValue(Original.XP_DROPS_X, Vertical.XP_DROPS_X, Horizontal.XP_DROPS_X, HorizontalWide.XP_DROPS_X), Y,
-			new SetValue(Original.XP_DROPS_Y, Vertical.XP_DROPS_Y, Horizontal.XP_DROPS_Y, HorizontalWide.XP_DROPS_Y))),
-	HP_ORB_CONTAINER(Orb.HP_ORB, -1, -1, Orb.HP_ORB_BACKING, Orb.HP_ORB_INDICATOR, Orb.HP_ORB_BUTTON, Orb.HP_ORB_ICON,
-			Orb.HP_ORB_EMPTY,
-			Map.of(X, new SetValue(Original.HP_ORB_X, Vertical.HP_ORB_X, Horizontal.HP_ORB_X, HorizontalWide.HP_ORB_X),
-					Y,
-					new SetValue(Original.HP_ORB_Y, Vertical.HP_ORB_Y, Horizontal.HP_ORB_Y, HorizontalWide.HP_ORB_Y))),
-	PRAYER_ORB_CONTAINER(Orb.PRAY_ORB, -1, -1, Orb.PRAY_ORB_BACKING, Orb.PRAY_ORB_INDICATOR, Orb.PRAY_ORB_BUTTON,
-			Orb.PRAY_ORB_ICON, Orb.PRAY_ORB_EMPTY,
-			Map.of(X,
-					new SetValue(Original.PRAYER_ORB_X, Vertical.PRAYER_ORB_X, Horizontal.PRAYER_ORB_X,
-							HorizontalWide.PRAYER_ORB_X),
-					Y,
-					new SetValue(Original.PRAYER_ORB_Y, Vertical.PRAYER_ORB_Y, Horizontal.PRAYER_ORB_Y,
-							HorizontalWide.PRAYER_ORB_Y))),
-	RUN_ORB_CONTAINER(Orb.RUN_ORB, -1, -1, Orb.RUN_ORB_BACKING, Orb.RUN_ORB_INDICATOR, Orb.RUN_ORB_BUTTON,
-			Orb.RUN_ORB_ICON, Orb.RUN_ORB_EMPTY,
-			Map.of(X,
-					new SetValue(Original.RUN_ORB_X, Vertical.RUN_ORB_X, Horizontal.RUN_ORB_X,
-							HorizontalWide.RUN_ORB_X),
-					Y,
-					new SetValue(Original.RUN_ORB_Y, Vertical.RUN_ORB_Y, Horizontal.RUN_ORB_Y,
-							HorizontalWide.RUN_ORB_Y))),
-	SPEC_ORB_CONTAINER(Orb.SPEC_ORB, -1, -1, Orb.SPEC_ORB_BACKING, Orb.SPEC_ORB_INDICATOR, Orb.SPEC_ORB_BUTTON,
-			Orb.SPEC_ORB_ICON, Orb.SPEC_ORB_EMPTY,
-			Map.of(X,
-					new SetValue(
-							Original.SPEC_ORB_X, Vertical.SPEC_ORB_X, Horizontal.SPEC_ORB_X, HorizontalWide.SPEC_ORB_X),
-					Y,
-					new SetValue(Original.SPEC_ORB_Y, Vertical.SPEC_ORB_Y, Horizontal.SPEC_ORB_Y,
-							HorizontalWide.SPEC_ORB_Y))),
-	STORE_ORB_CONTAINER(Orb.STORE_ORB, -1, Script.ORBS_UPDATE_STORE, Orb.STORE_ORB_BACKING, Orb.STORE_ORB_INDICATOR, -1,
-			Orb.STORE_ORB_ICON, -1,
-			Map.of(X,
-					new SetValue(Original.STORE_ORB_X, Vertical.STORE_ORB_X, Horizontal.STORE_ORB_X,
-							HorizontalWide.STORE_ORB_X),
-					Y,
-					new SetValue(Original.STORE_ORB_Y, Vertical.STORE_ORB_Y, Horizontal.STORE_ORB_Y,
-							HorizontalWide.STORE_ORB_Y))),
-	ACTIVITY_ORB_CONTAINER(Orb.ACTIVITY_ORB, -1, Script.ORBS_UPDATE_ACTIVITY, Orb.ACTIVITY_ORB_BACKING,
-			Orb.ACTIVITY_ORB_INDICATOR, -1, Orb.ACTIVITY_ORB_ICON, -1,
-			Map.of(X,
-					new SetValue(Original.ACTIVITY_ORB_X, Vertical.ACTIVITY_ORB_X, Horizontal.ACTIVITY_ORB_X,
-							HorizontalWide.ACTIVITY_ORB_X),
-					Y,
-					new SetValue(Original.ACTIVITY_ORB_Y, Vertical.ACTIVITY_ORB_Y, Horizontal.ACTIVITY_ORB_Y,
-							HorizontalWide.ACTIVITY_ORB_Y))),
-	WORLD_MAP_CONTAINER(Orb.WORLD_MAP, -1, Script.WORLD_MAP_UPDATE, Orb.WORLD_MAP_BACKING, -1, -1, Orb.WORLD_MAP_ICON,
-			-1,
-			Map.of(X,
-					new SetValue(Original.WORLD_MAP_X, Vertical.WORLD_MAP_X, Horizontal.WORLD_MAP_X,
-							HorizontalWide.WORLD_MAP_X),
-					Y,
-					new SetValue(Original.WORLD_MAP_Y, Vertical.WORLD_MAP_Y, Horizontal.WORLD_MAP_Y,
-							HorizontalWide.WORLD_MAP_Y),
-					X_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
-	WORLD_MAP_TOOLTIP(Orb.WORLD_MAP_TOOLTIP, -1, Script.TOOLTIP_MOUSE_RELEASE, -1, -1, -1, -1, -1, Map.of()),
-	WIKI_ICON_CONTAINER(Orb.WIKI_ICON, -1, Script.WIKI_ICON_UPDATE, -1, -1, Orb.WIKI_ICON_VANILLA, -1, -1, Map.of(X,
-			new SetValue(Original.WIKI_ICON_X, Vertical.WIKI_ICON_X, Horizontal.WIKI_ICON_X,
-					HorizontalWide.WIKI_ICON_X),
-			Y,
-			new SetValue(Original.WIKI_ICON_Y, Vertical.WIKI_ICON_Y, Horizontal.WIKI_ICON_Y,
-					HorizontalWide.WIKI_ICON_Y),
-			HEIGHT, new SetValue(Original.WIKI_HEIGHT, Original.WIKI_HEIGHT - 20), X_POSITION_MODE,
-			new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
-	WIKI_PLUGIN_ICON(Orb.WIKI_ICON, 0, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
+	// Coordinate columns follow the original, vertical, horizontal and horizontal-wide layouts.
+	XP_DROPS_CONTAINER(InterfaceID.Orbs.XP_DROPS, -1, -1, -1, -1, -1, -1, -1,
+			Map.of(X, new SetValue(0, 7, 179, 75), Y, new SetValue(17, 42, 25, 12))),
+	HP_ORB_CONTAINER(InterfaceID.Orbs.ORB_HEALTH, -1, -1,
+			InterfaceID.Orbs.HEALTH_BACKING, InterfaceID.Orbs.HEALTH_INDICATOR, InterfaceID.Orbs.HEALTHBUTTON,
+			InterfaceID.Orbs.ORB_HEALTH_HEART_ICON, InterfaceID.Orbs.HEALTH_EMPTY_CONTENTS,
+			Map.of(X, new SetValue(0, 39, 35, 0), Y, new SetValue(37, 39, 33, 45))),
+	PRAYER_ORB_CONTAINER(InterfaceID.Orbs.ORB_PRAYER, -1, -1,
+			InterfaceID.Orbs.PRAYER_BACKING, InterfaceID.Orbs.PRAYER_INDICATOR, InterfaceID.Orbs.PRAYERBUTTON,
+			InterfaceID.Orbs.PRAYER_ICON, InterfaceID.Orbs.ORB_PRAYER_EMPTY_GRAPHIC0,
+			Map.of(X, new SetValue(0, 39, 35, 57), Y, new SetValue(71, 73, 68, 45))),
+	RUN_ORB_CONTAINER(InterfaceID.Orbs.ORB_RUNENERGY, -1, -1,
+			InterfaceID.Orbs.RUNENERGY_BACKING, InterfaceID.Orbs.RUNENERGY_INDICATOR, InterfaceID.Orbs.RUNBUTTON,
+			InterfaceID.Orbs.RUNENERGY_ICON, InterfaceID.Orbs.ORB_RUNENERGY_EMPTY_GRAPHIC0,
+			Map.of(X, new SetValue(10, 39, 93, 114), Y, new SetValue(103, 107, 33, 45))),
+	SPEC_ORB_CONTAINER(InterfaceID.Orbs.ORB_SPECENERGY, -1, -1,
+			InterfaceID.Orbs.SPECENERGY_BACKING, InterfaceID.Orbs.SPECENERGY_INDICATOR, InterfaceID.Orbs.SPECBUTTON,
+			InterfaceID.Orbs.SPECENERGY_ICON, InterfaceID.Orbs.ORB_SPECENERGY_EMPTY_GRAPHIC0,
+			Map.of(X, new SetValue(32, 39, 93, 171), Y, new SetValue(128, 141, 68, 45))),
+	STORE_ORB_CONTAINER(InterfaceID.Orbs.ORB_STORE, -1, Script.ORBS_UPDATE_STORE,
+			InterfaceID.Orbs.STORE_BACKING, InterfaceID.Orbs.STORE_INDICATOR, -1,
+			InterfaceID.Orbs.STORE_ICON, -1,
+			Map.of(X, new SetValue(Original.STORE_ORB_X, 3, 0, 37),
+					Y, new SetValue(Original.STORE_ORB_Y, 101, 34, 10))),
+	ACTIVITY_ORB_CONTAINER(InterfaceID.Orbs.ORB_CONTENTRECOM, -1, Script.ORBS_UPDATE_ACTIVITY,
+			InterfaceID.Orbs.CR_BACKING, InterfaceID.Orbs.CR_INDICATOR, -1,
+			InterfaceID.Orbs.CR_ICON, -1,
+			Map.of(X, new SetValue(55, 3, 0, 0), Y, new SetValue(162, 136, 68, 10))),
+	WORLD_MAP_CONTAINER(InterfaceID.Orbs.ORB_WORLDMAP, -1, Script.WORLD_MAP_UPDATE,
+			InterfaceID.Orbs.WORLDMAP_BACKING, -1, -1,
+			InterfaceID.Orbs.WORLDMAP, -1,
+			Map.of(X, new SetValue(0, 5, 146, 167), Y, new SetValue(115, 70, 16, 0),
+					X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
+	WORLD_MAP_TOOLTIP(InterfaceID.Orbs.TOOLTIP, -1, Script.TOOLTIP_MOUSE_RELEASE, -1, -1, -1, -1, -1,
+			Map.of()),
+	WIKI_ICON_CONTAINER(InterfaceID.Orbs.WIKI, -1, Script.WIKI_ICON_UPDATE,
+			-1, -1, InterfaceID.Orbs.WIKI_ICON_GRAPHIC, -1, -1,
+			Map.of(X, new SetValue(0, 38, 151, 162), Y, new SetValue(135, 178, 88, 31),
+					HEIGHT, new SetValue(Original.WIKI_HEIGHT, Original.WIKI_HEIGHT - 20),
+					X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
+	WIKI_PLUGIN_ICON(InterfaceID.Orbs.WIKI, 0, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
 			Map.of(X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_LEFT),
-					Y_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
-	WIKI_VANILLA_CONTAINER(Orb.WIKI_CONTAINER_VANILLA, -1, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
-			Map.of(HEIGHT, new SetValue(Original.WIKI_HEIGHT - 10, Original.WIKI_HEIGHT - 20), X_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_LEFT), Y_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
-	WIKI_VANILLA_ICON(Orb.WIKI_ICON_VANILLA, -1, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
+					Y_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
+	WIKI_VANILLA_CONTAINER(InterfaceID.Orbs.WIKI_ICON, -1, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
+			Map.of(HEIGHT, new SetValue(Original.WIKI_HEIGHT - 10, Original.WIKI_HEIGHT - 20),
+					X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_LEFT),
+					Y_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
+	WIKI_VANILLA_ICON(InterfaceID.Orbs.WIKI_ICON_GRAPHIC, -1, Script.WIKI_ICON_UPDATE, -1, -1, -1, -1, -1,
 			Map.of(X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_LEFT),
-					Y_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
-	LOGOUT_X_ICON(Modern.LOGOUT_X_ICON, -1, -1, -1, -1, -1, -1, -1,
-			Map.of(X, new SetValue(Original.LOGOUT_X, Vertical.LOGOUT_X, Horizontal.LOGOUT_X, HorizontalWide.LOGOUT_X),
-					Y, new SetValue(Original.LOGOUT_Y, Vertical.LOGOUT_Y, Horizontal.LOGOUT_Y, HorizontalWide.LOGOUT_Y),
-					X_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
-	LOGOUT_X_STONE(Modern.LOGOUT_X_STONE, -1, -1, -1, -1, -1, -1, -1,
-			Map.of(X, new SetValue(Original.LOGOUT_X, Vertical.LOGOUT_X, Horizontal.LOGOUT_X, HorizontalWide.LOGOUT_X),
-					Y, new SetValue(Original.LOGOUT_Y, Vertical.LOGOUT_Y, Horizontal.LOGOUT_Y, HorizontalWide.LOGOUT_Y),
-					X_POSITION_MODE,
-					new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT))),
-
-	;
+					Y_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_CENTER, WidgetPositionMode.ABSOLUTE_TOP))),
+	LOGOUT_X_ICON(Modern.LOGOUT_X_ICON, -1, -1, -1, -1, -1, -1, -1, logoutPosition()),
+	LOGOUT_X_STONE(Modern.LOGOUT_X_STONE, -1, -1, -1, -1, -1, -1, -1, logoutPosition());
 
 	private final int componentId;
 	private final int arrayId;
@@ -154,6 +112,13 @@ public enum Orbs implements TargetWidget
 
 	public static final TargetWidget[] SWAPPABLE_ORBS = { HP_ORB_CONTAINER, PRAYER_ORB_CONTAINER, RUN_ORB_CONTAINER,
 			SPEC_ORB_CONTAINER };
+
+	private static Map<ValueKey, SetValue> logoutPosition()
+	{
+		return Map.of(X, new SetValue(Original.LOGOUT_X, 71, 182, 200),
+				Y, new SetValue(Original.LOGOUT_Y, 2, 1, 2),
+				X_POSITION_MODE, new SetValue(WidgetPositionMode.ABSOLUTE_RIGHT, WidgetPositionMode.ABSOLUTE_LEFT));
+	}
 
 	public static boolean isSwappableOrb(int componentId)
 	{

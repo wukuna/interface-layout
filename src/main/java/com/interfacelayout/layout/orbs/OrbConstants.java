@@ -185,32 +185,8 @@ public class OrbConstants
 			public static final int ORBS_CONTAINER_WIDTH = 207;
 			public static final int ORBS_CONTAINER_HEIGHT = 197;
 
-			public static final int XP_DROPS_X = 0;
-			public static final int XP_DROPS_Y = 17;
-
-			public static final int HP_ORB_X = 0;
-			public static final int HP_ORB_Y = 37;
-
-			public static final int PRAYER_ORB_X = 0;
-			public static final int PRAYER_ORB_Y = 71;
-
-			public static final int RUN_ORB_X = 10;
-			public static final int RUN_ORB_Y = 103;
-
-			public static final int SPEC_ORB_X = 32;
-			public static final int SPEC_ORB_Y = 128;
-
 			public static final int STORE_ORB_X = 85;
 			public static final int STORE_ORB_Y = 143;
-
-			public static final int ACTIVITY_ORB_X = 55;
-			public static final int ACTIVITY_ORB_Y = 162;
-
-			public static final int WORLD_MAP_X = 0;
-			public static final int WORLD_MAP_Y = 115;
-
-			public static final int WIKI_ICON_X = 0;
-			public static final int WIKI_ICON_Y = 135;
 
 			public static final int WIKI_HEIGHT = 34;
 
@@ -236,36 +212,6 @@ public class OrbConstants
 			public static final int MAP_CONTAINER_WIDTH = 96;
 			public static final int MAP_CONTAINER_HEIGHT = 193;
 
-			public static final int XP_DROPS_X = 7;
-			public static final int XP_DROPS_Y = 42;
-
-			public static final int HP_ORB_X = 39;
-			public static final int HP_ORB_Y = 39;
-
-			public static final int PRAYER_ORB_X = 39;
-			public static final int PRAYER_ORB_Y = 73;
-
-			public static final int RUN_ORB_X = 39;
-			public static final int RUN_ORB_Y = 107;
-
-			public static final int SPEC_ORB_X = 39;
-			public static final int SPEC_ORB_Y = 141;
-
-			public static final int STORE_ORB_X = 3;
-			public static final int STORE_ORB_Y = 101;
-
-			public static final int ACTIVITY_ORB_X = 3;
-			public static final int ACTIVITY_ORB_Y = 136;
-
-			public static final int WORLD_MAP_X = 5;
-			public static final int WORLD_MAP_Y = 70;
-
-			public static final int WIKI_ICON_X = 38;
-			public static final int WIKI_ICON_Y = 178;
-
-			public static final int LOGOUT_X = 71;
-			public static final int LOGOUT_Y = 2;
-
 			public static final int COMPASS_X = Original.COMPASS_X - 14;
 			public static final int COMPASS_Y = 1;
 		}
@@ -277,36 +223,6 @@ public class OrbConstants
 			public static final int MAP_CONTAINER_WIDTH = 209;
 			public static final int MAP_CONTAINER_HEIGHT = 102;
 
-			public static final int XP_DROPS_X = 179;
-			public static final int XP_DROPS_Y = 25;
-
-			public static final int HP_ORB_X = 35;
-			public static final int HP_ORB_Y = 33;
-
-			public static final int PRAYER_ORB_X = 35;
-			public static final int PRAYER_ORB_Y = 68;
-
-			public static final int RUN_ORB_X = 93;
-			public static final int RUN_ORB_Y = 33;
-
-			public static final int SPEC_ORB_X = 93;
-			public static final int SPEC_ORB_Y = 68;
-
-			public static final int STORE_ORB_X = 0;
-			public static final int STORE_ORB_Y = 34;
-
-			public static final int ACTIVITY_ORB_X = 0;
-			public static final int ACTIVITY_ORB_Y = 68;
-
-			public static final int WORLD_MAP_X = 146;
-			public static final int WORLD_MAP_Y = 16;
-
-			public static final int WIKI_ICON_X = 151;
-			public static final int WIKI_ICON_Y = 88;
-
-			public static final int LOGOUT_X = 182;
-			public static final int LOGOUT_Y = 1;
-
 			public static final int COMPASS_X = Original.COMPASS_X + 115;
 			public static final int COMPASS_Y = Original.COMPASS_Y + 41;
 		}
@@ -317,36 +233,6 @@ public class OrbConstants
 
 			public static final int MAP_CONTAINER_WIDTH = 228;
 			public static final int MAP_CONTAINER_HEIGHT = 79;
-
-			public static final int XP_DROPS_X = 75;
-			public static final int XP_DROPS_Y = 12;
-
-			public static final int HP_ORB_X = 0;
-			public static final int HP_ORB_Y = 45;
-
-			public static final int PRAYER_ORB_X = 57;
-			public static final int PRAYER_ORB_Y = 45;
-
-			public static final int RUN_ORB_X = 114;
-			public static final int RUN_ORB_Y = 45;
-
-			public static final int SPEC_ORB_X = 171;
-			public static final int SPEC_ORB_Y = 45;
-
-			public static final int STORE_ORB_X = 37;
-			public static final int STORE_ORB_Y = 10;
-
-			public static final int ACTIVITY_ORB_X = 0;
-			public static final int ACTIVITY_ORB_Y = 10;
-
-			public static final int WORLD_MAP_X = 167;
-			public static final int WORLD_MAP_Y = 0;
-
-			public static final int WIKI_ICON_X = 162;
-			public static final int WIKI_ICON_Y = 31;
-
-			public static final int LOGOUT_X = 200;
-			public static final int LOGOUT_Y = 2;
 
 			public static final int COMPASS_X = Original.COMPASS_X + 76;
 			public static final int COMPASS_Y = 1;
@@ -453,60 +339,6 @@ public class OrbConstants
 		{
 
 			public static final int UNIVERSE = InterfaceID.StatBoostsHud.UNIVERSE;
-		}
-
-		public static final class Orb
-		{
-			public static final int UNIVERSE = InterfaceID.Orbs.UNIVERSE;
-
-			public static final int XP_DROPS = InterfaceID.Orbs.XP_DROPS;
-
-			public static final int HP_ORB = InterfaceID.Orbs.ORB_HEALTH;
-			public static final int HP_ORB_BACKING = InterfaceID.Orbs.HEALTH_BACKING;
-			public static final int HP_ORB_BUTTON = InterfaceID.Orbs.HEALTHBUTTON;
-			public static final int HP_ORB_INDICATOR = InterfaceID.Orbs.HEALTH_INDICATOR;
-			public static final int HP_ORB_ICON = InterfaceID.Orbs.ORB_HEALTH_HEART_ICON;
-			public static final int HP_ORB_EMPTY = InterfaceID.Orbs.HEALTH_EMPTY_CONTENTS;
-
-			public static final int PRAY_ORB = InterfaceID.Orbs.ORB_PRAYER;
-			public static final int PRAY_ORB_BACKING = InterfaceID.Orbs.PRAYER_BACKING;
-			public static final int PRAY_ORB_BUTTON = InterfaceID.Orbs.PRAYERBUTTON;
-			public static final int PRAY_ORB_INDICATOR = InterfaceID.Orbs.PRAYER_INDICATOR;
-			public static final int PRAY_ORB_ICON = InterfaceID.Orbs.PRAYER_ICON;
-			public static final int PRAY_ORB_EMPTY = InterfaceID.Orbs.ORB_PRAYER_EMPTY_GRAPHIC0;
-
-			public static final int RUN_ORB = InterfaceID.Orbs.ORB_RUNENERGY;
-			public static final int RUN_ORB_BACKING = InterfaceID.Orbs.RUNENERGY_BACKING;
-			public static final int RUN_ORB_BUTTON = InterfaceID.Orbs.RUNBUTTON;
-			public static final int RUN_ORB_INDICATOR = InterfaceID.Orbs.RUNENERGY_INDICATOR;
-			public static final int RUN_ORB_ICON = InterfaceID.Orbs.RUNENERGY_ICON;
-			public static final int RUN_ORB_EMPTY = InterfaceID.Orbs.ORB_RUNENERGY_EMPTY_GRAPHIC0;
-
-			public static final int SPEC_ORB = InterfaceID.Orbs.ORB_SPECENERGY;
-			public static final int SPEC_ORB_BACKING = InterfaceID.Orbs.SPECENERGY_BACKING;
-			public static final int SPEC_ORB_BUTTON = InterfaceID.Orbs.SPECBUTTON;
-			public static final int SPEC_ORB_INDICATOR = InterfaceID.Orbs.SPECENERGY_INDICATOR;
-			public static final int SPEC_ORB_ICON = InterfaceID.Orbs.SPECENERGY_ICON;
-			public static final int SPEC_ORB_EMPTY = InterfaceID.Orbs.ORB_SPECENERGY_EMPTY_GRAPHIC0;
-
-			public static final int ACTIVITY_ORB = InterfaceID.Orbs.ORB_CONTENTRECOM;
-			public static final int ACTIVITY_ORB_BACKING = InterfaceID.Orbs.CR_BACKING;
-			public static final int ACTIVITY_ORB_INDICATOR = InterfaceID.Orbs.CR_INDICATOR;
-			public static final int ACTIVITY_ORB_ICON = InterfaceID.Orbs.CR_ICON;
-
-			public static final int STORE_ORB = InterfaceID.Orbs.ORB_STORE;
-			public static final int STORE_ORB_BACKING = InterfaceID.Orbs.STORE_BACKING;
-			public static final int STORE_ORB_INDICATOR = InterfaceID.Orbs.STORE_INDICATOR;
-			public static final int STORE_ORB_ICON = InterfaceID.Orbs.STORE_ICON;
-
-			public static final int WIKI_ICON = InterfaceID.Orbs.WIKI;
-			public static final int WIKI_CONTAINER_VANILLA = InterfaceID.Orbs.WIKI_ICON;
-			public static final int WIKI_ICON_VANILLA = InterfaceID.Orbs.WIKI_ICON_GRAPHIC;
-
-			public static final int WORLD_MAP = InterfaceID.Orbs.ORB_WORLDMAP;
-			public static final int WORLD_MAP_BACKING = InterfaceID.Orbs.WORLDMAP_BACKING;
-			public static final int WORLD_MAP_ICON = InterfaceID.Orbs.WORLDMAP;
-			public static final int WORLD_MAP_TOOLTIP = InterfaceID.Orbs.TOOLTIP;
 		}
 
 		public static final class Fixed

@@ -31,15 +31,12 @@ import com.interfacelayout.layout.orbs.widget.elements.Minimap;
 import com.interfacelayout.layout.orbs.widget.elements.Orbs;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.ActivityOrbOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.CompassOffset;
-import com.interfacelayout.layout.orbs.widget.layout.offset.impl.HPOrbOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.LogoutXOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.MapContainerOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.MinimapButtonOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.OrbContainerOffset;
-import com.interfacelayout.layout.orbs.widget.layout.offset.impl.PrayerOrbOffset;
-import com.interfacelayout.layout.orbs.widget.layout.offset.impl.RunOrbOffset;
-import com.interfacelayout.layout.orbs.widget.layout.offset.impl.SpecOrbOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.StoreOrbOffset;
+import com.interfacelayout.layout.orbs.widget.layout.offset.impl.SwappableOrbOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.WikiContainerOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.WorldMapOffset;
 import com.interfacelayout.layout.orbs.widget.layout.offset.impl.XPOrbOffset;
@@ -52,9 +49,12 @@ import net.runelite.api.widgets.Widget;
 public enum Offsets
 {
 	WIKI_CONTAINER(new WikiContainerOffset(), Orbs.WIKI_ICON_CONTAINER),
-	LOGOUT(new LogoutXOffset(), Orbs.LOGOUT_X_ICON, Orbs.LOGOUT_X_STONE), HP(new HPOrbOffset(), Orbs.HP_ORB_CONTAINER),
-	PRAYER(new PrayerOrbOffset(), Orbs.PRAYER_ORB_CONTAINER), RUN(new RunOrbOffset(), Orbs.RUN_ORB_CONTAINER),
-	SPEC(new SpecOrbOffset(), Orbs.SPEC_ORB_CONTAINER), STORE(new StoreOrbOffset(), Orbs.STORE_ORB_CONTAINER),
+	LOGOUT(new LogoutXOffset(), Orbs.LOGOUT_X_ICON, Orbs.LOGOUT_X_STONE),
+	HP(Orbs.HP_ORB_CONTAINER),
+	PRAYER(Orbs.PRAYER_ORB_CONTAINER),
+	RUN(Orbs.RUN_ORB_CONTAINER),
+	SPEC(Orbs.SPEC_ORB_CONTAINER),
+	STORE(new StoreOrbOffset(), Orbs.STORE_ORB_CONTAINER),
 	ACTIVITY(new ActivityOrbOffset(), Orbs.ACTIVITY_ORB_CONTAINER), XP(new XPOrbOffset(), Orbs.XP_DROPS_CONTAINER),
 	WORLD_MAP(new WorldMapOffset(), Orbs.WORLD_MAP_CONTAINER),
 
@@ -68,6 +68,11 @@ public enum Offsets
 
 	private final OffsetTarget offset;
 	private final TargetWidget[] targets;
+
+	Offsets(Orbs orb)
+	{
+		this(new SwappableOrbOffset(orb), orb);
+	}
 
 	Offsets(OffsetTarget offsetTarget, TargetWidget... targets)
 	{
