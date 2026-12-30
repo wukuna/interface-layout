@@ -113,7 +113,7 @@ public final class SidePanelAnchor implements AnchorParticipant.Target
 
 	public String name()
 	{
-		return "Side panel";
+		return "Side panel (inventory)";
 	}
 
 	public List<String> aliases()

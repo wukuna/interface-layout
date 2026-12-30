@@ -24,6 +24,7 @@ import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.Client;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.config.ConfigManager;
 
@@ -200,7 +201,7 @@ public class FreePositionController
 				result.add(manager.isClassicResizable() ? Minimap.CLASSIC_MINIMAP_MASK : Minimap.MODERN_MINIMAP_MASK);
 			result.add(compassTarget());
 		}
-		if (!config.hideGravestone())
+		if (!config.hideGravestone() && client.getVarbitValue(VarbitID.GRAVESTONE_VISIBLE) != 0)
 			result.add(manager.isFixedMode() ? Gravestone.FIXED
 					: manager.isClassicResizable() ? Gravestone.CLASSIC : Gravestone.MODERN);
 		result.add(WildernessIndicator.INDICATOR);
@@ -406,6 +407,8 @@ public class FreePositionController
 
 	public void move(TargetWidget target, Point desired)
 	{
+		if (target instanceof Gravestone && client.getVarbitValue(VarbitID.GRAVESTONE_VISIBLE) == 0)
+			return;
 		if (target.isLogoutX() && com.interfacelayout.layout.menu.MenuStoneController.managesModernLogout(config)
 				&& !manager.isFixedMode() && !manager.isClassicResizable())
 			return;

@@ -64,7 +64,11 @@ The movement recording uses a local **TEST** build and an example setup. Other o
 
 ### Tab drawers
 
-Under **Menu Tabs → Display**, choose **Free position** and turn on **Use overlay menu buttons** and **Tab drawers**. Leave edit mode and right-click a tab in the group. Select **Make tab drawer**. Each drawer has its own arrow. Right-click it to change the opening direction or choose whether the drawer closes when you select a tab. **Clear tab drawer setting** restores the group. You can also clear a drawer from one of its expanded tabs.
+Under **Menu Tabs → Display**, choose **Free position** and enable **Tab drawers**. Native and overlay buttons both work. With **Edit interface** enabled, Shift-drag a tab away to split the group or onto another group to join it. If you use overlay buttons, choose **Game artwork** for the current game or pack icons. Leave edit mode and right-click a tab in the group. Select **Make tab drawer**. Each drawer has its own arrow. Right-click it to change the opening direction or choose whether the drawer closes when you select a tab. **Clear tab drawer setting** restores the group. You can also clear a drawer from one of its expanded tabs.
+
+### Switch layouts by game size
+
+Save two arrangements under **General → Saved layouts** as Small and Large. Finish editing and enable **Switch by game size**. The size shown includes stretching. Small applies when either dimension is at or below its limit. Large applies above both limits. Set a limit to zero to ignore that dimension. Loading a layout manually keeps it selected until the next stable resize. Save edits before resizing.
 
 ### Minimap and Wilderness controls
 
@@ -256,9 +260,9 @@ Disable other plugins that move or hide the same controls before using Interface
 
 To keep timers beside your character, select an anchor and check **Position player relative**. Pick **Right**, **Left**, **Above** or **Below** under **Player side**. With **Edit anchors** on, hold your drag key (usually Alt) and drag the timer group into the anchor. Drag its header or adjust **Player offset X / Y** to fine-tune the position. Uncheck the option to restore that anchor’s previous parent and screen position. The anchor keeps its members and size.
 
-In Resizable Classic or Resizable Modern, open your inventory and enable **Edit anchors**. Hold your RuneLite drag key (usually Alt) and drag the inventory panel into an anchor. Switching tabs keeps the whole side panel there. Drag it outside the anchor to detach it.
+In Resizable Classic or Resizable Modern, open your inventory and enable **Edit anchors**. Hold your RuneLite drag key (usually Alt) and drag the inventory panel into an anchor. Switching tabs keeps the whole side panel there. Drag it outside the anchor to detach it by default. To keep it assigned, enable **General → Keep anchor assignments**. While editing anchors, drag it away temporarily and Alt-right-click to return it. Select **Detach** to remove the assignment.
 
-Use **Anchors** to create Free, Row, Column or Wrap containers, import an existing Custom UI Anchors setup, and arrange compatible controls. **Edit anchors** plus the RuneLite drag hotkey enables drag-to-attach and dragging outside to detach. Ordinary movable overlays and infobox groups do not require prior selection in Other overlays. Enable, lock, spacing and size changes apply immediately; text inputs use normal commit behavior. Undo restores the previous edit.
+Use **Anchors** to create Free, Row, Column or Wrap containers, import an existing Custom UI Anchors setup, and arrange compatible controls. **Edit anchors** plus the RuneLite drag hotkey lets you drag members into an anchor. Ordinary movable overlays and infobox groups do not require prior selection in Other overlays. Enable, lock, spacing and size changes apply immediately; text inputs use normal commit behavior. Undo restores the previous edit.
 
 Whole bars, detached stones, free orbs and the compass expose separate RuneLite movement overlays. Custom UI Anchors can capture those overlays using the normal overlay movement control. Use Shift-drag to change stone groups. Hidden controls retain their saved positions, while a newly created group gets a new identity.
 

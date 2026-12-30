@@ -140,6 +140,17 @@ public final class AnchorEditor extends MouseAdapter
 		if (!view.inputAllowed)
 			return event;
 		Point point = view.mousePoint(event);
+		if (event.getButton() == MouseEvent.BUTTON3 && !view.geometry.temporary.isEmpty())
+		{
+			var target = AnchorMemberDrag.pick(view, point);
+			if (target != null && view.geometry.temporary.contains(target.id))
+			{
+				coordinator.restoreMember(view, target.id);
+				swallow = true;
+				event.consume();
+				return event;
+			}
+		}
 		Rectangle panel = view.geometry.targets.get(SidePanelAnchor.ID);
 		if (panel != null && panel.contains(point) && view.windows.stream().noneMatch(window -> window.contains(point)))
 		{
@@ -390,7 +401,7 @@ public final class AnchorEditor extends MouseAdapter
 					g.draw(ghost);
 					g.drawString(
 							drop == null ? "Drop onto an unlocked anchor"
-									: drop.anchor == null ? "Release to detach" : "Release to place in " + drop.name,
+									: drop.anchor == null ? (coordinator.keepAssignments() ? "Move temporarily" : "Release to detach") : "Release to place in " + drop.name,
 							Math.max(4, Math.min(view.canvas.width - 190, ghost.x)), Math.max(14, ghost.y - 5));
 				}
 			}

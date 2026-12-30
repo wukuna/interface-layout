@@ -33,6 +33,7 @@ public class LayoutPanelTest
 	private void setup()
 	{
 		settings.config = config;
+		settings.layouts = new SavedLayouts();
 		settings.configs = mock(ConfigManager.class);
 		settings.thread = mock(ClientThread.class);
 		doReturn(profile(1)).when(settings.configs).getProfile();

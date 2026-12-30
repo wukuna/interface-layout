@@ -42,7 +42,7 @@ public final class AnchorPanel extends JPanel
 		JPanel top = column();
 		JCheckBox edit = new JCheckBox("Edit anchors");
 		edit.setToolTipText(
-				"Hold the RuneLite drag key (normally Alt). Drag the side panel, controls, overlays or infoboxes into an anchor or outside to detach. Drag a header to move or a corner to resize.");
+				"Alt-drag controls into an anchor or outside to detach. With General → Keep anchor assignments on, moving outside is temporary. Alt-right-click to return. Use your RuneLite drag key if changed.");
 		edit.addActionListener(event -> coordinator.editing(edit.isSelected()));
 		top.add(edit);
 		JLabel dragHint = new JLabel("Drag overlays in with your drag hotkey.");

@@ -101,6 +101,11 @@ public final class LayoutSettings
 		return configs.getConfiguration(GROUP_NAME, key) != null;
 	}
 
+	boolean keepAssignments()
+	{
+		return Boolean.parseBoolean(configs.getConfiguration(GROUP_NAME, "keepAnchorAssignments"));
+	}
+
 	boolean automaticLayouts()
 	{
 		return Boolean.parseBoolean(configs.getConfiguration(GROUP_NAME, SavedLayouts.AUTO));
@@ -113,7 +118,12 @@ public final class LayoutSettings
 
 	public void set(String key, Object value)
 	{
-		apply(() -> configs.setConfiguration(GROUP_NAME, key, value));
+		apply(() ->
+		{
+			if (SavedLayouts.isSetting(key))
+				layouts.reset();
+			configs.setConfiguration(GROUP_NAME, key, value);
+		});
 	}
 
 	public void moveOrb(com.interfacelayout.layout.orbs.OrbOrder orb, int step)

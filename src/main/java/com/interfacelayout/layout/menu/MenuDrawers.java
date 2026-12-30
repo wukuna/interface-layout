@@ -90,7 +90,7 @@ final class MenuDrawers
 
 	private void offerClear(Menu menu, String key)
 	{
-		menu.createMenuEntry(-1).setOption("Clear tab drawer setting").setType(MenuAction.RUNELITE).onClick(e ->
+		menu.createMenuEntry(0).setOption("Clear tab drawer setting").setType(MenuAction.RUNELITE).onClick(e ->
 		{
 			if (!handles.containsKey(key))
 				return;
@@ -152,7 +152,7 @@ final class MenuDrawers
 		if (handles.containsKey(key))
 			offerClear(menu, key);
 		else
-			menu.createMenuEntry(-1).setOption("Make tab drawer").setType(MenuAction.RUNELITE).onClick(e ->
+			menu.createMenuEntry(0).setOption("Make tab drawer").setType(MenuAction.RUNELITE).onClick(e ->
 			{
 				if (key.equals(groups.get(index)))
 					configs.setConfiguration("interfacelayout", key, true);

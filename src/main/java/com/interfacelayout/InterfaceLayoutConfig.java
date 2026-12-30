@@ -904,7 +904,7 @@ public interface InterfaceLayoutConfig extends Config
 
 	enum MenuIconStyle
 	{
-		RESOURCE_PACK("Resource pack"), FAITHFUL_CONTOURS("Faithful contours");
+		RESOURCE_PACK("Resource pack"), FAITHFUL_CONTOURS("Faithful contours"), GAME("Game artwork");
 
 		private final String label;
 
@@ -920,7 +920,7 @@ public interface InterfaceLayoutConfig extends Config
 		}
 	}
 
-	@ConfigItem(keyName = "menuOverlayIconStyle", name = "Overlay icon style", description = "Resource pack uses active icon replacements, with Faithful contours for missing icons. Faithful contours always uses the bundled artwork where available. Tab backgrounds follow your active resource pack in both styles.", section = menu, position = 12, hidden = true)
+	@ConfigItem(keyName = "menuOverlayIconStyle", name = "Overlay icon style", description = "Resource pack uses active icon replacements, with Faithful contours for missing icons. Faithful contours always uses the bundled artwork where available. Game artwork uses the current game or pack icon without redrawing its contours. Tab backgrounds follow your active resource pack.", section = menu, position = 12, hidden = true)
 	default MenuIconStyle menuOverlayIconStyle()
 	{
 		return MenuIconStyle.RESOURCE_PACK;

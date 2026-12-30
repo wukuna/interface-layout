@@ -312,6 +312,64 @@ public class AnchorDragEditorTest
 	}
 
 	@Test
+	public void temporaryMoveKeepsHomeAndAltRightClickRestoresWithoutSaving()
+	{
+		var change = new net.runelite.client.events.ConfigChanged();
+		change.setGroup("interfacelayout");
+		change.setKey("keepAnchorAssignments");
+		change.setNewValue("true");
+		coordinator.onConfigChanged(change);
+		press();
+		drag(255, 255);
+		release(255, 255);
+		flush();
+		frame();
+		clearInvocations(configs);
+		mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 255, 255));
+		drag(805, 605);
+		release(805, 605);
+		flush();
+		frame();
+		assertEquals(new Point(800, 600), control.bounds.getLocation());
+		assertEquals(1, store.snapshot().find(anchor).members.size());
+		coordinator.editing(false);
+		frame();
+		assertTrue(mice.processMousePressed(new MouseEvent(new Canvas(), MouseEvent.MOUSE_PRESSED,
+			1, MouseEvent.ALT_DOWN_MASK, 805, 605, 1, false, MouseEvent.BUTTON3)).isConsumed());
+		flush();
+		frame();
+		assertEquals(new Point(250, 250), control.bounds.getLocation());
+		verify(configs, never()).setConfiguration(anyString(), anyString(), any(Object.class));
+	}
+
+	@Test
+	public void turningTemporaryMovesOffReturnsTheMemberToItsHome()
+	{
+		var change = new net.runelite.client.events.ConfigChanged();
+		change.setGroup("interfacelayout");
+		change.setKey("keepAnchorAssignments");
+		change.setNewValue("true");
+		coordinator.onConfigChanged(change);
+		press();
+		drag(255, 255);
+		release(255, 255);
+		flush();
+		frame();
+		mice.processMousePressed(event(MouseEvent.MOUSE_PRESSED, 255, 255));
+		drag(805, 605);
+		release(805, 605);
+		flush();
+		frame();
+		assertEquals(new Point(800, 600), control.bounds.getLocation());
+		change.setNewValue("false");
+		coordinator.onConfigChanged(change);
+		flush();
+		frame();
+		assertEquals(new Point(250, 250), control.bounds.getLocation());
+		assertTrue(participant.owns(control.id()));
+	}
+
+	@Test
 	public void attachedMemberDropsOutsideAtThePointerAndUndoReattaches() throws Exception
 	{
 		press();

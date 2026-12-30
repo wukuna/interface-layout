@@ -8,7 +8,9 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 
 ## What you can do
 
-- **Collapse tab groups.** In **Menu Tabs → Display**, choose **Free position** and enable **Use overlay menu buttons** and **Tab drawers**. Right-click a tab and choose **Make tab drawer**. Right-click the arrow to set the direction, choose whether to close after selection, or clear the drawer.
+- **Switch layouts.** Under **General → Saved layouts**, save each arrangement as Small or Large, finish editing, then enable **Switch by game size**. The displayed game size includes stretching. With limits of 800 × 600, a 767 × 535 game uses Small. Large takes over when both dimensions exceed the limits. Set an unused limit to zero. A manual load lasts until the next stable resize when switching is enabled. Save edits before resizing.
+- **Move a control temporarily.** Enable **General → Keep anchor assignments**. While editing anchors, Alt-drag a member outside its anchor and Alt-right-click it to return. Use **Detach** to remove the assignment. In resizable modes, look for **Side panel (inventory)**.
+- **Collapse tab groups.** In **Menu Tabs → Display**, choose **Free position** and enable **Tab drawers**. Native and overlay buttons both work. With **Edit interface** on, Shift-drag tabs to split or join groups. Finish editing and right-click a tab to choose **Make tab drawer**. Right-click the arrow to change direction, set the close behavior or clear the drawer.
 - **Create anchor layouts** with controls, overlays and infoboxes in Free, Row, Column or Wrap containers. Choose **Position player relative** on an individual anchor to have it follow your character. In either resizable mode you can also anchor the side panel that holds your inventory.
 - **Hide minimap icons** and choose which landmarks to keep, including banks, water sources, dungeons, quest starts, Achievement Diary taskmasters and agility icons.
 - **Build menu layouts:** keep native rows, start with vertical bars, or create custom groups and detached buttons.
@@ -16,7 +18,7 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 - **Keep your artwork:** **Resource pack** is the default icon source, including custom spellbooks. **Faithful contours** is an optional style and a fallback for missing pack replacements.
 - **Position map controls:** move and anchor the native minimap, free orbs, compass and native Wilderness / PvP indicator in resizable modes.
 - **Use circular rims:** Silver, Dark grey or Thin black frames, or no custom rim, with optional number-only, icon-only or combined circular-orb contents.
-- **Track orb timers:** Optional Beta meters for HP, run energy, special energy, prayer drain and prayer-potion regeneration. Choose separate numeric infoboxes for the next restoration, full recovery or depletion. The outer prayer potion-dose reminder stays separate.
+- **Track orb timers.** Optional Beta meters show HP, run energy, special energy, prayer drain and prayer-potion regeneration. Choose separate numeric infoboxes for the next restoration, full recovery or depletion. To stop the flashing potion ring, turn off **Show prayer dose indicator** in RuneLite’s **Prayer** plugin.
 - **Save each display mode:** Fixed, Resizable Classic and Resizable Modern keep separate menu layouts.
 - **Control visibility:** hide individual tabs, map controls and decorative borders, with shortcuts and resets.
 
@@ -35,7 +37,7 @@ Regular plugin settings retain editing, keyboard shortcuts and sidebar visibilit
 
 ## Resource packs and Faithful contours
 
-**Menu Tabs → Icon artwork → Resource pack** follows active Resource Packs and Interface Styles replacements, including your spellbooks. Missing replacements fall back to Faithful contours. Selecting **Faithful contours** uses the bundled artwork instead; active tab backgrounds still follow the current game or pack.
+**Menu Tabs → Icon artwork → Resource pack** follows active Resource Packs and Interface Styles replacements, including your spellbooks. Missing replacements fall back to Faithful contours. Choose **Game artwork** to use the current game or pack icons without redrawing their contours. Selecting **Faithful contours** uses the bundled artwork instead; active tab backgrounds still follow the current game or pack.
 
 **Keep native icon size** keeps icons at normal size inside enlarged buttons. Below 100%, they shrink with the buttons. Packs must support the selected display mode. No resource pack is downloaded or redistributed by this plugin.
 
@@ -70,7 +72,7 @@ Hiding and showing the map retains its position. Resetting the element clears it
 
 The **Anchors** tab stores containers and their members in Interface Layout. Importing Custom UI Anchors previews the transfer and leaves that plugin's settings unchanged. Avoid assigning the same overlay to both systems at once.
 
-Drag-to-attach works with Edit anchors enabled and your configured RuneLite drag hotkey. Free containers retain the drop offset; Row, Column and Wrap containers use member order. Arrangement, Enabled, Locked, spacing, size and appearance changes apply immediately. Text and typed numeric values use their normal Enter/focus-loss commit behavior. Drag an attached member outside the anchors to detach it at the drop position, or select **Detach** to leave it in place. **Undo** restores the previous edit. Hidden members retain their assignments.
+Drag-to-attach works with Edit anchors enabled and your configured RuneLite drag hotkey. Free containers retain the drop offset; Row, Column and Wrap containers use member order. Arrangement, Enabled, Locked, spacing, size and appearance changes apply immediately. Text and typed numeric values use their normal Enter/focus-loss commit behavior. By default, dragging a member outside its anchor detaches it. With **Keep anchor assignments** on, the move is temporary. Select **Detach** to remove the assignment. **Undo** restores the previous edit. Hidden members retain their assignments.
 
 With **Edit anchors** enabled, drag ordinary movable overlays or infobox groups straight into an anchor using your RuneLite drag hotkey. No selection under **Other overlays…** is required; that picker also lets you include overlays in the member list when editing is off. Detaching saves their new placement. World/actor overlays, tooltips, manually rendered overlays, ambiguous names and plugins that continually reposition themselves are not guaranteed compatible. Our supported menu groups, free map controls, Chat overlays, customized bank and Looting notifications use dedicated adapters.
 
@@ -78,7 +80,7 @@ With **Edit anchors** enabled, drag ordinary movable overlays or infobox groups 
 
 1. Open **Anchors** and choose the Custom UI Anchors import action. Review the preview before importing.
 2. Keep one layout owner for each member. Import leaves the original plugin's saved setup intact; disable that plugin when switching to the built-in anchors.
-3. Enable **Edit anchors**, then use your configured RuneLite drag hotkey (Alt by default) to move the imported anchors or drag additional members into them. Drop a member outside the anchors, within the canvas, to detach it.
+3. Enable **Edit anchors**, then use your configured RuneLite drag hotkey (Alt by default) to move the imported anchors or drag additional members into them. Select **Detach** to remove a member from its anchor.
 
 **Enabled** releases or reclaims an anchor's members. **Locked** keeps them arranged while preventing edits. Ctrl-click or Shift-click names to reorder a selection. Hidden or temporarily covered members keep their assignments. Shared templates are optional; applying one is separate from automatically sharing every profile's window size or settings.
 

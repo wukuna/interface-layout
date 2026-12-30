@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.interfacelayout.layout.GameframeCoordinator;
 import com.interfacelayout.layout.orbs.OrbController;
 import com.interfacelayout.layout.orbs.widget.layout.slot.SlotManager;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Client;
@@ -121,6 +122,58 @@ public class LifecycleTest
 		event.setKey("editInterface");
 		f.handler.onConfigChanged(event);
 		assertTrue(f.queue.isEmpty());
+	}
+
+	@Test
+	public void savingMenuStoneGroupsKeepsEditingUntilExplicitlyDisabled() throws Exception
+	{
+		Fixture f = new Fixture();
+		f.handler.startUp();
+		f.queue.forEach(Runnable::run);
+		f.queue.clear();
+		f.manager.isEditingLayout = true;
+		when(f.config.editInterface()).thenReturn(true);
+		net.runelite.client.events.ConfigChanged event = new net.runelite.client.events.ConfigChanged();
+		event.setGroup("interfacelayout");
+		for (String prefix : List.of("fixed_layout_", "vanilla_layout_", "custom_layout_"))
+		{
+			when(f.manager.getCurrentPrefix()).thenReturn(prefix);
+			for (String key : List.of("anchorMenuIdentity_0", "menuGroup_modern_0", "menuOrder_modern_0",
+					"menuGroupPosition_modern_1", "anchorMenuIdentity_1"))
+			{
+				event.setKey(key);
+				f.handler.onConfigChanged(event);
+			}
+			f.queue.forEach(Runnable::run);
+			f.queue.clear();
+			verify(f.editor, never()).toggleEditMode(false);
+		}
+		when(f.config.editInterface()).thenReturn(false);
+		event.setKey("editInterface");
+		f.handler.onConfigChanged(event);
+		f.queue.forEach(Runnable::run);
+		verify(f.editor).toggleEditMode(false);
+	}
+
+	@Test
+	public void escapeStillExitsAfterMovingAStone() throws Exception
+	{
+		Fixture f = new Fixture();
+		f.handler.startUp();
+		f.queue.forEach(Runnable::run);
+		f.queue.clear();
+		f.manager.isEditingLayout = true;
+		when(f.manager.getCurrentPrefix()).thenReturn("custom_layout_");
+		net.runelite.client.events.ConfigChanged change = new net.runelite.client.events.ConfigChanged();
+		change.setGroup("interfacelayout");
+		change.setKey("anchorMenuIdentity_13");
+		f.handler.onConfigChanged(change);
+		KeyEvent escape = new KeyEvent(new java.awt.Canvas(), KeyEvent.KEY_PRESSED, 1, 0,
+				KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
+		f.handler.keyPressed(escape);
+		assertTrue(escape.isConsumed());
+		f.queue.forEach(Runnable::run);
+		verify(f.editor).toggleEditMode(false);
 	}
 
 	@Test

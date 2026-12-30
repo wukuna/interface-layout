@@ -23,6 +23,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 	private final InterfaceLayoutConfig config;
 	private final LayoutSettings settings;
 	private final LayoutControls controls;
+	private final javax.swing.JLabel sizeStatus = new javax.swing.JLabel();
 	private final JTabbedPane navigation = new JTabbedPane();
 	private final Map<String, JPanel> pages = new LinkedHashMap<>();
 
@@ -62,6 +63,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 	public void refresh()
 	{
 		controls.refresh();
+		sizeStatus.setText("<html><body style='width:138px'>" + settings.layouts.status + "</body></html>");
 		revalidate();
 		repaint();
 	}
@@ -100,9 +102,10 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.choice(buttons, "menuOverlayIconStyle", "Icon artwork", MenuIconStyle.values(),
 				config::menuOverlayIconStyle);
 		controls.toggle(buttons, "menuKeepNativeIcons", "Keep native icon size", config::menuKeepNativeIcons, false);
-		JPanel drawers = controls.when(buttons, () -> config.menuLayout() == MenuStoneController.Layout.FREE_POSITION);
+		JPanel drawers = controls.when(display, () -> config.menuLayout() == MenuStoneController.Layout.FREE_POSITION);
 		controls.toggle(drawers, "menuDrawers", "Tab drawers", config::menuDrawers, false);
-		controls.tooltip("menuDrawers", "Right-click a tab to make a drawer. Right-click its arrow to change or clear the group’s drawer settings.");
+		controls.heading(controls.when(drawers, config::menuDrawers), "Edit · Shift-drag to split tabs");
+		controls.tooltip("menuDrawers", "In Edit interface, Shift-drag a tab away to split it or onto another group to join. Finish editing, then right-click the group to make a drawer. With overlay buttons on, choose Game artwork to keep the game or pack icons.");
 		controls.toggle(display, "menuRestoreLogoutTab", "Restore logout tab (Modern only)", config::restoreLogoutTab, false);
 		controls.toggle(display, "allowClicksThroughGaps", "Allow clicks through menu gaps", config::allowClicksThroughGaps,
 				false);
@@ -217,6 +220,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.toggle(hp, "hpFullInfoBox", "Infobox: full recovery", config::hpFullInfoBox, false);
 		JPanel prayer = controls.section(p, "Prayer", false);
 		controls.toggle(prayer, "hidePrayer", "Show prayer orb", config::hidePray, true);
+		controls.tooltip("hidePrayer", "For the flashing potion ring, open RuneLite’s Prayer plugin and turn off Show prayer dose indicator.");
 		mirror(prayer, "mirrorPrayer", config::mirrorPrayer);
 		controls.color(controls.when(hp, () -> !config.disableOrbTimers() && config.orbHitpointsTimer()), "hitpointsTimerColor", "Ring / meter color", config::hitpointsTimerColor);
 		controls.color(controls.when(hp, () -> !config.disableOrbTimers() && config.orbHitpointsTimer()), "hitpointsTimerFillColor", "Sweep / slices color", config::hitpointsTimerFillColor);
@@ -234,7 +238,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.color(prayerDisplay, "prayerCountdownColor", "Countdown color", config::prayerCountdownColor);
 		controls.color(controls.when(prayer, () -> !config.disableOrbTimers() && config.orbPrayerRegenerationTimer()), "prayerRegenerationColor", "Regeneration color", config::prayerRegenerationColor);
 		controls.tooltip("orbPrayerTimer",
-				"Native low-prayer flashes and potion-dose reminders keep their own settings.");
+				"To turn off the flashing potion ring, disable Show prayer dose indicator in RuneLite’s Prayer plugin.");
 		controls.toggle(controls.when(prayer, () -> !config.disableOrbTimers()), "orbPrayerRegenerationTimer",
 				"Potion regeneration meter", config::orbPrayerRegenerationTimer, false);
 		controls.tooltip("orbPrayerRegenerationTimer",
@@ -332,8 +336,11 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		loadButton(layouts, SavedLayouts.PREVIOUS, "Restore previous layout");
 		JPanel modes = controls.when(layouts, () -> settings.saved(SavedLayouts.SMALL) && settings.saved(SavedLayouts.LARGE));
 		controls.toggle(modes, SavedLayouts.AUTO, "Switch by game size", settings::automaticLayouts, false);
-		controls.tooltip(SavedLayouts.AUTO, "Use Small at or below either limit. Set a limit to 0 to ignore it. Loading manually turns switching off. Save edits before resizing.");
+		controls.tooltip(SavedLayouts.AUTO, "Use Small at or below either limit. Set a limit to 0 to ignore it. Manual loads last until the next resize. Save edits before resizing.");
 		JPanel limits = controls.when(modes, settings::automaticLayouts);
+		sizeStatus.setAlignmentX(0);
+		limits.add(sizeStatus);
+		controls.heading(limits, "Small if either is at most");
 		controls.number(limits, SavedLayouts.WIDTH, "Small width (px)", () -> settings.threshold(SavedLayouts.WIDTH), 0, 16384);
 		controls.number(limits, SavedLayouts.HEIGHT, "Small height (px)", () -> settings.threshold(SavedLayouts.HEIGHT), 0, 16384);
 	}
@@ -351,6 +358,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.number(editing, "editGrid", "Grouping grid", config::editGrid, 1, 32);
 		controls.tooltip("editInterface",
 				"Alt-drag to move; Shift-drag to group tabs. Shift-right-click a free control to align it to an edge. Alt-drag releases alignment. Detach custom anchors before edge alignment; move the grave or Wilderness indicator while it is visible.");
+		controls.toggle(editing, "keepAnchorAssignments", "Keep anchor assignments",
+			settings::keepAssignments, false);
+		controls.tooltip("keepAnchorAssignments", "In anchor edit mode, drag a member outside to move it temporarily. Alt-right-click it to return. Use Detach to remove it permanently.");
 		savedLayouts(p);
 		JPanel beta = controls.section(p, "Equipment · Beta", false);
 		controls.toggle(beta, "betaEquipmentPanel", "Enhanced equipment panel", config::betaEquipmentPanel, false);

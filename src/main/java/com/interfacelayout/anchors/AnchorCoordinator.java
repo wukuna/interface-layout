@@ -41,6 +41,8 @@ public final class AnchorCoordinator
 	private final AnchorGeometry geometry = new AnchorGeometry();
 	private final Map<String, java.util.Set<String>> owned = new LinkedHashMap<>();
 	private AnchorLayout layout = new AnchorLayout();
+	private final Map<String, java.awt.Point> temporary = new LinkedHashMap<>();
+	private volatile boolean keepAssignments;
 	private long revision = -1, request, nextHello;
 	private String session = "";
 	private volatile boolean active, editing, catalogActive;
@@ -196,6 +198,8 @@ public final class AnchorCoordinator
 		revision = -1;
 		registry.clear();
 		owned.clear();
+		temporary.clear();
+		keepAssignments = Boolean.parseBoolean(configs.getConfiguration(AnchorLayoutStore.GROUP, "keepAnchorAssignments"));
 		store.load();
 		message = "";
 		editing = false;
@@ -244,7 +248,16 @@ public final class AnchorCoordinator
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (!AnchorLayoutStore.GROUP.equals(event.getGroup()) || !AnchorLayoutStore.KEY.equals(event.getKey()))
+		if (!AnchorLayoutStore.GROUP.equals(event.getGroup()))
+			return;
+		if ("keepAnchorAssignments".equals(event.getKey()))
+		{
+			keepAssignments = Boolean.parseBoolean(event.getNewValue());
+			if (!keepAssignments)
+				thread.invokeLater(temporary::clear);
+			return;
+		}
+		if (!AnchorLayoutStore.KEY.equals(event.getKey()))
 			return;
 		thread.invokeLater(() ->
 		{
@@ -253,6 +266,7 @@ public final class AnchorCoordinator
 			String current = configs.getConfiguration(AnchorLayoutStore.GROUP, AnchorLayoutStore.KEY);
 			if (current == null || !current.equals(store.exportLayout()))
 			{
+				temporary.clear();
 				store.load();
 				message = "";
 			}
@@ -301,6 +315,7 @@ public final class AnchorCoordinator
 		if (store.revision() != revision)
 		{
 			layout = store.snapshot();
+			temporary.keySet().removeIf(id -> AnchorMemberDrag.owner(layout, id) == null);
 			revision = store.revision();
 			drag = null;
 			lastDrag = null;
@@ -341,8 +356,33 @@ public final class AnchorCoordinator
 
 	private AnchorGeometry.Result solve(AnchorLayout current, Map<String, AnchorGeometry.Target> targets)
 	{
-		return geometry.solve(current, targets, new Dimension(client.getCanvasWidth(), client.getCanvasHeight()),
-				PlayerAnchor.capture(client, current));
+		Dimension canvas = new Dimension(client.getCanvasWidth(), client.getCanvasHeight());
+		var result = geometry.solve(current, targets, canvas, PlayerAnchor.capture(client, current));
+		for (var entry : temporary.entrySet())
+		{
+			String id = entry.getKey();
+			Rectangle bounds = result.targets.get(id);
+			if (bounds == null)
+				continue;
+			bounds.setLocation(entry.getValue());
+			AnchorMemberDrag.clamp(bounds, targets.get(id).limits, canvas);
+			result.temporary.add(id);
+		}
+		return result;
+	}
+
+	boolean keepAssignments()
+	{
+		return keepAssignments;
+	}
+
+	void restoreMember(Snapshot current, String id)
+	{
+		command(() ->
+		{
+			if (current.inputEpoch == inputEpoch && current.revision == store.revision() && inputAllowed())
+				temporary.remove(id);
+		});
 	}
 
 	private Map<String, AnchorGeometry.Target> measureTargets()
@@ -468,6 +508,12 @@ public final class AnchorCoordinator
 			AnchorMemberDrag.Drop drop = value.plan(current, next);
 			if (drop != null)
 			{
+				if (drop.anchor == null && keepAssignments)
+				{
+					temporary.put(value.target, drop.member.getLocation());
+					return;
+				}
+				temporary.remove(value.target);
 				store.replace(next);
 				if (drop.anchor == null)
 					releaseAtCurrent(value.target, drop.member.getLocation());
@@ -598,6 +644,7 @@ public final class AnchorCoordinator
 				message = invalid.getMessage();
 			}
 			layout = store.snapshot();
+			temporary.keySet().removeIf(id -> AnchorMemberDrag.owner(layout, id) == null);
 			revision = store.revision();
 			publish(view.geometry, view.targets);
 		});

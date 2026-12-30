@@ -59,7 +59,8 @@ public class ReleaseNotesNoticeTest
 		assertTrue(message.contains("Updates:<br>* "));
 		assertEquals(4, message.split("<br>\\* ", -1).length - 1);
 		assertTrue(message.contains("Tab drawers"));
-		assertTrue(message.contains("Wilderness level"));
+		assertTrue(message.contains("Manual layouts"));
+		assertTrue(message.contains("grave indicator"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

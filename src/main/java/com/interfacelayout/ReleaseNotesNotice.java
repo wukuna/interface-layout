@@ -19,13 +19,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-12-15-tab-drawers";
+	static final String RELEASE = "2026-12-29-layout-switching";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Anchors can follow your character. Anchor the side panel in Classic or Modern. Classic blocks stray clicks and zoom.",
-			"Hide minimap icons and choose which landmarks to keep visible.",
-			"Save Small and Large layouts, enable Tab drawers or move the Wilderness level separately.",
-			"Dock the minimap above closed tabs in Modern mode."
+			"An inactive grave indicator no longer blocks clicks after you move it.",
+			"Manual layouts stay selected until you resize. Automatic switching uses the displayed game size.",
+			"Enable Keep anchor assignments to move a member temporarily and return it with Alt-right-click.",
+			"Tab drawers now work with native buttons. Shift-drag tabs while editing to regroup them."
 	};
 
 	@Inject

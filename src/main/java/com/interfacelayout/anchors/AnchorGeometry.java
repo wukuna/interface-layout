@@ -60,6 +60,7 @@ public final class AnchorGeometry
 		final PlayerAnchor player;
 		public final Map<String, Rectangle> anchors = new LinkedHashMap<>();
 		public final Map<String, Rectangle> targets = new LinkedHashMap<>();
+		final List<String> temporary = new ArrayList<>();
 		public final List<String> overflow = new ArrayList<>();
 
 		public Result()

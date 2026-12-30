@@ -120,6 +120,61 @@ public class MenuButtonOverlayTest
 	}
 
 	@Test
+	public void nativeTabOffersDrawerBelowTheNormalClickWithoutRemovingGameEntries()
+	{
+		Fixture f = new Fixture(1);
+		when(f.config.menuOverlayButtons()).thenReturn(false);
+		when(f.config.menuLayout()).thenReturn(MenuStoneController.Layout.FREE_POSITION);
+		when(f.config.menuDrawers()).thenReturn(true);
+		f.apply();
+		f.hover(3);
+		MenuEntry action = f.entry().setType(MenuAction.CC_OP).setParam1(f.stones[3].getId());
+		f.entries.add(action);
+		f.overlay.onPostMenuSort(new PostMenuSort());
+		verify(f.client.getMenu()).createMenuEntry(0);
+		verify(f.client.getMenu(), never()).removeMenuEntry(any());
+		assertTrue(f.entries.contains(action));
+		clickEntry(f, "Make tab drawer");
+		verify(f.configs).setConfiguration(eq("interfacelayout"), startsWith("menuDrawer_classic_"), eq(true));
+	}
+
+	@Test
+	public void nativeDrawersKeepGameActionsAndUseNativeArtInEveryLayout()
+	{
+		for (int mode = 0; mode < 3; mode++)
+		{
+			Fixture f = new Fixture(mode);
+			when(f.config.menuOverlayButtons()).thenReturn(false);
+			when(f.config.menuLayout()).thenReturn(MenuStoneController.Layout.FREE_POSITION);
+			when(f.config.menuDrawers()).thenReturn(true);
+			when(f.config.drawerDirection()).thenReturn(InterfaceLayoutConfig.DrawerDirection.DOWN);
+			when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuDrawer_"), eq(Boolean.class))).thenReturn(true);
+			f.apply();
+			Rectangle handle = f.controller.groups().get(0);
+			assertTrue(f.controller.stones().isEmpty());
+			when(f.client.getMouseCanvasPosition()).thenReturn(new Point(handle.x + 3, handle.y + 3));
+			f.overlay.onPostMenuSort(new PostMenuSort());
+			clickEntry(f, "Open drawer");
+			f.states.restore();
+			f.apply();
+			assertFalse(f.overlay.active());
+			assertTrue(f.controller.stones().containsKey(3));
+			assertFalse(f.stones[3].isSelfHidden());
+			f.hover(3);
+			MenuEntry action = f.entry().setType(MenuAction.CC_OP).setParam1(f.stones[3].getId());
+			f.entries.clear();
+			f.entries.add(action);
+			f.overlay.onPostMenuSort(new PostMenuSort());
+			assertTrue(f.entries.contains(action));
+			assertEquals(2, f.entries.size());
+			f.overlay.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(action));
+			f.states.restore();
+			f.apply();
+			assertTrue(f.controller.stones().isEmpty());
+		}
+	}
+
+	@Test
 	public void drawerHandleOpensNativeTabsAndClosesOnlyOnSelection()
 	{
 		Fixture f = new Fixture(2);
@@ -351,6 +406,20 @@ public class MenuButtonOverlayTest
 			verifyNoInteractions(f.configs);
 			f.overlay.stop();
 		}
+	}
+
+	@Test
+	public void gameArtworkKeepsOriginalPixelsAndHonorsLivePackOverrides()
+	{
+		Fixture f = new Fixture(1);
+		when(f.config.menuOverlayIconStyle()).thenReturn(InterfaceLayoutConfig.MenuIconStyle.GAME);
+		when(f.icons[3].getSpriteId()).thenReturn(777);
+		f.apply();
+		assertEquals(Color.WHITE.getRGB(), f.renderIcon(3));
+		f.widgetOverrides.put(f.icons[3].getId(), pixels(Color.GREEN));
+		assertEquals(Color.GREEN.getRGB(), f.renderIcon(3));
+		f.widgetOverrides.clear();
+		assertEquals(Color.WHITE.getRGB(), f.renderIcon(3));
 	}
 
 	@Test

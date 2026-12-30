@@ -79,6 +79,7 @@ public class MenuButtonOverlay extends Overlay
 	private final Map<Integer, Button> prepared = new HashMap<>();
 	private final List<Button> placed = new ArrayList<>();
 	private boolean active;
+	private final Map<Integer, Integer> nativeTabs = new HashMap<>();
 	private boolean modern;
 	private int root;
 
@@ -93,6 +94,7 @@ public class MenuButtonOverlay extends Overlay
 	{
 		active = false;
 		prepared.clear();
+		nativeTabs.clear();
 		drawers.clear();
 		placed.clear();
 	}
@@ -120,10 +122,16 @@ public class MenuButtonOverlay extends Overlay
 	public void prepare(int[][] registry, int[] rows, boolean modern)
 	{
 		clear();
-		if (!config.menuDrawers() || config.menuLayout() != MenuStoneController.Layout.FREE_POSITION || !config.menuOverlayButtons())
+		if (!config.menuDrawers() || config.menuLayout() != MenuStoneController.Layout.FREE_POSITION)
 			drawers.close();
 		if (!config.menuOverlayButtons())
 		{
+			if (config.menuDrawers() && config.menuLayout() == MenuStoneController.Layout.FREE_POSITION && !config.editInterface())
+			{
+				root = client.getTopLevelInterfaceId();
+				for (int i = 0; i < registry.length; i++)
+					nativeTabs.put(registry[i][0], i);
+			}
 			iconImages.clear();
 			iconSprites.clear();
 			return;
@@ -184,7 +192,8 @@ public class MenuButtonOverlay extends Overlay
 
 	private boolean current()
 	{
-		return active && config.menuOverlayButtons() && client.getGameState() == GameState.LOGGED_IN
+		return (config.menuOverlayButtons() ? active : !nativeTabs.isEmpty() && config.menuDrawers())
+			&& client.getGameState() == GameState.LOGGED_IN
 				&& client.getTopLevelInterfaceId() == root;
 	}
 
@@ -284,7 +293,7 @@ public class MenuButtonOverlay extends Overlay
 		BufferedImage image = sprites.get(widget);
 		if (image == null || area.width <= 0 || area.height <= 0)
 			return;
-		if (icon && !tiled)
+		if (icon && !tiled && config.menuOverlayIconStyle() != InterfaceLayoutConfig.MenuIconStyle.GAME)
 		{
 			if (config.menuOverlayIconStyle() == InterfaceLayoutConfig.MenuIconStyle.FAITHFUL_CONTOURS
 					|| !sprites.hasOverride(widget))
@@ -335,6 +344,20 @@ public class MenuButtonOverlay extends Overlay
 		Menu menu = client.getMenu();
 		if (menu == null || drawers.handleMenu(menu, mouse.getX(), mouse.getY(), config.collapseDrawer()))
 			return;
+		// With native tabs the game owns every action. Add only the drawer setting, below the primary action.
+		if (!nativeTabs.isEmpty())
+		{
+			for (MenuEntry entry : menu.getMenuEntries())
+			{
+				Integer index = nativeTabs.get(entry.getParam1());
+				if (index != null && (entry.getType() == MenuAction.CC_OP || entry.getType() == MenuAction.CC_OP_LOW_PRIORITY))
+				{
+					drawers.offer(menu, index);
+					break;
+				}
+			}
+			return;
+		}
 		for (int i = placed.size() - 1; i >= 0; i--)
 		{
 			Button button = placed.get(i);
@@ -367,6 +390,9 @@ public class MenuButtonOverlay extends Overlay
 		if (!current() || event.isConsumed()
 				|| event.getMenuAction() != MenuAction.CC_OP && event.getMenuAction() != MenuAction.CC_OP_LOW_PRIORITY)
 			return;
+		Integer index = nativeTabs.get(event.getParam1());
+		if (index != null)
+			drawers.selected(index, config.collapseDrawer());
 		for (Button button : placed)
 			if (event.getParam1() == button.stone.getId())
 			{
@@ -387,7 +413,7 @@ public class MenuButtonOverlay extends Overlay
 			Widget widget = entry.getWidget();
 			if (widget == null)
 				continue;
-			boolean own = false;
+			boolean own = nativeTabs.containsKey(widget.getId());
 			for (Button button : placed)
 				own |= widget == button.stone || widget == button.icon;
 			if (!own)

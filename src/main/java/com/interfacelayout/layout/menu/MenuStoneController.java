@@ -357,7 +357,7 @@ public class MenuStoneController
 			groups.computeIfAbsent(vertical ? group(i) : row, ignored -> new ArrayList<>()).add(entry);
 		}
 		java.util.Set<Integer> drawers = new java.util.HashSet<>();
-		if (buttons.active() && config.menuDrawers() && config.menuLayout() == Layout.FREE_POSITION && !config.editInterface())
+		if ((buttons.active() || !config.menuOverlayButtons()) && config.menuDrawers() && config.menuLayout() == Layout.FREE_POSITION && !config.editInterface())
 		{
 			for (var group : groups.entrySet())
 			{
@@ -391,7 +391,7 @@ public class MenuStoneController
 				continue;
 			boolean intact = false;
 			for (Map.Entry<Integer, List<Entry>> group : groups.entrySet())
-				intact |= intactNativeRow(group.getKey(), group.getValue()) == row;
+				intact |= !drawers.contains(group.getKey()) && intactNativeRow(group.getKey(), group.getValue()) == row;
 			if (buttons.active())
 			{
 				buttons.hideRow(rowBackground(row));
@@ -410,7 +410,7 @@ public class MenuStoneController
 			int id = group.getKey();
 			List<Entry> entries = group.getValue();
 			int sourceRow = intactNativeRow(id, entries);
-			if (!buttons.active() && !modern && sourceRow >= 0)
+			if (!buttons.active() && !modern && sourceRow >= 0 && !drawers.contains(id))
 			{
 
 				Rectangle nativeRow = new Rectangle(entries.get(0).nativeBounds);
@@ -489,42 +489,9 @@ public class MenuStoneController
 						origin.y + (horizontal ? (height - entry.height) / 2 : offset));
 
 				boolean movable = vertical || hasSavedOrigin(id) || (modern && entry.index == 10);
-				if (movable && !buttons.active())
-				{
-					expander.allowCanvasPosition(entry.stone);
-					if (entry.icon != null)
-						expander.allowCanvasPosition(entry.icon);
-				}
 				Rectangle placed = new Rectangle(destination.x, destination.y, entry.width, entry.height);
 				boolean covered = windowBounds.stream().anyMatch(bounds -> bounds.intersects(placed));
-				if (buttons.active())
-				{
-					buttons.place(entry.index, placed, covered);
-
-					states.hide(entry.stone, true);
-					states.hide(entry.icon, true);
-				}
-				else
-				{
-					if (modern && !covered && (entry.index != 10 || config.restoreLogoutTab()))
-						backgrounds.place(entry.index, destination, entry.width, entry.height, movable);
-					else if (!modern && !covered)
-						backgrounds.placeFromRow(rowBackground(entry.index / 7), destination, entry.nativeBounds,
-								movable);
-					move(entry.stone,
-							new Point(destination.x + entry.stoneOffset.x, destination.y + entry.stoneOffset.y));
-					if (entry.icon != null)
-						move(entry.icon,
-								new Point(destination.x + entry.iconOffset.x, destination.y + entry.iconOffset.y));
-					if (modern && entry.index == 10 && config.restoreLogoutTab() && !covered)
-						backgrounds.placeLogoutIcon(entry.icon,
-								new Point(destination.x + entry.iconOffset.x, destination.y + entry.iconOffset.y));
-					if (covered)
-					{
-						states.hide(entry.stone, true);
-						states.hide(entry.icon, true);
-					}
-				}
+				placeTab(entry, placed, covered, modern, movable);
 				boolean interactive = !covered && entry.interactive;
 				if (interactive)
 					nextStones.put(entry.index, placed);
@@ -555,6 +522,45 @@ public class MenuStoneController
 		stack = nextGroups.getOrDefault(0, new Rectangle());
 	}
 
+	private void placeTab(Entry entry, Rectangle placed, boolean covered, boolean modern, boolean movable)
+	{
+		Point destination = placed.getLocation();
+		if (movable && !buttons.active())
+		{
+			expander.allowCanvasPosition(entry.stone);
+			if (entry.icon != null)
+				expander.allowCanvasPosition(entry.icon);
+		}
+		if (buttons.active())
+		{
+			buttons.place(entry.index, placed, covered);
+
+			states.hide(entry.stone, true);
+			states.hide(entry.icon, true);
+		}
+		else
+		{
+			if (modern && !covered && (entry.index != 10 || config.restoreLogoutTab()))
+				backgrounds.place(entry.index, destination, entry.width, entry.height, movable);
+			else if (!modern && !covered)
+				backgrounds.placeFromRow(rowBackground(entry.index / 7), destination, entry.nativeBounds,
+						movable);
+			move(entry.stone,
+					new Point(destination.x + entry.stoneOffset.x, destination.y + entry.stoneOffset.y));
+			if (entry.icon != null)
+				move(entry.icon,
+						new Point(destination.x + entry.iconOffset.x, destination.y + entry.iconOffset.y));
+			if (modern && entry.index == 10 && config.restoreLogoutTab() && !covered)
+				backgrounds.placeLogoutIcon(entry.icon,
+						new Point(destination.x + entry.iconOffset.x, destination.y + entry.iconOffset.y));
+			if (covered)
+			{
+				states.hide(entry.stone, true);
+				states.hide(entry.icon, true);
+			}
+		}
+	}
+
 	private boolean placeDrawer(int id, List<Entry> entries, int groupWidth, int groupHeight, Map<Integer, Rectangle> nextGroups,
 			Map<Integer, Rectangle> nextStones)
 	{
@@ -582,7 +588,7 @@ public class MenuStoneController
 			Entry entry = entries.get(i);
 			Rectangle cell = cells.get(i);
 			boolean hidden = !open || covered(cell);
-			buttons.place(entry.index, cell, hidden);
+			placeTab(entry, cell, hidden, !orbs.isFixedMode() && !orbs.isClassicResizable(), true);
 			if (!hidden && entry.interactive)
 				nextStones.put(entry.index, cell);
 		}

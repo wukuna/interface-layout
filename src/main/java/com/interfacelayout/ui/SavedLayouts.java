@@ -56,6 +56,9 @@ public final class SavedLayouts
 	private int height;
 	private long profile;
 	private String applied;
+	private String manual;
+	private int manualWidth, manualHeight;
+	volatile String status = "";
 
 	private static final class Snapshot
 	{
@@ -164,11 +167,17 @@ public final class SavedLayouts
 					configs.setConfiguration(GROUP, name, value);
 			});
 		}
-		if (!automatic)
+		if (!automatic && enabled())
 		{
-			reset();
-			if (enabled())
-				configs.setConfiguration(GROUP, AUTO, false);
+			var currentProfile = configs.getProfile();
+			if (currentProfile != null)
+			{
+				sampleSize(currentProfile.getId());
+				manual = SMALL.equals(key) ? "Small" : LARGE.equals(key) ? "Large" : "Previous";
+				manualWidth = width;
+				manualHeight = height;
+				applied = null;
+			}
 		}
 		return null;
 	}
@@ -188,6 +197,26 @@ public final class SavedLayouts
 	{
 		width = height = 0;
 		applied = null;
+		manual = null;
+		status = "";
+	}
+
+	private boolean sampleSize(long id)
+	{
+		if (profile != id)
+		{
+			reset();
+			profile = id;
+		}
+		var surface = client.isStretchedEnabled() ? client.getStretchedDimensions() : null;
+		int w = surface == null ? client.getCanvasWidth() : surface.width;
+		int h = surface == null ? client.getCanvasHeight() : surface.height;
+		if (w <= 0 || h <= 0)
+			return false;
+		boolean stable = width == w && height == h;
+		width = w;
+		height = h;
+		return stable;
 	}
 
 	void checkSize()
@@ -198,24 +227,34 @@ public final class SavedLayouts
 			reset();
 			return;
 		}
-		long id = current.getId();
-		int w = client.getCanvasWidth();
-		int h = client.getCanvasHeight();
-		if (profile != id || width != w || height != h)
-		{
-			if (profile != id)
-				applied = null;
-			profile = id;
-			width = w;
-			height = h;
-			return;
-		}
-		if (w < 765 || h < 503 || client.isKeyPressed(KeyCode.KC_ALT) || client.isMenuOpen()
+		if (!sampleSize(current.getId()) || client.isKeyPressed(KeyCode.KC_ALT) || client.isMenuOpen()
 				|| client.getMouseCurrentButton() != 0)
 			return;
-		String target = w <= threshold(configs, WIDTH) || h <= threshold(configs, HEIGHT) ? SMALL : LARGE;
-		if (!target.equals(applied) && configs.getConfiguration(GROUP, SMALL) != null
-				&& configs.getConfiguration(GROUP, LARGE) != null && load(target, true) == null)
+		String size = width + " × " + height + " · ";
+		if (manual != null && width == manualWidth && height == manualHeight)
+		{
+			status = size + manual + " · Manual until resize";
+			return;
+		}
+		manual = null;
+		int maxWidth = threshold(configs, WIDTH), maxHeight = threshold(configs, HEIGHT);
+		if (maxWidth == 0 && maxHeight == 0)
+		{
+			status = "Set at least one size limit.";
+			return;
+		}
+		String target = width <= maxWidth || height <= maxHeight ? SMALL : LARGE;
+		if (!target.equals(applied))
+		{
+			String error = configs.getConfiguration(GROUP, SMALL) == null || configs.getConfiguration(GROUP, LARGE) == null
+				? "Save both layouts first." : load(target, true);
+			if (error != null)
+			{
+				status = error;
+				return;
+			}
 			applied = target;
+		}
+		status = size + (SMALL.equals(target) ? "Small" : "Large");
 	}
 }

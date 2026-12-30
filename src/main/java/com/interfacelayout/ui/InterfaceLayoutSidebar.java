@@ -41,6 +41,7 @@ public final class InterfaceLayoutSidebar
 	{
 		active = true;
 		generation++;
+		settings.layouts.reset();
 		settings.start();
 		panel = new InterfaceLayoutPanel(config, settings);
 		panel.addAnchors(anchors, transfers, templates, external);
@@ -65,8 +66,12 @@ public final class InterfaceLayoutSidebar
 	@Subscribe
 	public void onGameTick(net.runelite.api.events.GameTick event)
 	{
-		if (active)
-			settings.layouts.checkSize();
+		if (!active)
+			return;
+		String previous = settings.layouts.status;
+		settings.layouts.checkSize();
+		if (!previous.equals(settings.layouts.status))
+			queueRefresh();
 	}
 
 	@Subscribe

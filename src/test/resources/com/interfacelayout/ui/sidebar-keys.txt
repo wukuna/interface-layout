@@ -55,6 +55,7 @@ hideStore
 hideTopMenu
 hideWiki
 hideWildernessSkull
+keepAnchorAssignments
 hideWorld
 hideXp
 hitpointsTimerStyle

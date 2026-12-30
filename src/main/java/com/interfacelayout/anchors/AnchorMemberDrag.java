@@ -190,13 +190,18 @@ final class AnchorMemberDrag
 		}
 		if (owner(view.layout, target) == null || !new Rectangle(canvas).contains(pointer))
 			return null;
-		Rectangle bounds = ghost(), limits = view.targets.get(target).limits;
+		Rectangle bounds = ghost();
+		clamp(bounds, view.targets.get(target).limits, canvas);
+		next.anchors.forEach(anchor -> anchor.members.removeIf(member -> member.target.equals(target)));
+		return new Drop(null, "", bounds, null);
+	}
+
+	static void clamp(Rectangle bounds, Rectangle limits, Dimension canvas)
+	{
 		if (limits == null)
 			limits = new Rectangle(canvas);
 		bounds.x = Math.max(limits.x, Math.min(limits.x + Math.max(0, limits.width - bounds.width), bounds.x));
 		bounds.y = Math.max(limits.y, Math.min(limits.y + Math.max(0, limits.height - bounds.height), bounds.y));
-		next.anchors.forEach(anchor -> anchor.members.removeIf(member -> member.target.equals(target)));
-		return new Drop(null, "", bounds, null);
 	}
 
 	static final class Drop
