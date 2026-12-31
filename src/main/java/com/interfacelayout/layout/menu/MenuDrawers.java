@@ -43,6 +43,14 @@ final class MenuDrawers
 		return saved != null ? saved : fallback;
 	}
 
+	// The first lane can flip at the canvas edge. Keep the saved preference for later.
+	static DrawerDirection openingDirection(Rectangle handle, Rectangle firstCell)
+	{
+		if (firstCell.x != handle.x)
+			return firstCell.x < handle.x ? DrawerDirection.LEFT : DrawerDirection.RIGHT;
+		return firstCell.y < handle.y ? DrawerDirection.UP : DrawerDirection.DOWN;
+	}
+
 	boolean place(int index, Rectangle handle, DrawerDirection direction)
 	{
 		String key = groups.get(index);

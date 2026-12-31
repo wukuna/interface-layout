@@ -57,10 +57,9 @@ public class ReleaseNotesNoticeTest
 		verify(chat, times(1)).queue(messages.capture());
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
-		assertEquals(4, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("Tab drawers"));
-		assertTrue(message.contains("Manual layouts"));
-		assertTrue(message.contains("grave indicator"));
+		assertEquals(2, message.split("<br>\\* ", -1).length - 1);
+		assertTrue(message.contains("hidden tabs"));
+		assertTrue(message.contains("Drawer arrows"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

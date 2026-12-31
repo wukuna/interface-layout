@@ -85,6 +85,36 @@ public class MenuButtonOverlayTest
 	}
 
 	@Test
+	public void drawerArrowFollowsTheAvailableSpaceAndRecoversAfterMovingAwayFromEdge()
+	{
+		for (int mode = 0; mode < 3; mode++)
+			for (boolean overlay : new boolean[] { false, true })
+			{
+				Fixture f = new Fixture(mode);
+				arrangeGapRows(f, mode, overlay, 100);
+				when(f.config.menuDrawers()).thenReturn(true);
+				when(f.config.drawerDirection()).thenReturn(InterfaceLayoutConfig.DrawerDirection.RIGHT);
+				when(f.configs.getConfiguration(eq("interfacelayout"), startsWith("menuDrawer_"), eq(Boolean.class)))
+					.thenReturn(true);
+				for (int x : new int[] { 1599, 300 })
+				{
+					f.states.restore();
+					f.controller.applyGroup(0, new java.awt.Point(x, 100));
+					f.apply();
+					Rectangle handle = f.controller.groups().get(0);
+					BufferedImage image = f.render();
+					int balance = 0;
+					for (int i = 0; i < handle.width; i++)
+						for (int j = 0; j < handle.height; j++)
+							if (image.getRGB(handle.x + i, handle.y + j) == new Color(255, 205, 113).getRGB())
+								balance += Integer.compare(i, handle.width / 2);
+					// A left-pointing triangle has its wide base on the right.
+					assertTrue(x == 1599 ? balance > 0 : balance < 0);
+				}
+			}
+	}
+
+	@Test
 	public void collapsedDrawerUsesTheFarEndOfTheSavedGroupAndKeepsItsDirection()
 	{
 		for (boolean horizontal : new boolean[] { true, false })

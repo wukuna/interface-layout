@@ -582,7 +582,8 @@ public class MenuStoneController
 				return false;
 			cells.add(cell);
 		}
-		boolean open = !covered(handle) && buttons.drawers.place(first, handle, direction);
+		boolean open = !covered(handle) && buttons.drawers.place(first, handle,
+				MenuDrawers.openingDirection(handle, cells.get(0)));
 		for (int i = 0; i < entries.size(); i++)
 		{
 			Entry entry = entries.get(i);
@@ -908,9 +909,24 @@ public class MenuStoneController
 
 	private int group(int index)
 	{
+		return group(index, 0);
+	}
+
+	private int group(int index, int fallback)
+	{
 		Integer value = configs.getConfiguration("interfacelayout", "menuGroup_" + layoutMode() + "_" + index,
 				Integer.class);
-		return value == null || value < 0 || value > 14 ? 0 : value;
+		return value == null || value < 0 || value > 14 ? fallback : value;
+	}
+
+	// The hit map omits hidden members. A saved group still owns those tabs while editing.
+	private int otherMembers(int groupId, int dragged)
+	{
+		int count = 0;
+		for (int i = 0; i < 14; i++)
+			if (i != dragged && group(i, stoneBounds.containsKey(i) || hidden(i) ? 0 : -1) == groupId)
+				count++;
+		return count;
 	}
 
 	public int groupForStone(int index)
@@ -967,15 +983,12 @@ public class MenuStoneController
 
 	public void detach(int index, Point point)
 	{
-		int currentGroup = group(index), members = 0;
+		int currentGroup = group(index);
 		dragStone = index;
 		dragSourceGroup = currentGroup;
 		dragMode = layoutMode();
 		dragSourceHorizontal = horizontal(currentGroup);
-		for (int member : stoneBounds.keySet())
-			if (group(member) == currentGroup)
-				members++;
-		if (members <= 1)
+		if (otherMembers(currentGroup, index) == 0)
 		{
 			saveGroup(currentGroup, point);
 			return;
@@ -1056,13 +1069,8 @@ public class MenuStoneController
 			int targetGroup = group(candidate.getKey());
 			Rectangle target = candidate.getValue();
 			int dx = cursor.x - (target.x + target.width / 2), dy = cursor.y - (target.y + target.height / 2);
-			int visibleMembers = 0;
-			for (int member : stoneBounds.keySet())
-				if (member != index && group(member) == targetGroup)
-					visibleMembers++;
-
 			boolean row = returning && targetGroup == dragSourceGroup ? dragSourceHorizontal
-					: visibleMembers > 1 ? horizontal(targetGroup) : Math.abs(dx) > Math.abs(dy);
+					: otherMembers(targetGroup, index) > 1 ? horizontal(targetGroup) : Math.abs(dx) > Math.abs(dy);
 			boolean before = row ? dx < 0 : dy < 0;
 			List<Integer> members = new ArrayList<>();
 			for (int i = 0; i < 14; i++)

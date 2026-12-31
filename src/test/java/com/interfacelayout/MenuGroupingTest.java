@@ -131,6 +131,48 @@ public class MenuGroupingTest
 	}
 
 	@Test
+	public void splittingLastVisibleTabLeavesHiddenMemberAndDrawerAtHome()
+	{
+		settings.put("menuGroup_modern_0", 3);
+		settings.put("menuGroup_modern_1", 3);
+		settings.put("menuGroupPosition_modern_3", new Point(100, 200));
+		settings.put("menuDrawer_modern_3_0", true);
+		settings.put("hideStone1", true);
+		MenuStoneController menu = controller(2, MenuStoneController.Layout.FREE_POSITION);
+		menu.apply();
+		assertFalse(menu.stones().containsKey(1));
+		menu.detach(0, new Point(400, 300));
+		menu.dropStone(0, new Point(410, 310));
+		assertNotEquals(3, menu.groupForStone(0));
+		settings.put("hideStone1", false);
+		menu = controller(2, MenuStoneController.Layout.FREE_POSITION);
+		menu.apply();
+		assertEquals(new Point(100, 200), menu.stones().get(1).getLocation());
+		assertEquals(new Point(400, 300), menu.stones().get(0).getLocation());
+		assertEquals(true, settings.get("menuDrawer_modern_3_0"));
+	}
+
+	@Test
+	public void joiningBesideHiddenMemberPreservesTheSavedColumn()
+	{
+		settings.put("menuGroup_modern_0", 3);
+		settings.put("menuGroup_modern_1", 3);
+		settings.put("menuGroup_modern_2", 4);
+		settings.put("menuGroupPosition_modern_3", new Point(100, 200));
+		settings.put("menuHorizontal_modern_3", false);
+		settings.put("hideStone1", true);
+		MenuStoneController menu = controller(3, MenuStoneController.Layout.FREE_POSITION);
+		menu.apply();
+		menu.detach(2, new Point(140, 218));
+		menu.dropStone(2, new Point(140, 218));
+		assertEquals(3, menu.groupForStone(2));
+		assertEquals(false, settings.get("menuHorizontal_modern_3"));
+		settings.put("hideStone1", false);
+		menu.apply();
+		assertEquals(new Rectangle(100, 200, 33, 116), menu.groups().get(3));
+	}
+
+	@Test
 	public void compactedNativeRowCanMoveAndStaysMovedAfterShowingStone()
 	{
 		MenuStoneController menu = controller(2, MenuStoneController.Layout.VANILLA_HORIZONTAL);

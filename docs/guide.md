@@ -64,7 +64,13 @@ The movement recording uses a local **TEST** build and an example setup. Other o
 
 ### Tab drawers
 
-Under **Menu Tabs → Display**, choose **Free position** and enable **Tab drawers**. Native and overlay buttons both work. With **Edit interface** enabled, Shift-drag a tab away to split the group or onto another group to join it. If you use overlay buttons, choose **Game artwork** for the current game or pack icons. Leave edit mode and right-click a tab in the group. Select **Make tab drawer**. Each drawer has its own arrow. Right-click it to change the opening direction or choose whether the drawer closes when you select a tab. **Clear tab drawer setting** restores the group. You can also clear a drawer from one of its expanded tabs.
+Under **Menu Tabs → Display**, choose **Free position** and enable **Tab drawers**. Native and overlay buttons both work. To keep the current game or pack icons on overlay buttons, choose **Game artwork**.
+
+1. Enable **Edit interface**. Hold **Shift** and drag a tab away to split it off, or drop it beside another group to join it. Hidden tabs keep their place in the original group. Adding a tab to an existing row or column keeps its direction, even if only one member is visible.
+2. Finish editing. Right-click a tab and select **Make tab drawer** for its group.
+3. Right-click the arrow to choose an opening direction or whether the drawer closes after selecting a tab. Near an edge, the arrow shows where the tabs will fit. Move the group back into open space to use your preferred direction again.
+
+To restore the group, choose **Clear tab drawer setting** on the arrow or one of the expanded tabs.
 
 ### Switch layouts by game size
 
