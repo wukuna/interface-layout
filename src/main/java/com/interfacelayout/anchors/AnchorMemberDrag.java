@@ -160,7 +160,8 @@ final class AnchorMemberDrag
 				{
 					Member neighbor = destination.members.get(i);
 					Rectangle bounds = view.geometry.targets.get(neighbor.target);
-					if (bounds == null)
+					if (bounds == null || !neighbor.reserveHidden
+							&& view.targets.get(neighbor.target).state == AnchorGeometry.State.EMPTY)
 						continue;
 					boolean before = anchor.arrangement == Arrangement.ROW ? pointer.x < bounds.getCenterX()
 							: anchor.arrangement == Arrangement.COLUMN ? pointer.y < bounds.getCenterY()

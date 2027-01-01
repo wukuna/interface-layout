@@ -99,6 +99,7 @@ public class ExternalAnchorAdapterTest
 		assertEquals(54, target.bounds().height);
 		overlay.getBounds().setSize(0, 0);
 		assertEquals(54, target.bounds().height);
+		assertEquals("EMPTY", target.state());
 	}
 
 	@Test
@@ -206,7 +207,10 @@ public class ExternalAnchorAdapterTest
 		var target = adapter.targets().iterator().next();
 		assertTrue(target.claim());
 		target.move(new Point(250, 300));
-		assertEquals(new Point(250, 300), group.getBounds().getLocation());
+		assertEquals(new Rectangle(250, 300, 120, 35), target.bounds());
+		group.getBounds().setSize(0, 0);
+		assertEquals("EMPTY", target.state());
+		assertEquals(new Rectangle(250, 300, 120, 35), target.bounds());
 		target.release(false);
 		assertEquals(OverlayPosition.TOP_LEFT, group.getPosition());
 		assertEquals(new Point(40, 60), group.getPreferredLocation());

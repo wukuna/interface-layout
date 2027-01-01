@@ -102,6 +102,24 @@ public class AnchorMemberDragTest
 	}
 
 	@Test
+	public void collapsedOverlaysAreNotDropTargetsBetweenVisibleMembers()
+	{
+		Anchor box = add("B", 200, 200, Arrangement.ROW);
+		var moving = target("new", 30, 30, 30, 30);
+		targets.put("empty", new AnchorGeometry.Target("empty", "", new Rectangle(120, 30),
+				AnchorGeometry.State.EMPTY, true, false));
+		target("visible", 200, 200, 30, 30);
+		member(box, "empty");
+		member(box, "visible");
+		box.members.get(0).reserveHidden = false;
+		var view = view(List.of());
+		var drag = new AnchorMemberDrag(view, moving, new Point(35, 35)).at(new Point(225, 210));
+		AnchorLayout next = copy();
+		assertNotNull(drag.plan(view, next));
+		assertEquals("new", next.find(box.id).members.get(2).target);
+	}
+
+	@Test
 	public void reorderWithinWrapDoesNotDuplicateMembership()
 	{
 		Anchor box = add("B", 200, 200, Arrangement.WRAP);
