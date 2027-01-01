@@ -15,6 +15,7 @@ import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.plugins.regenmeter.RegenMeterConfig;
 import net.runelite.client.plugins.regenmeter.RegenMeterPlugin;
 import net.runelite.client.plugins.prayer.PrayerConfig;
+import net.runelite.client.plugins.prayer.PrayerFlickLocation;
 import net.runelite.client.plugins.prayer.PrayerPlugin;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -126,6 +127,72 @@ public class NativeOrbTimerCompatibilityTest
 			when(adapter.config.vanillaOrbRings()).thenReturn(false);
 			assertEquals(original, painted(component, large, false));
 		}
+	}
+
+	@Test
+	public void poisonRingFollowsHealthWithoutScalingOrReplacingRegen() throws Exception
+	{
+		int hp = InterfaceID.Orbs.ORB_HEALTH;
+		Rectangle source = CircularOrbInputTest.widget(adapter.client, hp, null, 100, 70, 57, 34).getBounds();
+		Overlay ring = create("com.github.corhen.poisonring.PoisonRingOverlay", source);
+		adapter.refresh(true);
+		assertEquals(OverlayLayer.MANUAL, ring.getLayer());
+		Rectangle host = new Rectangle(100, 70, 34, 34);
+		when(adapter.config.orbHitpointsTimer()).thenReturn(true);
+		for (boolean enabled : new boolean[] { true, false })
+		{
+			when(adapter.config.disableOrbTimers()).thenReturn(!enabled);
+			when(adapter.config.vanillaOrbRings()).thenReturn(enabled);
+			for (int x : new int[] { 100, 123, 190 })
+			{
+				host.x = x;
+				assertEquals(new Rectangle(x + 1, 66, 38, 38), painted(hp, host, false));
+			}
+		}
+		CircularOrbInputTest.widget(adapter.client, InterfaceID.Orbs.ORB_SPECENERGY, null, 100, 70, 57, 34);
+		assertTrue(painted(InterfaceID.Orbs.ORB_SPECENERGY, host, false).isEmpty());
+		adapter.refresh(false);
+		assertEquals(OverlayLayer.ABOVE_WIDGETS, ring.getLayer());
+		assertTrue(painted(hp, host, false).isEmpty());
+		adapter.refresh(true);
+		assertEquals(new Rectangle(191, 66, 38, 38), painted(hp, host, false));
+		active.remove(ring);
+		adapter.invalidate();
+		adapter.refresh(true);
+		assertFalse(active.contains(ring));
+		assertEquals(OverlayLayer.ABOVE_WIDGETS, ring.getLayer());
+		assertTrue(painted(hp, host, false).isEmpty());
+	}
+
+	@Test
+	public void vanillaPrayerFlickStaysInsideAndFollowsPrayerSettings() throws Exception
+	{
+		PrayerConfig config = mock(PrayerConfig.class, CALLS_REAL_METHODS);
+		when(config.prayerFlickAlwaysOn()).thenReturn(true);
+		when(config.prayerFlickLocation()).thenReturn(PrayerFlickLocation.PRAYER_ORB);
+		PrayerPlugin plugin = mock(PrayerPlugin.class, call ->
+				call.getMethod().getName().equals("getTickProgress") ? Math.PI / 2 : RETURNS_DEFAULTS.answer(call));
+		CircularOrbInputTest.widget(adapter.client, InterfaceID.Orbs.PRAYERBUTTON, null, 100, 70, 57, 34);
+		create("net.runelite.client.plugins.prayer.PrayerFlickOverlay", adapter.client, config, plugin);
+		adapter.refresh(true);
+		int prayer = InterfaceID.Orbs.ORB_PRAYER;
+		Rectangle host = new Rectangle(100, 70, 34, 34);
+		Rectangle original = painted(prayer, host, false);
+		assertEquals(36, original.height);
+		when(adapter.config.vanillaOrbRings()).thenReturn(true);
+		for (Rectangle circle : List.of(host, new Rectangle(180, 40, 42, 42), new Rectangle(0, 90, 30, 30)))
+		{
+			Rectangle line = painted(prayer, circle, false);
+			assertTrue(circle.contains(line));
+			assertEquals(Math.min(26, circle.width - 8), line.height);
+			assertEquals(circle.getCenterX(), line.getCenterX(), 1);
+			assertEquals(circle.getCenterY(), line.getCenterY(), 1);
+		}
+		when(config.prayerFlickLocation()).thenReturn(PrayerFlickLocation.PRAYER_BAR);
+		assertTrue(painted(prayer, host, false).isEmpty());
+		when(config.prayerFlickLocation()).thenReturn(PrayerFlickLocation.PRAYER_ORB);
+		when(adapter.config.vanillaOrbRings()).thenReturn(false);
+		assertEquals(original, painted(prayer, host, false));
 	}
 
 	@Test

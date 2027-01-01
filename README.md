@@ -18,7 +18,8 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 - **Keep your artwork:** **Resource pack** is the default icon source, including custom spellbooks. **Faithful contours** is an optional style and a fallback for missing pack replacements.
 - **Position map controls:** move and anchor the native minimap, free orbs, compass and native Wilderness / PvP indicator in resizable modes.
 - **Use circular rims:** Silver, Dark grey or Thin black frames, or no custom rim, with optional number-only, icon-only or combined circular-orb contents.
-- **Size the native rings.** Enable **Orbs → Layout and appearance → Use vanilla orb rings** to keep RuneLite’s flashing prayer dose reminder and regeneration rings inside the orbs. Leave it off to keep the current sizing. To hide the reminder entirely, turn off **Show prayer dose indicator** in RuneLite’s **Prayer** plugin.
+- **Size the native rings.** Enable **Orbs → Layout and appearance → Use vanilla orb rings** to keep RuneLite’s flashing prayer dose reminder, Prayer Flick line and regeneration rings inside the orbs. Leave it off to keep the current sizing. To hide the reminder entirely, turn off **Show prayer dose indicator** in RuneLite’s **Prayer** plugin.
+- **Poison Ring** follows the HP orb automatically when the separate plugin is enabled. Set poison and venom colors, size and offsets in **Poison Ring**.
 - **Track orb timers.** Optional Beta meters show HP, run energy, special energy, prayer drain and prayer-potion regeneration. Choose separate numeric infoboxes for the next restoration, full recovery or depletion.
 - **Save each display mode:** Fixed, Resizable Classic and Resizable Modern keep separate menu layouts.
 - **Control visibility:** hide individual tabs, map controls and decorative borders, with shortcuts and resets.

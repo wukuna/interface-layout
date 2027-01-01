@@ -167,7 +167,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.choice(circular, "orbContent", "Orb contents", OrbContent.values(), config::orbContent);
 		controls.toggle(shared, "vanillaOrbRings", "Use vanilla orb rings", config::vanillaOrbRings, false);
 		controls.tooltip("vanillaOrbRings",
-				"Fit RuneLite’s dose reminder and regeneration rings inside the orbs. Beta timers keep their own styles.");
+				"Fit RuneLite’s dose reminder, Prayer Flick line and regeneration rings inside the orbs. Beta timers keep their own styles.");
 		controls.toggle(shared, "disableOrbTimers", "Enable Beta orb timers", config::disableOrbTimers, true);
 		JPanel map = controls.section(p, "Minimap & compass", true);
 		controls.toggle(map, "hideMinimap", "Show minimap", config::hideMinimap, true);

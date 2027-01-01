@@ -57,9 +57,11 @@ public class ReleaseNotesNoticeTest
 		verify(chat, times(1)).queue(messages.capture());
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
-		assertEquals(1, message.split("<br>\\* ", -1).length - 1);
+		assertEquals(2, message.split("<br>\\* ", -1).length - 1);
 		assertTrue(message.contains("Reserve hidden space"));
 		assertTrue(message.contains("Row, Column and Wrap"));
+		assertTrue(message.contains("Poison Ring"));
+		assertTrue(message.contains("Prayer Flick"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

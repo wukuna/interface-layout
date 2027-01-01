@@ -12,7 +12,9 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 
 ## Current side panel controls
 
-To keep the flashing dose reminder inside the prayer orb, leave **Prayer → Show prayer dose indicator** enabled in RuneLite. In Interface Layout, open **Orbs → Layout and appearance** and enable **Use vanilla orb rings**. This also keeps RuneLite’s HP and special attack regeneration rings at their usual size on larger orbs. It works with **Number tabs** and **Circles only**. Turn it off to restore the previous sizing.
+To keep the flashing dose reminder inside the prayer orb, leave **Prayer → Show prayer dose indicator** enabled in RuneLite. In Interface Layout, open **Orbs → Layout and appearance** and enable **Use vanilla orb rings**. This also fits the Prayer Flick line inside the prayer orb and keeps RuneLite’s HP and special attack regeneration rings at their usual size on larger orbs. It works with **Number tabs** and **Circles only**. Turn it off to restore the previous sizing.
+
+If you use **Poison Ring**, its countdown follows the HP orb in both styles, including mirrored layouts. You can use it alongside the HP regeneration timer. Use **Poison Ring → Test Mode** to check placement and adjust colors, size and offsets in that plugin.
 
 Beta timers keep their own styles. If a Beta timer replaces a regeneration ring, turn off that timer and enable the corresponding ring in RuneLite’s **Regeneration Meter**.
 

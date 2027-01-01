@@ -22,7 +22,8 @@ final class ReleaseNotesNotice
 	static final String RELEASE = "2027-01-01-anchor-gaps";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Turn off Reserve hidden space for a member to close gaps in Row, Column and Wrap anchors when it disappears."
+			"Turn off Reserve hidden space for a member to close gaps in Row, Column and Wrap anchors when it disappears.",
+			"Poison Ring follows the HP orb. Enable Use vanilla orb rings to fit the Prayer Flick line inside the prayer orb."
 	};
 
 	@Inject

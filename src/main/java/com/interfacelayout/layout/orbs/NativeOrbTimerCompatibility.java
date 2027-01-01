@@ -3,6 +3,7 @@ package com.interfacelayout.layout.orbs;
 import com.interfacelayout.InterfaceLayoutConfig;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -22,7 +23,8 @@ final class NativeOrbTimerCompatibility
 	private static final String DOSE = "net.runelite.client.plugins.prayer.PrayerDoseOverlay";
 	private static final String FLICK = "net.runelite.client.plugins.prayer.PrayerFlickOverlay";
 	private static final String ENHANCED = "com.regenmeterenhanced.RegenMeterEnhancedOverlay";
-	private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE, FLICK, ENHANCED);
+	private static final String POISON = "com.github.corhen.poisonring.PoisonRingOverlay";
+	private final OverlayDiscovery discovery = new OverlayDiscovery(REGEN, DOSE, FLICK, ENHANCED, POISON);
 	@Inject
 	Client client;
 	@Inject
@@ -81,9 +83,8 @@ final class NativeOrbTimerCompatibility
 		boolean health = component == InterfaceID.Orbs.ORB_HEALTH;
 		if (!prayer && !health && component != InterfaceID.Orbs.ORB_SPECENERGY)
 			return;
-		if (!prayer && (replaceSpecial
-				|| !config.disableOrbTimers() && (health ? config.orbHitpointsTimer() : config.orbSpecialTimer())))
-			return;
+		boolean replaceRegen = !prayer && (replaceSpecial
+				|| !config.disableOrbTimers() && (health ? config.orbHitpointsTimer() : config.orbSpecialTimer()));
 		Widget widget = client.getWidget(prayer ? InterfaceID.Orbs.PRAYERBUTTON : component);
 		if (widget == null || widget.isHidden())
 			return;
@@ -96,16 +97,23 @@ final class NativeOrbTimerCompatibility
 		for (Overlay overlay : owned.keySet())
 		{
 			String name = overlay.getClass().getName();
-			if (prayer ? DOSE.equals(name) || FLICK.equals(name) : REGEN.equals(name) || ENHANCED.equals(name))
+			if (health && POISON.equals(name))
+				paintPoisonRing(graphics, overlay, bounds, circle);
+			else if (prayer ? DOSE.equals(name) || FLICK.equals(name)
+					: !replaceRegen && (REGEN.equals(name) || ENHANCED.equals(name)))
 			{
 				double target = prayer ? circle.width + 2 : circle.width - 8;
-				if ((DOSE.equals(name) || REGEN.equals(name)) && config.vanillaOrbRings())
+				boolean vanilla = (prayer || REGEN.equals(name)) && config.vanillaOrbRings();
+				if (vanilla)
 					target = Math.min(NATIVE_DIAMETER, circle.width - 8);
 				if (target <= 0)
 					continue;
 				Graphics2D draw = (Graphics2D) graphics.create();
 				try
 				{
+					// A scaled one-pixel flick line can fall between pixels.
+					if (vanilla && FLICK.equals(name))
+						draw.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 					double inset = (circle.width - target) / 2;
 					draw.clip(new Ellipse2D.Double(circle.x + inset - 2, circle.y + inset - 2, target + 4, target + 4));
 					draw.translate(circle.x + inset, circle.y + inset);
@@ -118,6 +126,23 @@ final class NativeOrbTimerCompatibility
 					draw.dispose();
 				}
 			}
+		}
+	}
+
+	private static void paintPoisonRing(Graphics2D graphics, Overlay overlay, Rectangle bounds, Rectangle circle)
+	{
+		// Poison Ring centers on the native HP widget at x + 40. Move that center only,
+		// leaving the plugin's outer diameter, offsets, colors and timing intact.
+		Graphics2D draw = (Graphics2D) graphics.create();
+		try
+		{
+			draw.translate(circle.x + circle.width / 2 - (bounds.x + 40),
+					circle.y + circle.height / 2 - (bounds.y + bounds.height / 2));
+			overlay.render(draw);
+		}
+		finally
+		{
+			draw.dispose();
 		}
 	}
 }

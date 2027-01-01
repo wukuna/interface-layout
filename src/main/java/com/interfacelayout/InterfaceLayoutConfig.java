@@ -275,7 +275,7 @@ public interface InterfaceLayoutConfig extends Config
 		return OrbTimerStyle.CURRENT;
 	}
 
-	@ConfigItem(keyName = "vanillaOrbRings", name = "Use vanilla orb rings", description = "Keep RuneLite’s prayer dose and regeneration rings inside the orb.", hidden = true)
+	@ConfigItem(keyName = "vanillaOrbRings", name = "Use vanilla orb rings", description = "Fit RuneLite’s prayer dose reminder, Prayer Flick line and regeneration rings inside the orbs.", hidden = true)
 	default boolean vanillaOrbRings()
 	{
 		return false;
