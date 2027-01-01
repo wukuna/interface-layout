@@ -274,6 +274,8 @@ In Resizable Classic or Resizable Modern, open your inventory and enable **Edit 
 
 Use **Anchors** to create Free, Row, Column or Wrap containers, import an existing Custom UI Anchors setup, and arrange compatible controls. **Edit anchors** plus the RuneLite drag hotkey lets you drag members into an anchor. Ordinary movable overlays and infobox groups do not require prior selection in Other overlays. Enable, lock, spacing and size changes apply immediately; text inputs use normal commit behavior. Undo restores the previous edit.
 
+**Reserve hidden space** is on by default. In **Anchors**, select a member and uncheck it to close the gap when that member is missing or stops drawing. For example, a timer that expires frees its space until it returns. This applies to **Row**, **Column** and **Wrap**. Covered controls keep their space and **Free** keeps its offsets.
+
 Whole bars, detached stones, free orbs and the compass expose separate RuneLite movement overlays. Custom UI Anchors can capture those overlays using the normal overlay movement control. Use Shift-drag to change stone groups. Hidden controls retain their saved positions, while a newly created group gets a new identity.
 
 ### Minimap overlays

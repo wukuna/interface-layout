@@ -58,7 +58,8 @@ public class ReleaseNotesNoticeTest
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertTrue(message.contains("Updates:<br>* "));
 		assertEquals(1, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("Use vanilla orb rings"));
+		assertTrue(message.contains("Reserve hidden space"));
+		assertTrue(message.contains("Row, Column and Wrap"));
 		assertFalse(message.contains("Recent updates"));
 		assertFalse(message.contains("1. "));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);

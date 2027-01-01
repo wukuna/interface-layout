@@ -77,6 +77,8 @@ Drag-to-attach works with Edit anchors enabled and your configured RuneLite drag
 
 With **Edit anchors** enabled, drag ordinary movable overlays or infobox groups straight into an anchor using your RuneLite drag hotkey. No selection under **Other overlays…** is required; that picker also lets you include overlays in the member list when editing is off. Detaching saves their new placement. World/actor overlays, tooltips, manually rendered overlays, ambiguous names and plugins that continually reposition themselves are not guaranteed compatible. Our supported menu groups, free map controls, Chat overlays, customized bank and Looting notifications use dedicated adapters.
 
+To close gaps in **Row**, **Column** or **Wrap**, select a member under **Anchors** and uncheck **Reserve hidden space**. When the member disappears, the others close the gap. It returns in its saved order.
+
 ### Import an existing Custom UI Anchors layout
 
 1. Open **Anchors** and choose the Custom UI Anchors import action. Review the preview before importing.

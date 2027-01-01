@@ -19,10 +19,10 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-12-31-vanilla-orb-rings";
+	static final String RELEASE = "2027-01-01-anchor-gaps";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Enable Use vanilla orb rings under Orbs > Layout and appearance to keep the dose reminder and regeneration rings inside the orbs."
+			"Turn off Reserve hidden space for a member to close gaps in Row, Column and Wrap anchors when it disappears."
 	};
 
 	@Inject
