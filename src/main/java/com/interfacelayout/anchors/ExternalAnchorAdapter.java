@@ -247,7 +247,8 @@ public final class ExternalAnchorAdapter implements AnchorParticipant.Provider
 
 		public String state()
 		{
-			return overlay.getBounds().isEmpty() ? "OCCLUDED" : "VISIBLE";
+			// The renderer clears live bounds when nothing draws. Keep the last bounds for positioning.
+			return overlay.getBounds().isEmpty() ? "EMPTY" : "VISIBLE";
 		}
 
 		public List<String> aliases()

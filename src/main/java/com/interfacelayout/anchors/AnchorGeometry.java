@@ -13,7 +13,12 @@ public final class AnchorGeometry
 {
 	public enum State
 	{
-		VISIBLE, OCCLUDED, HIDDEN, UNAVAILABLE, DISABLED
+		VISIBLE, OCCLUDED, HIDDEN, UNAVAILABLE, DISABLED, EMPTY;
+
+		boolean positionable()
+		{
+			return this == VISIBLE || this == OCCLUDED || this == EMPTY;
+		}
 	}
 
 	public static final class Target
@@ -80,7 +85,7 @@ public final class AnchorGeometry
 			if (anchor.parent.isEmpty())
 				return new Rectangle(canvas);
 			Target parent = measured.get(anchor.parent);
-			if (parent == null || parent.state != State.VISIBLE && parent.state != State.OCCLUDED)
+			if (parent == null || !parent.state.positionable())
 				return null;
 			return targets.getOrDefault(anchor.parent, parent.bounds);
 		}
@@ -91,12 +96,14 @@ public final class AnchorGeometry
 		final Member member;
 		final Dimension size;
 		final Target target;
+		final boolean collapsed;
 		final Point position = new Point();
 
-		Cell(Member member, Target target)
+		Cell(Member member, Target target, boolean collapsed)
 		{
 			this.member = member;
 			this.target = target;
+			this.collapsed = collapsed;
 			this.size = target == null || target.bounds.isEmpty() ? new Dimension(member.width, member.height)
 					: target.bounds.getSize();
 		}
@@ -152,7 +159,10 @@ public final class AnchorGeometry
 			Target target = targets.get(member.target);
 			if (target != null && target.state == State.HIDDEN && !member.reserveHidden)
 				continue;
-			cells.add(new Cell(member, target));
+			boolean compact = anchor.arrangement != Arrangement.FREE && !member.reserveHidden;
+			if (compact && (target == null || !target.state.positionable()))
+				continue;
+			cells.add(new Cell(member, target, compact && target.state == State.EMPTY));
 		}
 		int width = Math.max(anchor.width, anchor.padding * 2 + 1);
 		int height = Math.max(anchor.height, anchor.padding * 2 + 1);
@@ -166,8 +176,15 @@ public final class AnchorGeometry
 			}
 			else
 			{
-				if (anchor.arrangement == Arrangement.WRAP && x > anchor.padding
-						&& x + cell.size.width + anchor.padding > width)
+				boolean wrap = anchor.arrangement == Arrangement.WRAP && x > anchor.padding
+						&& x + cell.size.width + anchor.padding > width;
+				// Keep the overlay and its children anchored without advancing the stack or starting a row.
+				if (cell.collapsed)
+				{
+					cell.position.setLocation(wrap ? anchor.padding : x, wrap ? y + rowHeight + anchor.gap : y);
+					continue;
+				}
+				if (wrap)
 				{
 					x = anchor.padding;
 					y += rowHeight + anchor.gap;
@@ -198,9 +215,13 @@ public final class AnchorGeometry
 		{
 			Map<Integer, Integer> rows = new LinkedHashMap<>();
 			for (Cell cell : cells)
-				rows.merge(cell.position.y, cell.position.x + cell.size.width, Math::max);
+				if (!cell.collapsed)
+					rows.merge(cell.position.y, cell.position.x + cell.size.width, Math::max);
 			for (Cell cell : cells)
-				cell.position.x += align(width - anchor.padding - rows.get(cell.position.y), anchor.alignment);
+			{
+				int end = Math.max(rows.getOrDefault(cell.position.y, 0), cell.position.x + cell.size.width);
+				cell.position.x += align(width - anchor.padding - end, anchor.alignment);
+			}
 		}
 		for (Cell cell : cells)
 		{
@@ -229,10 +250,9 @@ public final class AnchorGeometry
 				target.x = Math.max(limit.x, Math.min(limit.x + Math.max(0, limit.width - target.width), target.x));
 				target.y = Math.max(limit.y, Math.min(limit.y + Math.max(0, limit.height - target.height), target.y));
 			}
-			if (!new Rectangle(canvas).contains(target))
+			if (!cell.collapsed && !new Rectangle(canvas).contains(target))
 				result.overflow.add(cell.member.target);
-			if (cell.target != null && cell.target.movable
-					&& (cell.target.state == State.VISIBLE || cell.target.state == State.OCCLUDED))
+			if (cell.target != null && cell.target.movable && cell.target.state.positionable())
 				result.targets.put(cell.member.target, target);
 		}
 	}

@@ -137,7 +137,7 @@ public class AnchorGeometryTest
 	}
 
 	@Test
-	public void coveredAndMissingMembersKeepSlotsButExplicitlyHiddenCanCollapse()
+	public void missingAndInactiveMembersRespectReservationButCoveredMembersAlwaysKeepSpace()
 	{
 		anchor.arrangement = Arrangement.ROW;
 		Member hidden = add(anchor, "layout.orb.hp", 40, 40, State.HIDDEN);
@@ -146,12 +146,47 @@ public class AnchorGeometryTest
 		int full = geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x;
 		hidden.reserveHidden = false;
 		assertEquals(full - 45, geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
-		targets.put(hidden.target,
-				new Target(hidden.target, "", new Rectangle(0, 0, 40, 40), State.OCCLUDED, true, false));
-		assertEquals(full, geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
+		for (State state : State.values())
+		{
+			targets.put(hidden.target, new Target(hidden.target, "", new Rectangle(40, 40), state, true, false));
+			boolean occupies = state == State.VISIBLE || state == State.OCCLUDED;
+			assertEquals(state.name(), occupies ? full : full - 45,
+					geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
+			hidden.reserveHidden = true;
+			assertEquals(full, geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
+			hidden.reserveHidden = false;
+		}
 		targets.remove(hidden.target);
+		assertEquals(full - 45, geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
+		hidden.reserveHidden = true;
 		assertEquals(full, geometry.solve(layout, targets, canvas).targets.get("layout.orb.run").x);
 		assertEquals(3, anchor.members.size());
+	}
+
+	@Test
+	public void emptyOverlaysDoNotWrapOrResizeTheStackOrAffectAlignment()
+	{
+		Dimension canvas = new Dimension(800, 600);
+		anchor.width = 80;
+		anchor.height = 1;
+		add(anchor, "next", 33, 33, State.VISIBLE);
+		for (Arrangement mode : new Arrangement[] { Arrangement.COLUMN, Arrangement.ROW, Arrangement.WRAP })
+			for (Alignment alignment : Alignment.values())
+			{
+				anchor.arrangement = mode;
+				anchor.alignment = alignment;
+				Result expected = geometry.solve(layout, targets, canvas);
+				Member empty = add(anchor, "empty", 500, 800, State.EMPTY);
+				empty.reserveHidden = false;
+				anchor.members.remove(empty);
+				anchor.members.add(1, empty);
+				Result result = geometry.solve(layout, targets, canvas);
+				assertEquals(expected.anchors, result.anchors);
+				assertEquals(expected.targets.get("next"), result.targets.get("next"));
+				assertEquals(expected.overflow, result.overflow);
+				anchor.members.remove(empty);
+				targets.remove(empty.target);
+			}
 	}
 
 	@Test

@@ -198,6 +198,42 @@ public class AnchorProtocolTest
 	}
 
 	@Test
+	public void emptyParentKeepsBothPlacementsWhileItsSiblingClosesTheGap()
+	{
+		coordinator.start();
+		Target parent = new Target("timer"), next = new Target("next"), child = new Target("child");
+		participant(parent);
+		participant(next);
+		participant(child);
+		attach(parent.id);
+		attach(child.id);
+		coordinator.edit(layout ->
+		{
+			var column = layout.anchors.get(0);
+			column.arrangement = AnchorLayout.Arrangement.COLUMN;
+			column.gap = 1;
+			column.members.get(0).reserveHidden = false;
+			var member = new AnchorLayout.Member();
+			member.target = next.id;
+			column.members.add(member);
+			layout.anchors.get(1).parent = parent.id;
+		});
+		frame();
+		assertEquals(155, next.bounds.y);
+		Point initial = child.bounds.getLocation();
+		parent.state = "EMPTY";
+		frame();
+		assertEquals(120, next.bounds.y);
+		assertEquals(initial, child.bounds.getLocation());
+		parent.state = "VISIBLE";
+		frame();
+		assertEquals(155, next.bounds.y);
+		assertEquals(0, parent.releases);
+		assertEquals(0, child.releases);
+		assertEquals(3, child.moves);
+	}
+
+	@Test
 	public void hiddenAndUnavailableMembersKeepBindingsAndRecover()
 	{
 		coordinator.start();
