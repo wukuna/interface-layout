@@ -110,6 +110,7 @@ specialBarOffsetY
 specialFullInfoBox
 specialNextInfoBox
 specialTimerStyle
+vanillaOrbRings
 verticalAnchor
 verticalYAdjustment
 switchLayoutBySize

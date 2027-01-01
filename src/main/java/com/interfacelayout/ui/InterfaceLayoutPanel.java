@@ -165,6 +165,9 @@ public final class InterfaceLayoutPanel extends PluginPanel
 				v -> settings.set("hideOrbTabs", v.equals("Circles only")));
 		JPanel circular = controls.when(shared, config::hideOrbTabs);
 		controls.choice(circular, "orbContent", "Orb contents", OrbContent.values(), config::orbContent);
+		controls.toggle(shared, "vanillaOrbRings", "Use vanilla orb rings", config::vanillaOrbRings, false);
+		controls.tooltip("vanillaOrbRings",
+				"Fit RuneLite’s dose reminder and regeneration rings inside the orbs. Beta timers keep their own styles.");
 		controls.toggle(shared, "disableOrbTimers", "Enable Beta orb timers", config::disableOrbTimers, true);
 		JPanel map = controls.section(p, "Minimap & compass", true);
 		controls.toggle(map, "hideMinimap", "Show minimap", config::hideMinimap, true);
@@ -220,7 +223,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.toggle(hp, "hpFullInfoBox", "Infobox: full recovery", config::hpFullInfoBox, false);
 		JPanel prayer = controls.section(p, "Prayer", false);
 		controls.toggle(prayer, "hidePrayer", "Show prayer orb", config::hidePray, true);
-		controls.tooltip("hidePrayer", "For the flashing potion ring, open RuneLite’s Prayer plugin and turn off Show prayer dose indicator.");
+		controls.tooltip("hidePrayer", "For a smaller dose reminder, enable Use vanilla orb rings under Layout and appearance.");
 		mirror(prayer, "mirrorPrayer", config::mirrorPrayer);
 		controls.color(controls.when(hp, () -> !config.disableOrbTimers() && config.orbHitpointsTimer()), "hitpointsTimerColor", "Ring / meter color", config::hitpointsTimerColor);
 		controls.color(controls.when(hp, () -> !config.disableOrbTimers() && config.orbHitpointsTimer()), "hitpointsTimerFillColor", "Sweep / slices color", config::hitpointsTimerFillColor);
@@ -238,7 +241,7 @@ public final class InterfaceLayoutPanel extends PluginPanel
 		controls.color(prayerDisplay, "prayerCountdownColor", "Countdown color", config::prayerCountdownColor);
 		controls.color(controls.when(prayer, () -> !config.disableOrbTimers() && config.orbPrayerRegenerationTimer()), "prayerRegenerationColor", "Regeneration color", config::prayerRegenerationColor);
 		controls.tooltip("orbPrayerTimer",
-				"To turn off the flashing potion ring, disable Show prayer dose indicator in RuneLite’s Prayer plugin.");
+				"Use vanilla orb rings moves the flashing ring inside. To hide it, turn off Show prayer dose indicator in RuneLite’s Prayer plugin.");
 		controls.toggle(controls.when(prayer, () -> !config.disableOrbTimers()), "orbPrayerRegenerationTimer",
 				"Potion regeneration meter", config::orbPrayerRegenerationTimer, false);
 		controls.tooltip("orbPrayerRegenerationTimer",

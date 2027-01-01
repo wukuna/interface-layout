@@ -46,6 +46,32 @@ public class LayoutPanelTest
 	}
 
 	@Test
+	public void vanillaRingsAreIndependentOfBetaTimersAndOrbStyle() throws Exception
+	{
+		setup();
+		when(config.disableOrbTimers()).thenReturn(true);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			InterfaceLayoutPanel panel = new InterfaceLayoutPanel(config, settings);
+			selectTab(panel, "Orbs");
+			expand(panel);
+			JCheckBox box = (JCheckBox) control(panel, "vanillaOrbRings");
+			assertTrue(visible(box));
+			assertFalse(box.isSelected());
+			box.doClick();
+			when(config.vanillaOrbRings()).thenReturn(true);
+			when(config.hideOrbTabs()).thenReturn(true);
+			when(config.disableOrbTimers()).thenReturn(false);
+			panel.refresh();
+			assertTrue(visible(box));
+			assertTrue(box.isSelected());
+		});
+		assertEquals(1, pending.size());
+		pending.remove(0).run();
+		verify(settings.configs).setConfiguration("interfacelayout", "vanillaOrbRings", true);
+	}
+
+	@Test
 	public void eachOrbHasFourChoicesInBothLayoutsAndOnlyTheChosenKeyIsWritten() throws Exception
 	{
 		setup();

@@ -99,6 +99,36 @@ public class NativeOrbTimerCompatibilityTest
 	}
 
 	@Test
+	public void vanillaRegenRingsKeepNativeSizeAndRespectCustomTimerOwnership() throws Exception
+	{
+		RegenMeterPlugin plugin = mock(RegenMeterPlugin.class);
+		when(plugin.getSpecialPercentage()).thenReturn(1d);
+		when(plugin.getHitpointsPercentage()).thenReturn(1d);
+		RegenMeterConfig config = mock(RegenMeterConfig.class);
+		when(config.showSpecial()).thenReturn(true);
+		when(config.showHitpoints()).thenReturn(true);
+		create("net.runelite.client.plugins.regenmeter.RegenMeterOverlay", adapter.client, plugin, config);
+		adapter.refresh(true);
+		for (int component : new int[] { InterfaceID.Orbs.ORB_HEALTH, InterfaceID.Orbs.ORB_SPECENERGY })
+		{
+			CircularOrbInputTest.widget(adapter.client, component, null, 100, 70, 57, 34);
+			when(adapter.config.disableOrbTimers()).thenReturn(true);
+			Rectangle large = new Rectangle(120, 50, 42, 42);
+			Rectangle original = painted(component, large, false);
+			when(adapter.config.vanillaOrbRings()).thenReturn(true);
+			Rectangle nativeSize = painted(component, large, false);
+			assertEquals(28, nativeSize.width, 1);
+			assertEquals(large.getCenterX(), nativeSize.getCenterX(), 1);
+			assertEquals(large.getCenterY(), nativeSize.getCenterY(), 1);
+			when(adapter.config.disableOrbTimers()).thenReturn(false);
+			assertTrue(painted(component, large, false).isEmpty());
+			when(adapter.config.disableOrbTimers()).thenReturn(true);
+			when(adapter.config.vanillaOrbRings()).thenReturn(false);
+			assertEquals(original, painted(component, large, false));
+		}
+	}
+
+	@Test
 	public void actualPrayerDoseAlertFollowsMirroringWithoutTakingOverItsSettings() throws Exception
 	{
 		PrayerConfig config = mock(PrayerConfig.class, CALLS_REAL_METHODS);
@@ -117,6 +147,31 @@ public class NativeOrbTimerCompatibilityTest
 		Rectangle circle = new Rectangle(100, 70, 34, 34), pixels = painted(InterfaceID.Orbs.ORB_PRAYER, circle, false);
 		assertFalse(pixels.isEmpty());
 		assertEquals(circle.getCenterX(), pixels.getCenterX(), 1);
+		assertFalse(adapter.config.vanillaOrbRings());
+		assertTrue(pixels.width > circle.width);
+		when(adapter.config.vanillaOrbRings()).thenReturn(true);
+		for (Rectangle host : List.of(circle, new Rectangle(205, 45, 34, 34), new Rectangle(0, 80, 30, 30)))
+		{
+			Rectangle ring = painted(InterfaceID.Orbs.ORB_PRAYER, host, false);
+			assertTrue(host.contains(ring));
+			assertEquals(Math.min(26, host.width - 8) + 2, ring.width, 1);
+			assertEquals(host.getCenterX(), ring.getCenterX(), 1);
+			assertEquals(host.getCenterY(), ring.getCenterY(), 1);
+		}
+		when(config.showPrayerDoseIndicator()).thenReturn(false);
+		assertTrue(painted(InterfaceID.Orbs.ORB_PRAYER, circle, false).isEmpty());
+		when(config.showPrayerDoseIndicator()).thenReturn(true);
+		when(adapter.client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(95);
+		assertTrue(painted(InterfaceID.Orbs.ORB_PRAYER, circle, false).isEmpty());
+		when(adapter.client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(50);
+		adapter.refresh(false);
+		assertEquals(OverlayLayer.ABOVE_WIDGETS, source.getLayer());
+		assertTrue(painted(InterfaceID.Orbs.ORB_PRAYER, circle, false).isEmpty());
+		adapter.refresh(true);
+		assertEquals(OverlayLayer.MANUAL, source.getLayer());
+		assertEquals(28, painted(InterfaceID.Orbs.ORB_PRAYER, circle, false).width, 1);
+		when(adapter.config.vanillaOrbRings()).thenReturn(false);
+		assertEquals(pixels, painted(InterfaceID.Orbs.ORB_PRAYER, circle, false));
 		active.remove(source);
 		adapter.invalidate();
 		adapter.refresh(true);

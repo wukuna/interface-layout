@@ -275,6 +275,12 @@ public interface InterfaceLayoutConfig extends Config
 		return OrbTimerStyle.CURRENT;
 	}
 
+	@ConfigItem(keyName = "vanillaOrbRings", name = "Use vanilla orb rings", description = "Keep RuneLite’s prayer dose and regeneration rings inside the orb.", hidden = true)
+	default boolean vanillaOrbRings()
+	{
+		return false;
+	}
+
 	@ConfigItem(keyName = "disableOrbTimers", name = "Disable orb timers", description = "Pause custom orb timers without changing individual timer choices.", hidden = true)
 	default boolean disableOrbTimers()
 	{
@@ -403,7 +409,7 @@ public interface InterfaceLayoutConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "orbPrayerTimer", name = "Prayer drain timer", description = "Count down counterclockwise to the next prayer point drained, using active prayers and equipment prayer bonus. Uses the selected Beta timer style with Number tabs or Circles only; keeps the outer potion-dose reminder separate.", section = betaFeatures, position = 9, hidden = true)
+	@ConfigItem(keyName = "orbPrayerTimer", name = "Prayer drain timer", description = "Count down counterclockwise to the next prayer point drained, using active prayers and equipment prayer bonus. Uses the selected Beta timer style with Number tabs or Circles only; keeps the potion-dose reminder separate.", section = betaFeatures, position = 9, hidden = true)
 	default boolean orbPrayerTimer()
 	{
 		return true;

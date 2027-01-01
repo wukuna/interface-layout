@@ -17,6 +17,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 
 final class NativeOrbTimerCompatibility
 {
+	private static final int NATIVE_DIAMETER = 26;
 	private static final String REGEN = "net.runelite.client.plugins.regenmeter.RegenMeterOverlay";
 	private static final String DOSE = "net.runelite.client.plugins.prayer.PrayerDoseOverlay";
 	private static final String FLICK = "net.runelite.client.plugins.prayer.PrayerFlickOverlay";
@@ -87,16 +88,21 @@ final class NativeOrbTimerCompatibility
 		if (widget == null || widget.isHidden())
 			return;
 		Rectangle bounds = widget.getBounds();
-		double diameter = prayer ? bounds.height : 26;
+		double diameter = prayer ? bounds.height : NATIVE_DIAMETER;
 		if (diameter <= 0)
 			return;
 		double x = prayer ? bounds.x + 24 : bounds.x + 27;
-		double y = prayer ? bounds.y - 1 : bounds.y + (bounds.height - 26) / 2.0;
-		double target = prayer ? circle.width + 2 : circle.width - 8;
+		double y = prayer ? bounds.y - 1 : bounds.y + (bounds.height - NATIVE_DIAMETER) / 2.0;
 		for (Overlay overlay : owned.keySet())
-			if (prayer ? DOSE.equals(overlay.getClass().getName()) || FLICK.equals(overlay.getClass().getName())
-					: REGEN.equals(overlay.getClass().getName()) || ENHANCED.equals(overlay.getClass().getName()))
+		{
+			String name = overlay.getClass().getName();
+			if (prayer ? DOSE.equals(name) || FLICK.equals(name) : REGEN.equals(name) || ENHANCED.equals(name))
 			{
+				double target = prayer ? circle.width + 2 : circle.width - 8;
+				if ((DOSE.equals(name) || REGEN.equals(name)) && config.vanillaOrbRings())
+					target = Math.min(NATIVE_DIAMETER, circle.width - 8);
+				if (target <= 0)
+					continue;
 				Graphics2D draw = (Graphics2D) graphics.create();
 				try
 				{
@@ -112,5 +118,6 @@ final class NativeOrbTimerCompatibility
 					draw.dispose();
 				}
 			}
+		}
 	}
 }

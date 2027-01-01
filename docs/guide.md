@@ -12,6 +12,10 @@ Use **Menu Tabs, Orbs, Anchors and General** for focused controls. Choose the or
 
 ## Current side panel controls
 
+To keep the flashing dose reminder inside the prayer orb, leave **Prayer → Show prayer dose indicator** enabled in RuneLite. In Interface Layout, open **Orbs → Layout and appearance** and enable **Use vanilla orb rings**. This also keeps RuneLite’s HP and special attack regeneration rings at their usual size on larger orbs. It works with **Number tabs** and **Circles only**. Turn it off to restore the previous sizing.
+
+Beta timers keep their own styles. If a Beta timer replaces a regeneration ring, turn off that timer and enable the corresponding ring in RuneLite’s **Regeneration Meter**.
+
 Open Interface Layout's minimap icon in RuneLite's toolbar. **Show side panel icon**, **Edit interface** and keyboard shortcuts remain in regular plugin settings. The editor preserves existing settings and reveals related controls only when relevant.
 
 | Tab | Controls |
